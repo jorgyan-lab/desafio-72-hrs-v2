@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-64 — Preservação dos contratos na limpeza da Home e ajuste do selo Consolidado (proposta aguardando aprovação)
+
+[Escopo e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
+
 ## CHG-63 — Preservação dos contratos na correção visual dos radios do Pix (aprovado, implementado e publicado)
 
 [Escopo e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · [Validação](../validation/chg63.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).

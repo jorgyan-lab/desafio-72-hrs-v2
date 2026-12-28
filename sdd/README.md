@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (proposta aguardando aprovação)
+
+[Diagnóstico e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md). Proposta em análise aguardando aprovação explícita do usuário antes de remover o texto demonstrativo da Home e isolar o selo verde `.contract-item .badge-new` em linha própria sem sobreposição em **Detalhamento e filtros**.
+
 ## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (aprovado, implementado e publicado)
 
 [Diagnóstico e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · [Validação](../validation/chg63.md). Aprovado explicitamente antes da edição. Excluído `type="radio"` da regra `.phone-body input` em `style.css` e mantidos ambos os radios (`Saldo da conta` e `Cartão de crédito`) em `16×16px`. 58 testes aprovados.

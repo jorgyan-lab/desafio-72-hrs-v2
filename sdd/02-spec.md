@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (proposta aguardando aprovação)
+
+[RF-168, RNF-72 e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md). Proposta aguardando aprovação explícita antes de limpar a Home e corrigir o posicionamento do selo `Consolidado (Open Finance + SCR)` em `debtDetails()`.
+
 ## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (aprovado, implementado e publicado)
 
 [RF-167, RNF-71 e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · [Validação](../validation/chg63.md). Aprovado explicitamente antes da edição. Corrigido o tamanho dos radios `input[name="pix_pay"]` em `app/static/css/style.css` para `16×16px`, validado no Chromium. 58 testes aprovados.

@@ -1,5 +1,13 @@
 # Backlog executável e rastreabilidade
 
+## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (proposta aguardando aprovação)
+
+[Proposta e critério de aceite](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md) · RF-168 e RNF-72.
+
+- [x] T-426 · Especificar `CHG-64` (limpeza da Home e ajuste do selo Consolidado) e sincronizar os 5 documentos-base SDD.
+- [ ] T-427 · Obter aprovação explícita do usuário para `CHG-64`.
+- [ ] T-428 · Atualizar `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA168-01`), rodar `pytest -v`, registrar `validation/chg64.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+
 ## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (aprovado, implementado e publicado)
 
 [Proposta e critério de aceite](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · RF-167 e RNF-71.
