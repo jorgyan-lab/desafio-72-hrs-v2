@@ -1,6 +1,6 @@
 # CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability + Exceção de Renegociação (Squad 2), Sino no App e Log de 5 Anos (Res. 602)
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (50 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -57,6 +57,6 @@ Concluir **100% da Resolução BCB nº 602** e atender integralmente aos desafio
 
 - [x] **T-393** — Especificar `CHG-56` (Orquestrador Squad 4 + Suitability/Renegociação Squad 2 + Sino + Log 5 anos) e sincronizar os documentos-base SDD.
 - [x] **T-394** — Obter aprovação explícita do usuário para `CHG-56` e confirmação de publicação em `origin/main`.
-- [ ] **T-395** — Criar tabelas `evidencias_ofertas_disparadas` (append-only) e `notificacoes_ofertas` em `app/schema.sql`/`app/database.py`, modelos Pydantic e lógica/rotas em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
-- [ ] **T-396** — Implementar barra de disparo de ofertas (Res. 602), sino + tela `Notificações` no smartphone e modal `Log de Ofertas (5 anos)` em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js`.
-- [ ] **T-397** — Adicionar testes BDD e Playwright (`CA151-01`..`CA153-01`), rodar `pytest` completo, registrar `validation/chg56.md`, commitar, publicar e reiniciar servidor local.
+- [x] **T-395** — Criar tabelas `evidencias_ofertas_disparadas` (append-only) e `notificacoes_ofertas` em `app/schema.sql`/`app/database.py`, modelos Pydantic e lógica/rotas em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
+- [x] **T-396** — Implementar barra de disparo de ofertas (Res. 602), sino + tela `Notificações` no smartphone e modal `Log de Ofertas (5 anos)` em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js`.
+- [x] **T-397** — Adicionar testes BDD e Playwright (`CA151-01`..`CA153-01`), rodar `pytest` completo (50 aprovados), registrar `validation/chg56.md`, commitar, publicar e reiniciar servidor local.

@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (proposta aguardando aprovação)
+## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 
-[Requisitos, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha **100% da Res. BCB nº 602**: cria `evidencias_ofertas_disparadas` (*append-only* 5 anos) e `notificacoes_ofertas` (total 24 tabelas), adiciona 4 rotas (**39 caminhos / 41 operações**) orquestrando Consentimento + Painel de Dívidas + Suitability (com exceção de renegociação sem dinheiro novo para vulneráveis), sino de notificações na Home, gatilhos de disparo abaixo do celular e modal `Log de Ofertas (5 anos)` em `Opções`.
+[Requisitos, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md) · [Validação](../validation/chg56.md). Aprovado explicitamente antes do código e do `git push`. Concluída **100% da Res. BCB nº 602**: criadas `evidencias_ofertas_disparadas` (*append-only* 5 anos) e `notificacoes_ofertas` (total 24 tabelas), adicionadas 4 rotas (**39 caminhos / 41 operações**) orquestrando Consentimento + Painel de Dívidas + Suitability (com exceção de renegociação sem dinheiro novo para vulneráveis), sino de notificações na Home, gatilhos de disparo abaixo do celular e modal `Log de Ofertas (5 anos)` em `Opções`. 50 testes aprovados.
 
 ## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 

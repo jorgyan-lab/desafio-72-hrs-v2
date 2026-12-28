@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (proposta aguardando aprovação)
+## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 
-[Plano, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md). Proposta Spec-First aguardando aprovação explícita antes do código: +2 tabelas SQLite (`evidencias_ofertas_disparadas` append-only + `notificacoes_ofertas`, total 24), rotas de Suitability, Orquestrador, Notificações e Auditoria (**39 caminhos / 41 operações**), barra de gatilhos abaixo do smartphone, sino na Home e modal `Log de Ofertas (5 anos)`.
+[Plano, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md) · [Validação](../validation/chg56.md). Implementado na branch `main`: +2 tabelas SQLite (`evidencias_ofertas_disparadas` append-only + `notificacoes_ofertas`, total 24), rotas de Suitability, Orquestrador, Notificações e Auditoria (**39 caminhos / 41 operações**), barra de gatilhos abaixo do smartphone, sino na Home e modal `Log de Ofertas (5 anos)`. 50 testes aprovados.
 
 ## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 

@@ -469,3 +469,30 @@ def test_ca138_saque_fgts_end_to_end_browser(page):
     phone.get_by_role('button', name='Empréstimos', exact=True).click()
     phone.locator('[data-action="contracts"]').click()
     expect(phone.locator('.phone-body')).to_contain_text('Saque FGTS #')
+
+
+def test_ca153_offer_dispatch_orchestrator_bell_and_audit_log(page):
+    phone = page.locator('#screen')
+    enter(page)
+
+    # 1. Disparar Crédito Pessoal para Carlos (vulnerável) -> 4 blocos dos Squads no Fluxo, oferta SUPRIMIDA e sino sem badge
+    page.locator('[data-dispatch-offer="CREDITO_PESSOAL"]').click()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    expect(page.locator('#flow-blocks')).to_contain_text('Suitability')
+    expect(phone.locator('[data-bell-badge]')).to_have_count(0)
+
+    # 2. Disparar Renegociação (sem dinheiro novo) para Carlos -> PERMITIR, sino acende com badge 1 e abre tela Notificações amigável
+    page.locator('[data-dispatch-offer="RENEGOCIACAO_SEM_DINHEIRO_NOVO"]').click()
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    expect(phone.locator('[data-bell-badge]')).to_have_text('1')
+    phone.locator('[data-action="notifications"]').click()
+    expect(phone.locator('.phone-heading h2')).to_have_text('Notificações')
+    expect(phone.locator('.phone-body')).to_contain_text('Renegociação (sem dinheiro novo)')
+
+    # 3. Opções -> Log de Ofertas (5 anos) exibe tanto SUPRIMIR quanto PERMITIR
+    page.locator('.tools summary').click()
+    page.locator('[data-tool="offer-audit"]').click()
+    expect(page.locator('#tool-dialog')).to_be_visible()
+    expect(page.locator('#dialog-content')).to_contain_text('SUPRIMIR')
+    expect(page.locator('#dialog-content')).to_contain_text('PERMITIR')
+    expect(page.locator('#dialog-content')).to_contain_text('BCB_5_ANOS_IMUTAVEL')

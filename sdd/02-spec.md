@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (proposta aguardando aprovação)
+## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 
-[RF-151…RF-153, RNF-64 e três cenários BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md). Proposta Spec-First aguardando aprovação explícita antes do código. Conclui **100% da Res. BCB nº 602** com orquestração real entre Consentimento, Affordability e Suitability, decisão `PERMITIR`/`ALERTAR`/`SUPRIMIR`, exceção de renegociação sem dinheiro novo para vulneráveis, sino de notificações no app e log imutável de 5 anos.
+[RF-151…RF-153, RNF-64 e três cenários BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md) · [Validação](../validation/chg56.md). Aprovado explicitamente antes do código e do `git push`. Concluída **100% da Res. BCB nº 602** com orquestração real entre Consentimento, Affordability e Suitability, decisão `PERMITIR`/`ALERTAR`/`SUPRIMIR`, exceção de renegociação sem dinheiro novo para vulneráveis, sino de notificações no app e log imutável de 5 anos. 50 testes aprovados.
 
 ## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 

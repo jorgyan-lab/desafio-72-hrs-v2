@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==35
-    assert sum(len(methods) for methods in schema['paths'].values())==37
+    assert len(schema['paths'])==39
+    assert sum(len(methods) for methods in schema['paths'].values())==41
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -704,3 +704,52 @@ def test_ca136_ca137_saque_fgts_simulate_block_and_contract(demo):
     assert fgts_after['saldo_disponivel'] == cd['bloqueio_caixa']['saldo_disponivel_restante']
     loans = demo.client.get('/api/v1/clientes/1/emprestimos').json()['dados']['itens']
     assert any(l['codigo_modalidade'] == 'SAQUE_FGTS' and l['id_emprestimo'] == cd['emprestimo']['id_emprestimo'] for l in loans)
+
+
+def test_ca151_ca152_offer_orchestrator_suitability_renegotiation_and_audit(demo):
+    # 1. Autorizar CREDITO_PESSOAL para Carlos (vulnerável ALTA + atraso) e tentar oferta com dinheiro novo -> 403 SUPRIMIR
+    assert demo.client.post('/api/v1/clientes/1/preferencias-ofertas', json={'escolhas': [{'tipo_oferta': 'CREDITO_PESSOAL', 'autorizada': True}]}, headers={'X-Cliente-ID': '1'}).status_code == 200
+    inter1 = str(uuid4())
+    sup = demo.client.post('/api/v1/ofertas/disparar', json={'id_cliente': 1, 'tipo_oferta': 'CREDITO_PESSOAL', 'valor_dinheiro_novo': '5000.00', 'canal': 'APP_BANESTES'}, headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter1})
+    assert sup.status_code == 403
+    assert sup.json()['erro']['codigo'] == 'VEDACAO_DINHEIRO_NOVO_VULNERAVEL'
+    sd = sup.json()['dados']
+    assert sd['decisao'] == 'SUPRIMIR' and sd['notificacao_entregue'] is False and len(sd['auditoria']['hash_sha256']) == 64
+    calls1 = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter1}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls1] == [
+        '/api/v1/ofertas/disparar',
+        '/api/v1/clientes/1/preferencias-ofertas',
+        '/api/v1/capacidades/painel-dividas/1',
+        '/api/v1/capacidades/suitability/1/avaliar',
+    ]
+    assert demo.client.get('/api/v1/clientes/1/notificacoes-ofertas', headers={'X-Cliente-ID': '1'}).json()['dados']['total'] == 0
+
+    # 2. Exceção permitida: Renegociação SEM dinheiro novo para Carlos -> 200 PERMITIR + notificação entregue
+    reneg = demo.client.post('/api/v1/ofertas/disparar', json={'id_cliente': 1, 'tipo_oferta': 'RENEGOCIACAO_SEM_DINHEIRO_NOVO', 'valor_dinheiro_novo': '0.00', 'canal': 'APP_BANESTES'}, headers={'X-Cliente-ID': '1'})
+    assert reneg.status_code == 200
+    rd = reneg.json()['dados']
+    assert rd['decisao'] == 'PERMITIR' and rd['codigo_motivo'] == 'EXCECAO_RENEGOCIACAO_VULNERAVEL' and rd['notificacao_entregue'] is True
+    n1 = demo.client.get('/api/v1/clientes/1/notificacoes-ofertas', headers={'X-Cliente-ID': '1'}).json()['dados']
+    assert n1['total'] == 1 and n1['nao_lidas'] == 1
+
+    # 3. Mariana sem opt-in de CONSIGNADO -> 403 OPT_OUT_OU_NAO_AUTORIZADO; após autorizar -> 200 PERMITIR
+    m_block = demo.client.post('/api/v1/ofertas/disparar', json={'id_cliente': 2, 'tipo_oferta': 'CONSIGNADO', 'valor_dinheiro_novo': '5000.00'}, headers={'X-Cliente-ID': '2'})
+    assert m_block.status_code == 403 and m_block.json()['erro']['codigo'] == 'OPT_OUT_OU_NAO_AUTORIZADO'
+    assert demo.client.post('/api/v1/clientes/2/preferencias-ofertas', json={'escolhas': [{'tipo_oferta': 'CONSIGNADO', 'autorizada': True}]}, headers={'X-Cliente-ID': '2'}).status_code == 200
+    m_ok = demo.client.post('/api/v1/ofertas/disparar', json={'id_cliente': 2, 'tipo_oferta': 'CONSIGNADO', 'valor_dinheiro_novo': '5000.00'}, headers={'X-Cliente-ID': '2'})
+    assert m_ok.status_code == 200 and m_ok.json()['dados']['decisao'] == 'PERMITIR' and m_ok.json()['dados']['notificacao_entregue'] is True
+
+    # 4. Pedro Poupador com CREDITO_PESSOAL autorizado -> 200 ALERTAR (MEDIO_FIT pela poupança de R$ 50 mil)
+    assert demo.client.post('/api/v1/clientes/3/preferencias-ofertas', json={'escolhas': [{'tipo_oferta': 'CREDITO_PESSOAL', 'autorizada': True}]}, headers={'X-Cliente-ID': '3'}).status_code == 200
+    p_alert = demo.client.post('/api/v1/ofertas/disparar', json={'id_cliente': 3, 'tipo_oferta': 'CREDITO_PESSOAL', 'valor_dinheiro_novo': '5000.00'}, headers={'X-Cliente-ID': '3'})
+    assert p_alert.status_code == 200 and p_alert.json()['dados']['decisao'] == 'ALERTAR' and p_alert.json()['dados']['fit_produto'] == 'MEDIO_FIT'
+
+    # 5. Log de auditoria de 5 anos lista todas as 5 decisões e triggers append-only bloqueiam UPDATE/DELETE
+    audit = demo.client.get('/api/v1/ofertas/auditoria').json()['dados']
+    assert audit['politica_retencao'] == 'BCB_5_ANOS_IMUTAVEL' and audit['total'] == 5
+    ev_id = audit['itens'][0]['evidencia_id']
+    with demo.database.connect() as db:
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE evidencias_ofertas_disparadas SET decisao='PERMITIR' WHERE evidencia_id=?", (ev_id,))
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("DELETE FROM evidencias_ofertas_disparadas WHERE evidencia_id=?", (ev_id,))
