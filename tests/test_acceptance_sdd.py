@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==42
-    assert sum(len(methods) for methods in schema['paths'].values())==44
+    assert len(schema['paths'])==44
+    assert sum(len(methods) for methods in schema['paths'].values())==46
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -792,3 +792,54 @@ def test_ca154_ca155_pix_credit_refund_spi_and_limit_restoration(demo):
     # Repetir devolução -> 409 PIX_JA_DEVOLVIDO sem alterar saldo nem limite
     dup = demo.client.post('/api/v1/pix/devolucoes', json={'codigo_e2e_pix': e2e, 'motivo': 'DEVOLUCAO_VOLUNTARIA'}, headers={'X-Cliente-ID': '1'})
     assert dup.status_code == 409 and dup.json()['erro']['codigo'] == 'PIX_JA_DEVOLVIDO'
+
+
+def test_ca158_ca159_financiamento_veiculos_ltv_risk_block_and_contract(demo):
+    # 1. Entrada abaixo de 20% (LTV > 80%) -> 422 ENTRADA_MINIMA_INSUFICIENTE
+    low_down = demo.client.post(
+        '/api/v1/clientes/2/financiamento-veiculos/simular',
+        json={'valor_bem': '30000.00', 'valor_entrada': '3000.00', 'quantidade_parcelas': 48},
+        headers={'X-Cliente-ID': '2'},
+    )
+    assert low_down.status_code == 422 and low_down.json()['erro']['codigo'] == 'ENTRADA_MINIMA_INSUFICIENTE'
+
+    # 2. Carlos Devedor (vulnerável ALTA) simula -> 200 com pode_contratar=False; tentar contratar -> 422 RISCO_COMPROMETIMENTO_EXCEDIDO
+    c_sim = demo.client.post(
+        '/api/v1/clientes/1/financiamento-veiculos/simular',
+        json={'valor_bem': '30000.00', 'valor_entrada': '6000.00', 'quantidade_parcelas': 48},
+        headers={'X-Cliente-ID': '1'},
+    )
+    assert c_sim.status_code == 200 and c_sim.json()['dados']['pode_contratar'] is False
+    c_ct = demo.client.post(
+        '/api/v1/clientes/1/financiamento-veiculos/contratar',
+        json={'id_conta_destino': 1, 'valor_bem': '30000.00', 'valor_entrada': '6000.00', 'quantidade_parcelas': 48, 'ciente_condicoes': True},
+        headers={'X-Cliente-ID': '1'},
+    )
+    assert c_ct.status_code == 422 and c_ct.json()['erro']['codigo'] == 'RISCO_COMPROMETIMENTO_EXCEDIDO'
+    assert demo.client.get('/api/v1/contas/1', headers={'X-Cliente-ID': '1'}).json()['dados']['saldo_atual'] == '1000.00'
+
+    # 3. Mariana Boa Pagadora simula 30.000 com entrada 6.000 (24.000 financiado, 48x) -> encadeia Painel de Dívidas e pode_contratar=True
+    inter_sim = str(uuid4())
+    m_sim = demo.client.post(
+        '/api/v1/clientes/2/financiamento-veiculos/simular',
+        json={'valor_bem': '30000.00', 'valor_entrada': '6000.00', 'quantidade_parcelas': 48},
+        headers={'X-Cliente-ID': '2', 'X-Interacao-ID': inter_sim},
+    )
+    assert m_sim.status_code == 200
+    ms = m_sim.json()['dados']
+    assert ms['pode_contratar'] is True and ms['simulacao_veiculos']['valor_financiado'] == '24000.00'
+    assert ms['simulacao_veiculos']['ltv_pct'] == '80.00'
+    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_sim}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls] == ['/api/v1/clientes/2/financiamento-veiculos/simular', '/api/v1/capacidades/painel-dividas/2/simular']
+
+    # 4. Mariana contrata com ciência formal -> 201, cria contrato FINANCIAMENTO_VEICULOS_BENS + 48 parcelas + credita 24.000 (2.000 -> 26.000)
+    m_ct = demo.client.post(
+        '/api/v1/clientes/2/financiamento-veiculos/contratar',
+        json={'id_conta_destino': 3, 'valor_bem': '30000.00', 'valor_entrada': '6000.00', 'quantidade_parcelas': 48, 'ciente_condicoes': True},
+        headers={'X-Cliente-ID': '2'},
+    )
+    assert m_ct.status_code == 201
+    cd = m_ct.json()['dados']
+    assert cd['emprestimo']['codigo_modalidade'] == 'FINANCIAMENTO_VEICULOS_BENS'
+    assert len(cd['parcelas']) == 48 and cd['saldo_conta_atual'] == '26000.00'
+    assert demo.client.get('/api/v1/contas/3', headers={'X-Cliente-ID': '2'}).json()['dados']['saldo_atual'] == '26000.00'

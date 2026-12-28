@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (proposta aguardando aprovação)
+## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-59-modalidade-financiamento-veiculos-bens.md) · RF-158…RF-160 e RNF-67.
 
 - [x] T-406 · Especificar `CHG-59` (Financiamento de Veículos/Bens em `app/modalidades/financiamento_veiculos.py`) e sincronizar documentos-base SDD.
 - [x] T-407 · Obter aprovação explícita do usuário para `CHG-59` e confirmação de publicação em `origin/main`.
-- [ ] T-408 · Implementar rotas, modelos e cálculo Price/LTV em `app/modalidades/financiamento_veiculos.py` e liberar `valor_bem`/`valor_entrada` em `app/http.py`.
-- [ ] T-409 · Implementar formulário de simulação, ciência formal, bloqueio/contratação e tela de confirmação em `app/static/js/app.js`.
-- [ ] T-410 · Adicionar testes BDD e Playwright (`CA158-01`..`CA160-01`), rodar `pytest` completo, registrar `validation/chg59.md`, commitar, publicar e reiniciar servidor local.
+- [x] T-408 · Implementar rotas, modelos e cálculo Price/LTV em `app/modalidades/financiamento_veiculos.py` e liberar `valor_bem`/`valor_entrada` em `app/http.py`.
+- [x] T-409 · Implementar formulário de simulação, ciência formal, bloqueio/contratação e tela de confirmação em `app/static/js/app.js`.
+- [x] T-410 · Adicionar testes BDD e Playwright (`CA158-01`..`CA160-01`), rodar `pytest` completo (54 aprovados), registrar `validation/chg59.md`, commitar, publicar e reiniciar servidor local.
+
+[Resultados dos 54 testes locais](../validation/chg59.md).
 
 ## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 

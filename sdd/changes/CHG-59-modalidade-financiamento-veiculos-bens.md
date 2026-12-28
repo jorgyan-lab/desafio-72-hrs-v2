@@ -1,6 +1,6 @@
 # CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (Simular, Proteção de Risco e Contratar)
 
-**Aprovado explicitamente pelo usuário antes da alteração de código e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da alteração de código e publicação (`AGENTS.md` §1.4). Implementado, validado (54 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -49,6 +49,6 @@ Concluir o **último produto PF obrigatório da GECRE** no `desafio.pdf` (págs.
 
 - [x] **T-406** — Especificar `CHG-59` (Financiamento de Veículos/Bens em `app/modalidades/financiamento_veiculos.py`) e sincronizar documentos-base SDD.
 - [x] **T-407** — Obter aprovação explícita do usuário para `CHG-59` e confirmação de publicação em `origin/main`.
-- [ ] **T-408** — Implementar rotas, modelos e cálculo Price/LTV em `app/modalidades/financiamento_veiculos.py` e liberar `valor_bem`/`valor_entrada` em `app/http.py`.
-- [ ] **T-409** — Implementar formulário de simulação, ciência formal, bloqueio/contratação e tela de confirmação em `app/static/js/app.js`.
-- [ ] **T-410** — Adicionar testes BDD e Playwright (`CA158-01`..`CA160-01`), rodar `pytest` completo, registrar `validation/chg59.md`, commitar, publicar e reiniciar servidor local.
+- [x] **T-408** — Implementar rotas, modelos e cálculo Price/LTV em `app/modalidades/financiamento_veiculos.py` e liberar `valor_bem`/`valor_entrada` em `app/http.py`.
+- [x] **T-409** — Implementar formulário de simulação, ciência formal, bloqueio/contratação e tela de confirmação em `app/static/js/app.js`.
+- [x] **T-410** — Adicionar testes BDD e Playwright (`CA158-01`..`CA160-01`), rodar `pytest` completo (54 aprovados), registrar `validation/chg59.md`, commitar, publicar e reiniciar servidor local.

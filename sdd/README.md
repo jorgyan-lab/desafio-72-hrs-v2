@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (proposta aguardando aprovação)
+## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 
-[Requisitos e três BDD](changes/CHG-59-modalidade-financiamento-veiculos-bens.md). Proposta Spec-First aguardando aprovação explícita antes do código. Implementa **Financiamento de Veículos/Bens** diretamente no módulo isolado `app/modalidades/financiamento_veiculos.py` (entrada mín. 20% / LTV 80%, 6–60x a 1,45% a.m., encadeamento obrigatório ao Painel de Dívidas Res. 601, bloqueio `422 RISCO_COMPROMETIMENTO_EXCEDIDO` para vulneráveis/40%+ e contratação atômica — **44 caminhos / 46 operações**, 25 tabelas preservadas), fechando **100% dos produtos PF obrigatórios da GECRE**.
+[Requisitos e três BDD](changes/CHG-59-modalidade-financiamento-veiculos-bens.md) · [Validação](../validation/chg59.md). Aprovado explicitamente antes do código e do `git push`. Implementado **Financiamento de Veículos/Bens** diretamente no módulo isolado `app/modalidades/financiamento_veiculos.py` (entrada mín. 20% / LTV 80%, 6–60x a 1,45% a.m., encadeamento obrigatório ao Painel de Dívidas Res. 601, bloqueio `422 RISCO_COMPROMETIMENTO_EXCEDIDO` para vulneráveis/inadimplentes/40%+ e contratação atômica — **44 caminhos / 46 operações**, 25 tabelas preservadas), fechando **100% dos produtos PF obrigatórios da GECRE**. 54 testes aprovados.
 
 ## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 

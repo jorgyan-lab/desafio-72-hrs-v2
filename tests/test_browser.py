@@ -534,3 +534,37 @@ def test_ca156_pix_credit_refund_browser_and_spi_external_card(page):
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Cartões', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('3.000,00')
+
+
+def test_ca160_financiamento_veiculos_end_to_end_browser(page):
+    phone = page.locator('#screen')
+    # Trocar para Mariana Boa Pagadora e entrar
+    phone.get_by_role('button', name='Trocar', exact=True).click()
+    phone.get_by_role('button', name='Mariana Boa Pagadora').click()
+    enter(page)
+
+    # Empréstimos -> Financiamento de Veículos/Bens -> simular 30.000 com entrada 6.000 em 48x
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    phone.locator('[data-open-modality="FINANCIAMENTO_VEICULOS_BENS"]').click()
+    phone.locator('form[data-form="veic-sim"] input[name="bem"]').fill('30000.00')
+    phone.locator('form[data-form="veic-sim"] input[name="entrada"]').fill('6000.00')
+    phone.locator('form[data-form="veic-sim"] input[name="installments"]').fill('48')
+    phone.get_by_role('button', name='Simular financiamento', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('24.000,00')
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(2)
+    expect(page.locator('#flow-blocks')).to_contain_text('/capacidades/painel-dividas/2/simular')
+    expect(phone.locator('[data-action="contract-veic"]')).to_be_disabled()
+
+    # Marcar ciência formal e contratar -> 48 parcelas e contrato listado em Meus contratos
+    phone.locator('input[name="veic_ack"]').check()
+    expect(phone.locator('[data-action="contract-veic"]')).to_be_enabled()
+    phone.locator('[data-action="contract-veic"]').click()
+    expect(phone.locator('.phone-heading h2')).to_have_text('Financiamento contratado')
+    expect(phone.locator('.phone-body')).to_contain_text('26.000,00')
+    phone.get_by_role('button', name='Visualizar parcelas', exact=True).click()
+    expect(phone.locator('.phone-body .contract-item')).to_have_count(48)
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar ao início', exact=True).click()
+    phone.get_by_role('button', name='Empréstimos', exact=True).click()
+    phone.locator('[data-action="contracts"]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Financiamento de Veículos/Bens #')
