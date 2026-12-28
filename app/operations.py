@@ -857,7 +857,7 @@ class Operations:
 
     def catalog_loan_modalities(self):
         with self.db.connect() as db:
-            rows=many(db,'SELECT id_modalidade,codigo,nome,descricao,ordem_exibicao FROM modalidades_emprestimo WHERE ativa=1 ORDER BY ordem_exibicao,id_modalidade')
+            rows=many(db,"SELECT id_modalidade,codigo,nome,descricao,ordem_exibicao FROM modalidades_emprestimo WHERE ativa=1 AND codigo IN ('FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS') ORDER BY ordem_exibicao,id_modalidade")
         return {'itens':rows}
 
     def get_modality(self,codigo):
