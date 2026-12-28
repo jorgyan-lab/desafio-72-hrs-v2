@@ -496,3 +496,39 @@ def test_ca153_offer_dispatch_orchestrator_bell_and_audit_log(page):
     expect(page.locator('#dialog-content')).to_contain_text('SUPRIMIR')
     expect(page.locator('#dialog-content')).to_contain_text('PERMITIR')
     expect(page.locator('#dialog-content')).to_contain_text('BCB_5_ANOS_IMUTAVEL')
+
+
+def test_ca156_pix_credit_refund_browser_and_spi_external_card(page):
+    phone = page.locator('#screen')
+    enter(page, dismiss_offers=False)
+    modal = phone.locator('#offer-consent-modal')
+    expect(modal).to_be_visible()
+    modal.locator('input[name="offer"][value="CREDITO_NO_PIX"]').check()
+    modal.get_by_role('button', name='Salvar preferências', exact=True).click()
+    phone.get_by_role('button', name='Ir para o início', exact=True).click()
+
+    # Avançar +24h para liberar Pix no cartão
+    page.locator('.tools summary').click()
+    page.locator('[data-tool="advance-24h"]').click()
+    expect(page.locator('#phone-date')).to_have_text('02/07/2027')
+
+    # Fazer Pix no cartão de R$ 50,00
+    phone.get_by_role('button', name='Pix', exact=True).click()
+    phone.locator('input[name="amount"]').fill('50.00')
+    phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
+    phone.locator('input[name="pix_pay"][value="CARTAO_CREDITO"]').check()
+    phone.get_by_role('button', name='Sim, confirmar Pix', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('2.950,00')
+    phone.get_by_role('button', name='Voltar ao início', exact=True).click()
+
+    # Abrir Pix -> Meus Pix no cartão -> Solicitar devolução (estorno) -> card externo SPI · Bacen + limite 3.000,00
+    phone.get_by_role('button', name='Pix', exact=True).click()
+    phone.get_by_role('button', name='Meus Pix no cartão', exact=True).click()
+    expect(phone.locator('.phone-heading h2')).to_have_text('Meus Pix no cartão')
+    phone.locator('[data-refund-pix]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Estornado (total)')
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · SPI · Bacen')
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Voltar', exact=True).click()
+    phone.get_by_role('button', name='Cartões', exact=True).click()
+    expect(phone.locator('.phone-body')).to_contain_text('3.000,00')

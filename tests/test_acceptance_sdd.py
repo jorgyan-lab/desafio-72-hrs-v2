@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==39
-    assert sum(len(methods) for methods in schema['paths'].values())==41
+    assert len(schema['paths'])==42
+    assert sum(len(methods) for methods in schema['paths'].values())==44
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']
@@ -753,3 +753,42 @@ def test_ca151_ca152_offer_orchestrator_suitability_renegotiation_and_audit(demo
             db.execute("UPDATE evidencias_ofertas_disparadas SET decisao='PERMITIR' WHERE evidencia_id=?", (ev_id,))
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("DELETE FROM evidencias_ofertas_disparadas WHERE evidencia_id=?", (ev_id,))
+
+
+def test_ca154_ca155_pix_credit_refund_spi_and_limit_restoration(demo):
+    # Autorizar CREDITO_NO_PIX para Carlos e avançar +24h para liberar Pix no cartão
+    assert demo.client.post('/api/v1/clientes/1/preferencias-ofertas', json={'escolhas': [{'tipo_oferta': 'CREDITO_NO_PIX', 'autorizada': True}]}, headers={'X-Cliente-ID': '1'}).status_code == 200
+    assert demo.client.post('/api/v1/demo/relogio/avancar', json={'horas': 24}).status_code == 200
+
+    # Fazer Pix no cartão de R$ 50,00 para Mariana (cartão 3000 -> 2950, conta Mariana 2000 -> 2050)
+    pix = demo.client.post('/api/v1/pix/transferencias', json=transfer_body(valor='50.00', forma_pagamento='CARTAO_CREDITO'))
+    assert pix.status_code == 201
+    e2e = pix.json()['dados']['codigo_e2e_pix']
+    assert pix.json()['dados']['cartao']['limite_disponivel'] == '2950.00'
+
+    # Listar operações Pix-Crédito do Carlos -> 1 operação ATIVO
+    ops = demo.client.get('/api/v1/clientes/1/pix-credito', headers={'X-Cliente-ID': '1'}).json()['dados']
+    assert ops['total'] == 1 and ops['itens'][0]['codigo_e2e_pix'] == e2e and ops['itens'][0]['status_credito'] == 'ATIVO'
+
+    # Isolamento: Pedro (cliente 3) não participa da operação -> 403
+    assert demo.client.post('/api/v1/pix/devolucoes', json={'codigo_e2e_pix': e2e, 'motivo': 'DEVOLUCAO_VOLUNTARIA'}, headers={'X-Cliente-ID': '3'}).status_code == 403
+
+    # Devolução total propaga evento ao SPI (EXTERNA_BACEN_SPI), estorna recebedor e recompõe limite do cartão
+    inter_ref = str(uuid4())
+    ref = demo.client.post('/api/v1/pix/devolucoes', json={'codigo_e2e_pix': e2e, 'motivo': 'DEVOLUCAO_VOLUNTARIA'}, headers={'X-Cliente-ID': '1', 'X-Interacao-ID': inter_ref})
+    assert ref.status_code == 200
+    rd = ref.json()['dados']
+    assert rd['operacao_pix_credito']['status_credito'] == 'ESTORNADO_TOTAL'
+    assert rd['valor_devolvido'] == '50.00' and rd['encargo_financeiro_cobrado'] == '0.00'
+    assert rd['cartao']['limite_disponivel'] == '3000.00'
+    assert rd['liquidacao_spi']['status_spi'] == 'LIQUIDADA_SPI'
+    assert rd['auditoria']['politica_retencao'] == 'BCB_5_ANOS_IMUTAVEL'
+    assert demo.client.get('/api/v1/contas/3', headers={'X-Cliente-ID': '2'}).json()['dados']['saldo_atual'] == '2000.00'
+
+    calls = demo.client.get(f'/api/v1/observabilidade/interacoes/{inter_ref}/chamadas').json()['dados']['itens']
+    assert [c['endpoint'] for c in calls] == ['/api/v1/pix/devolucoes', '/external/spi/v1/pix/devolucoes']
+    assert calls[1]['origem_api'] == 'EXTERNA_BACEN_SPI' and calls[1]['entidade_externa'] == 'SPI · Bacen'
+
+    # Repetir devolução -> 409 PIX_JA_DEVOLVIDO sem alterar saldo nem limite
+    dup = demo.client.post('/api/v1/pix/devolucoes', json={'codigo_e2e_pix': e2e, 'motivo': 'DEVOLUCAO_VOLUNTARIA'}, headers={'X-Cliente-ID': '1'})
+    assert dup.status_code == 409 and dup.json()['erro']['codigo'] == 'PIX_JA_DEVOLVIDO'

@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (proposta aguardando aprovação)
+## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · RF-154…RF-156 e RNF-65.
 
 - [x] T-398 · Especificar `CHG-57` (devolução/estorno de Pix-Crédito com propagação SPI/Bacen e recomposição de limite) e sincronizar documentos-base SDD.
 - [x] T-399 · Obter aprovação explícita do usuário para `CHG-57` e confirmação de publicação em `origin/main`.
-- [ ] T-400 · Criar tabela `operacoes_pix_credito` em `app/schema.sql`/`app/database.py` e implementar `POST /external/spi/v1/pix/devolucoes`, `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
-- [ ] T-401 · Implementar tela `Meus Pix no cartão` e ação `Solicitar devolução (estorno)` em `app/static/js/app.js`.
-- [ ] T-402 · Adicionar testes BDD e Playwright (`CA154-01`..`CA156-01`), rodar `pytest` completo, registrar `validation/chg57.md`, commitar, publicar e reiniciar servidor local.
+- [x] T-400 · Criar tabela `operacoes_pix_credito` em `app/schema.sql`/`app/database.py` e implementar `POST /external/spi/v1/pix/devolucoes`, `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
+- [x] T-401 · Implementar tela `Meus Pix no cartão` e ação `Solicitar devolução (estorno)` em `app/static/js/app.js`.
+- [x] T-402 · Adicionar testes BDD e Playwright (`CA154-01`..`CA156-01`), rodar `pytest` completo (52 aprovados), registrar `validation/chg57.md`, commitar, publicar e reiniciar servidor local.
+
+[Resultados dos 52 testes locais](../validation/chg57.md).
 
 ## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 

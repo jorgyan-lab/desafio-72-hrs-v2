@@ -1,6 +1,6 @@
 # CHG-57 — Devolução (Estorno) de Pix-Crédito com Propagação SPI/Bacen e Recomposição de Limite (Res. 603 · Squad 5)
 
-**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da codificação e publicação (`AGENTS.md` §1.4). Implementado, validado (52 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -39,6 +39,6 @@ Concluir **100% da Resolução BCB nº 603** e atender integralmente ao desafio 
 
 - [x] **T-398** — Especificar `CHG-57` (devolução/estorno de Pix-Crédito com propagação SPI/Bacen e recomposição de limite) e sincronizar documentos-base SDD.
 - [x] **T-399** — Obter aprovação explícita do usuário para `CHG-57` e confirmação de publicação em `origin/main`.
-- [ ] **T-400** — Criar tabela `operacoes_pix_credito` em `app/schema.sql`/`app/database.py` e implementar `POST /external/spi/v1/pix/devolucoes`, `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
-- [ ] **T-401** — Implementar tela `Meus Pix no cartão` e ação `Solicitar devolução (estorno)` em `app/static/js/app.js`.
-- [ ] **T-402** — Adicionar testes BDD e Playwright (`CA154-01`..`CA156-01`), rodar `pytest` completo, registrar `validation/chg57.md`, commitar, publicar e reiniciar servidor local.
+- [x] **T-400** — Criar tabela `operacoes_pix_credito` em `app/schema.sql`/`app/database.py` e implementar `POST /external/spi/v1/pix/devolucoes`, `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
+- [x] **T-401** — Implementar tela `Meus Pix no cartão` e ação `Solicitar devolução (estorno)` em `app/static/js/app.js`.
+- [x] **T-402** — Adicionar testes BDD e Playwright (`CA154-01`..`CA156-01`), rodar `pytest` completo (52 aprovados), registrar `validation/chg57.md`, commitar, publicar e reiniciar servidor local.

@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (proposta aguardando aprovação)
+## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
-[RF-154…RF-156, RNF-65 e três cenários BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md). Proposta Spec-First aguardando aprovação explícita antes do código. Conclui **100% da Res. BCB nº 603** propagando devoluções (voluntária/MED) via SPI simulado (`↗ EXTERNO · SPI · Bacen`), estornando o recebedor e recompondo atomicamente o limite do cartão do pagador.
+[RF-154…RF-156, RNF-65 e três cenários BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · [Validação](../validation/chg57.md). Aprovado explicitamente antes do código e do `git push`. Concluída **100% da Res. BCB nº 603** propagando devoluções (voluntária/MED) via SPI simulado (`↗ EXTERNO · SPI · Bacen`), estornando o recebedor e recompondo atomicamente o limite do cartão do pagador. 52 testes aprovados.
 
 ## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 

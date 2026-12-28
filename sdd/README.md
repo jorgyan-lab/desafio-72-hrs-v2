@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (proposta aguardando aprovação)
+## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
-[Requisitos, DDL e três BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha **100% da Res. BCB nº 603** e do **Squad 5**: cria `operacoes_pix_credito` (total 25 tabelas), adiciona `POST /external/spi/v1/pix/devolucoes` (`↗ EXTERNO · SPI · Bacen`), `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` (**42 caminhos / 44 operações**) recompondo atomicamente o limite do cartão e estornando o recebedor, com tela amigável `Meus Pix no cartão` no app.
+[Requisitos, DDL e três BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · [Validação](../validation/chg57.md). Aprovado explicitamente antes do código e do `git push`. Concluída **100% da Res. BCB nº 603** e do **Squad 5**: criada `operacoes_pix_credito` (total 25 tabelas), adicionadas `POST /external/spi/v1/pix/devolucoes` (`↗ EXTERNO · SPI · Bacen`), `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` (**42 caminhos / 44 operações**) recompondo atomicamente o limite do cartão e estornando o recebedor, com tela amigável `Meus Pix no cartão` no app. 52 testes aprovados.
 
 ## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 

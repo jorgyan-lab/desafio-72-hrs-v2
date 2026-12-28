@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-57 — Contratos de consulta e devolução de Pix-Crédito com SPI/Bacen (proposta aguardando aprovação)
+## CHG-57 — Contratos de consulta e devolução de Pix-Crédito com SPI/Bacen (aprovado, implementado e publicado)
 
-[Escopo e critérios de aceite](changes/CHG-57-devolucao-estorno-pix-credito-res603.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta 3 rotas (**42 caminhos / 44 operações** OpenAPI 3.0.3): `POST /external/spi/v1/pix/devolucoes` (`EXTERNA_BACEN_SPI`), `GET /api/v1/clientes/{id_cliente}/pix-credito` e `POST /api/v1/pix/devolucoes`.
+[Escopo e critérios de aceite](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · [Validação](../validation/chg57.md). Acrescentadas 3 rotas (**42 caminhos / 44 operações** OpenAPI 3.0.3): `POST /external/spi/v1/pix/devolucoes` (`EXTERNA_BACEN_SPI`), `GET /api/v1/clientes/{id_cliente}/pix-credito` e `POST /api/v1/pix/devolucoes`.
 
 ## CHG-56 — Contratos do Motor Orquestrador de Ofertas, Suitability, Notificações e Auditoria (aprovado, implementado e publicado)
 
