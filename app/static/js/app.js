@@ -923,6 +923,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
    const r=await api('api/v1/ofertas/auditoria','GET',null,null,true);
    if(!r.ok)return;
    const rows=(r.data.itens||[]).map(item=>`<div class="dialog-row"><strong><span class="audit-badge ${esc(item.decisao)}">${esc(item.decisao)}</span>${esc(item.nome_completo)} · ${esc(item.tipo_oferta.replaceAll('_',' '))}</strong><p>${esc(item.motivo)}</p><small>Vulnerabilidade: ${esc(item.flag_vulnerabilidade)} · Fit: ${esc(item.fit_produto)} · Comprometimento: ${esc(item.comprometimento_pct)}% · Dinheiro novo: ${money(item.valor_dinheiro_novo)} · Retenção 5 anos até ${bankDate(item.retencao_ate)} · Protocolo ${esc(item.evidencia_id.slice(0,8))} · SHA-256 ${esc(item.hash_sha256.slice(0,12))}…</small></div>`).join('')||'<p>Nenhum disparo de oferta registrado ainda nesta sessão.</p>';
+   $('#tool-dialog').classList.remove('is-compact');
    $('#dialog-title').textContent='Log Auditável de Ofertas (Guarda de 5 anos · Res. 602)';
    $('#dialog-content').innerHTML=`<p class="hint">Política: ${esc(r.data.politica_retencao)} · Registros imutáveis (append-only) de ofertas permitidas, alertadas e suprimidas.</p>${rows}`;
    $('#tool-dialog').showModal();
@@ -944,7 +945,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      }
    }finally{state.busy=false;}
  }
- else if(target.dataset.tool==='reset'){$('.tools').removeAttribute('open');$('#dialog-title').textContent='Resetar Demo';$('#dialog-content').innerHTML='<p>Restaurar os dados fictícios iniciais? O extrato atual será substituído.</p><button class="primary" data-reset>Confirmar reinício</button>';$('#tool-dialog').showModal();}
+ else if(target.dataset.tool==='reset'){$('.tools').removeAttribute('open');$('#tool-dialog').classList.add('is-compact');$('#dialog-title').textContent='Resetar Demo';$('#dialog-content').innerHTML='<p>Restaurar os dados fictícios iniciais? O extrato atual será substituído.</p><button class="primary" data-reset>Confirmar reinício</button>';$('#tool-dialog').showModal();}
  else if(target.hasAttribute('data-reset')){
    state.busy=true;
    try{

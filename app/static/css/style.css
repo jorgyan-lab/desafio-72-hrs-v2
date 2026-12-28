@@ -261,6 +261,8 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .audit-badge.PERMITIR{background:#ddfaed;color:#066544}
 .audit-badge.ALERTAR{background:#fff3cd;color:#8a6000}
 .audit-badge.SUPRIMIR{background:#ffebe8;color:#9b2c24}
+/* CHG-58: largura compacta para o popup de confirmação Resetar Demo. */
+#tool-dialog.is-compact{max-width:420px;width:min(90vw,420px)}
 .source-row strong{display:block;color:#0e3375;font-size:12px}
 .source-row small{color:#52637d}
 .source-connect{padding:6px 10px;border-radius:8px;border:1px solid var(--blue);background:#eef5ff;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
