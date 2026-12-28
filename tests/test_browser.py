@@ -526,6 +526,12 @@ def test_ca156_pix_credit_refund_browser_and_spi_external_card(page):
     phone.get_by_role('button', name='Pix', exact=True).click()
     phone.locator('input[name="amount"]').fill('50.00')
     phone.get_by_role('button', name='Conferir destinatário', exact=True).click()
+    # CA167-01: radios de Saldo da conta e Cartão de crédito devem ter tamanho padrão (<= 20x20px)
+    radios = phone.locator('input[name="pix_pay"]')
+    expect(radios).to_have_count(2)
+    for idx in range(2):
+        box = radios.nth(idx).bounding_box()
+        assert box is not None and box['width'] <= 20 and box['height'] <= 20, f'Radio {idx} gigante: {box}'
     phone.locator('input[name="pix_pay"][value="CARTAO_CREDITO"]').check()
     phone.get_by_role('button', name='Sim, confirmar Pix', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('2.950,00')
