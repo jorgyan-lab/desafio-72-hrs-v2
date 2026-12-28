@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (proposta aguardando aprovação)
+## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (aprovado, implementado e publicado)
 
-[Plano e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md). Aguardando aprovação explícita antes de ajustar `app/static/css/style.css` e adicionar verificação de dimensões em `tests/test_browser.py`. Sem alteração em backend, banco (25 tabelas) ou OpenAPI (44/46).
+[Plano e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · [Validação](../validation/chg63.md). Implementado na branch `main`: ajuste localizado em `app/static/css/style.css` + verificação de dimensões em `tests/test_browser.py`. Sem alteração em backend, banco (25 tabelas) ou OpenAPI (44/46). 58 testes aprovados.
 
 ## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 

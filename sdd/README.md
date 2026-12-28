@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (proposta aguardando aprovação)
+## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (aprovado, implementado e publicado)
 
-[Diagnóstico e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md). Proposta em análise aguardando aprovação explícita do usuário antes de ajustar `app/static/css/style.css` excluindo `type="radio"` da regra `.phone-body input` (`width: 100%` / `min-height: 44px`) e mantendo ambos os radios (`Saldo da conta` e `Cartão de crédito`) em `16×16px`.
+[Diagnóstico e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · [Validação](../validation/chg63.md). Aprovado explicitamente antes da edição. Excluído `type="radio"` da regra `.phone-body input` em `style.css` e mantidos ambos os radios (`Saldo da conta` e `Cartão de crédito`) em `16×16px`. 58 testes aprovados.
 
 ## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 

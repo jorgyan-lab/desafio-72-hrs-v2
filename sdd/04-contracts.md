@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-63 — Preservação dos contratos na correção visual dos radios do Pix (proposta aguardando aprovação)
+## CHG-63 — Preservação dos contratos na correção visual dos radios do Pix (aprovado, implementado e publicado)
 
-[Escopo e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
+[Escopo e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · [Validação](../validation/chg63.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
 
 ## CHG-62 — Catálogo enxuto em `GET /api/v1/modalidades-emprestimo` (aprovado, implementado e publicado)
 

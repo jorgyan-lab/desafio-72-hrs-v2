@@ -1,6 +1,6 @@
 # CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento"
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de editar `app/static/css/style.css`, validar no Chromium e publicar.**
+**Aprovado explicitamente pelo usuário antes da edição (`AGENTS.md` §1.4). Implementado, validado (58 testes) e publicado em `origin/main`.**
 
 ## 1. Diagnóstico e objetivo
 
@@ -29,5 +29,5 @@ Em `app/static/css/style.css`, a regra `.phone-body input:not([type=checkbox])` 
 ## 4. Tarefas ordenadas
 
 - [x] **T-423** — Especificar `CHG-63` (tamanho dos radios em Confirmar Pix) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-424** — Obter aprovação explícita do usuário para `CHG-63`.
-- [ ] **T-425** — Corrigir `app/static/css/style.css`, adicionar verificação geométrica `CA167-01` em `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg63.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] **T-424** — Obter aprovação explícita do usuário para `CHG-63`.
+- [x] **T-425** — Corrigir `app/static/css/style.css`, adicionar verificação geométrica `CA167-01` em `tests/test_browser.py`, rodar `pytest -v` (58 aprovados), registrar `validation/chg63.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
