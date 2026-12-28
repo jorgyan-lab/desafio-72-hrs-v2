@@ -117,6 +117,33 @@ class SaqueFgtsContractInput(Input):
         return self
 
 
+DispatchOfferType = Literal[
+    'CONSIGNADO',
+    'EMPRESTIMO_CLT',
+    'CREDITO_PESSOAL',
+    'ANTECIPACAO_CREDITO',
+    'CREDITO_IMOBILIARIO',
+    'FINANCIAMENTO_VEICULOS_BENS',
+    'SAQUE_FGTS',
+    'RENEGOCIACAO_SEM_DINHEIRO_NOVO',
+]
+
+
+class SuitabilityInput(Input):
+    tipo_oferta: DispatchOfferType
+    valor_dinheiro_novo: Money = '0.00'
+    flag_vulnerabilidade: Literal['BAIXA', 'MODERADA', 'ALTA'] = 'BAIXA'
+    possui_atraso: StrictBool = False
+    comprometimento_pct: Annotated[str, Field(pattern=r'^(0|[1-9][0-9]{0,3})\.[0-9]{2}$')] = '0.00'
+
+
+class OfferDispatchInput(Input):
+    id_cliente: StrictId
+    tipo_oferta: DispatchOfferType
+    valor_dinheiro_novo: Money = '0.00'
+    canal: Literal['APP_BANESTES', 'PUSH_APP', 'NOVO_IB', 'AGENCIA'] = 'APP_BANESTES'
+
+
 class Meta(BaseModel):
     correlation_id: str
     call_id: str

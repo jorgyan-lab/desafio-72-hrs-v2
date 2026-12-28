@@ -288,6 +288,40 @@ CREATE INDEX IF NOT EXISTS idx_semantic_cliente ON semantic_painel_dividas(id_cl
 CREATE INDEX IF NOT EXISTS idx_evidencias_painel_cliente ON evidencias_painel_dividas(id_cliente,id_evidencia DESC);
 CREATE TRIGGER IF NOT EXISTS trg_evidencias_painel_no_update BEFORE UPDATE ON evidencias_painel_dividas BEGIN SELECT RAISE(ABORT,'Evidencia do Painel de Dividas e imutavel (append-only).'); END;
 CREATE TRIGGER IF NOT EXISTS trg_evidencias_painel_no_delete BEFORE DELETE ON evidencias_painel_dividas BEGIN SELECT RAISE(ABORT,'Evidencia do Painel de Dividas e imutavel (append-only).'); END;
+CREATE TABLE IF NOT EXISTS evidencias_ofertas_disparadas (
+  id_evidencia_oferta INTEGER PRIMARY KEY CHECK (id_evidencia_oferta > 0),
+  evidencia_id TEXT NOT NULL UNIQUE,
+  correlation_id TEXT NOT NULL,
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  tipo_oferta TEXT NOT NULL CHECK (tipo_oferta IN ('CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','RENEGOCIACAO_SEM_DINHEIRO_NOVO')),
+  valor_dinheiro_novo INTEGER NOT NULL CHECK (typeof(valor_dinheiro_novo)='integer' AND valor_dinheiro_novo >= 0),
+  canal TEXT NOT NULL CHECK (canal IN ('APP_BANESTES','PUSH_APP','NOVO_IB','AGENCIA')),
+  decisao TEXT NOT NULL CHECK (decisao IN ('PERMITIR','ALERTAR','SUPRIMIR')),
+  codigo_motivo TEXT NOT NULL,
+  motivo TEXT NOT NULL,
+  flag_vulnerabilidade TEXT NOT NULL CHECK (flag_vulnerabilidade IN ('BAIXA','MODERADA','ALTA')),
+  fit_produto TEXT NOT NULL CHECK (fit_produto IN ('ALTO_FIT','MEDIO_FIT','SEM_FIT')),
+  comprometimento_pct TEXT NOT NULL,
+  trilha_decisao_json TEXT NOT NULL,
+  ocorrido_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  retencao_ate TEXT NOT NULL,
+  hash_sha256 TEXT NOT NULL CHECK (length(hash_sha256) = 64)
+);
+CREATE TABLE IF NOT EXISTS notificacoes_ofertas (
+  id_notificacao INTEGER PRIMARY KEY CHECK (id_notificacao > 0),
+  id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  evidencia_id TEXT NOT NULL REFERENCES evidencias_ofertas_disparadas(evidencia_id),
+  tipo_oferta TEXT NOT NULL,
+  titulo TEXT NOT NULL,
+  mensagem TEXT NOT NULL,
+  decisao TEXT NOT NULL CHECK (decisao IN ('PERMITIR','ALERTAR')),
+  lida INTEGER NOT NULL DEFAULT 0 CHECK (lida IN (0,1)),
+  criada_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_evidencias_ofertas_cliente ON evidencias_ofertas_disparadas(id_cliente,id_evidencia_oferta DESC);
+CREATE INDEX IF NOT EXISTS idx_notificacoes_ofertas_cliente ON notificacoes_ofertas(id_cliente,id_notificacao DESC);
+CREATE TRIGGER IF NOT EXISTS trg_evidencias_ofertas_no_update BEFORE UPDATE ON evidencias_ofertas_disparadas BEGIN SELECT RAISE(ABORT,'Evidencia de oferta ativa e imutavel (append-only).'); END;
+CREATE TRIGGER IF NOT EXISTS trg_evidencias_ofertas_no_delete BEFORE DELETE ON evidencias_ofertas_disparadas BEGIN SELECT RAISE(ABORT,'Evidencia de oferta ativa e imutavel (append-only).'); END;
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);

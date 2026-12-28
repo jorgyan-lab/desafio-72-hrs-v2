@@ -159,6 +159,37 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
             of_payload=await transport.call(request,'GET',f'/external/open-finance/v1/obrigacoes/{id_cliente}') if status['open_finance_autorizado'] else None
             scr_payload=await transport.call(request,'GET',f'/external/scr/v1/carteira/{id_cliente}') if status['scr_autorizado'] else None
         return changed(request,operations.simulate_painel_dividas(id_cliente,body,request.state.correlation,of_payload,scr_payload),200)
+    @app.post('/api/v1/capacidades/suitability/{id_cliente}/avaliar',response_model=m.Envelope,tags=['Ofertas Ativas (Res. 602)'])
+    async def evaluate_suitability(request:Request,id_cliente:m.Id,body:m.SuitabilityInput):
+        client(request,id_cliente)
+        return response(request,operations.evaluate_suitability(id_cliente,body))
+    @app.post('/api/v1/ofertas/disparar',response_model=m.Envelope,tags=['Ofertas Ativas (Res. 602)'])
+    async def dispatch_offer(request:Request,body:m.OfferDispatchInput):
+        request.state.client=body.id_cliente
+        prefs=await transport.call(request,'GET',f'/api/v1/clientes/{body.id_cliente}/preferencias-ofertas')
+        painel=await transport.call(request,'GET',f'/api/v1/capacidades/painel-dividas/{body.id_cliente}?consumidor=ORQUESTRADOR_OFERTAS_602')
+        gold=painel['resumo_gold']
+        suitability=await transport.call(
+            request,'POST',f'/api/v1/capacidades/suitability/{body.id_cliente}/avaliar',
+            {
+                'tipo_oferta':body.tipo_oferta,
+                'valor_dinheiro_novo':body.valor_dinheiro_novo,
+                'flag_vulnerabilidade':gold['flag_vulnerabilidade'],
+                'possui_atraso':gold['possui_atraso'],
+                'comprometimento_pct':gold['comprometimento_renda_pct'],
+            },
+        )
+        status_code,payload,err=operations.orchestrate_offer_dispatch(body.id_cliente,body,request.state.correlation,prefs,painel,suitability)
+        try:database.backup()
+        except (OSError,sqlite3.Error):request.app.state.backup_status='FALHOU'
+        return response(request,data=payload,status=status_code,error=err)
+    @app.get('/api/v1/clientes/{id_cliente}/notificacoes-ofertas',response_model=m.Envelope,tags=['Ofertas Ativas (Res. 602)'])
+    async def offer_notifications(request:Request,id_cliente:m.Id,marcar_lidas:bool=False):
+        client(request,id_cliente)
+        return response(request,operations.list_offer_notifications(id_cliente,mark_read=marcar_lidas))
+    @app.get('/api/v1/ofertas/auditoria',response_model=m.Envelope,tags=['Ofertas Ativas (Res. 602)'])
+    async def offer_audit_log(request:Request,limite:Annotated[int,Query(ge=1,le=200)]=50):
+        return response(request,operations.list_offer_audit_log(limite))
     @app.get('/api/v1/clientes/{id_cliente}/contas',response_model=m.Envelope,tags=['Contas'])
     async def accounts(request:Request,id_cliente:m.Id):
         client(request,id_cliente)

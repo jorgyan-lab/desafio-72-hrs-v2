@@ -49,6 +49,7 @@ function selectClient(person){
    debtPanel:null,debtEvolution:null,debtFilterInst:'',debtFilterMod:'',
    debtSimResult:null,debtSimForm:{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12},debtSimAck:false,
    fgtsSim:null,fgtsForm:{valor_solicitado:'1000.00',quantidade_parcelas:2},fgtsAck:false,fgtsContract:null,
+   notifications:[],unreadNotifications:0,
    parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
@@ -408,7 +409,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',suitability:'Suitability',ofertas:'Orquestrador de Ofertas',notificacoes:'Notificações',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -495,7 +496,7 @@ async function api(path,method='GET',body=null,key=null,technical=false){
  try{const response=await fetch(new URL(path.replace(/^\//,''),new URL('.',location.href)),{method,headers,body:body===null?undefined:JSON.stringify(body)});
  const document=await response.json();if(session!==state.session)return {ok:false,status:409};
  if(!technical){const presence={hasRequestBody:body!==null,hasResponseBody:true};showHTTP('/'+path.replace(/^\//,''),method,body,document,response.status,performance.now()-started,presence);remember({callId:document.meta.call_id,path:'/'+path.replace(/^\//,''),method,request:body,response:document,status:response.status,elapsed:performance.now()-started,...presence});if(flowCurrent(generation,correlation)){await readEvents(correlation,generation);paintFlow(document);}}
- if(!response.ok&&!technical&&document.erro?.codigo!=='AUTORIZACAO_EXTERNA_NECESSARIA')toast(document.erro?.mensagem||'A operação não foi concluída.',true);
+ if(!response.ok&&!technical&&document.erro?.codigo!=='AUTORIZACAO_EXTERNA_NECESSARIA'&&!path.includes('ofertas/disparar'))toast(document.erro?.mensagem||'A operação não foi concluída.',true);
  return {ok:response.ok,status:response.status,data:document.dados,body:document};
  }catch(error){toast('Servidor indisponível. Confira o extrato antes de repetir uma operação.',true);throw error;}finally{clearInterval(timer);flowPollTimers.delete(timer);}
 }
@@ -576,7 +577,12 @@ const screens={
  desktop(){const now=new Date();return `<section class="desktop-screen" style="background-image:url('${assets.desktop}')"><div class="desktop-clock">${now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div><div class="desktop-date">${esc(now.toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))}</div><div class="desktop-apps"><button data-action="banestes"><img src="${assets.banestes}" alt="">Banestes</button></div></section>`;},
  clients(){return page('Alterar cliente',`<h3>Escolha seu cliente</h3>${state.clients.map(p=>`<button class="account-option" data-client="${p.id_cliente}"><span class="avatar">${esc(initials(p))}</span><span><strong>${esc(p.nome_completo)}</strong><small>Cadastro fictício</small></span></button>`).join('')}`);},
  accounts(){return page('Minhas contas',state.accounts.length?state.accounts.map(a=>`<button class="account-option" data-account="${a.id_conta}"><span><strong>${esc(a.tipo_conta)} · ${esc(a.numero_conta)}</strong><small>${money(a.saldo_atual)} · Agência ${esc(a.numero_agencia)}</small></span></button>`).join(''):callout('Este cliente não possui conta. Seus cartões e empréstimos continuam disponíveis.'));},
- home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos'],['preferences','★','Preferências'],['accounts','⇄','Minhas contas']],eyeIcon=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-${state.hiddenBalance?'eye-off':'eye'}"/></svg>`;return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="${state.hiddenBalance?'Exibir saldo':'Ocultar saldo'}" aria-pressed="${state.hiddenBalance?'true':'false'}">${eyeIcon}</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`).join('')}</nav><button class="debt-banner" data-action="debt-panel"><small>RESOLUÇÃO BCB Nº 601</small><strong>Painel de Dívidas</strong><span>Consolide obrigações, gráficos e alertas (Res. 601).</span><b aria-hidden="true">↗</b></button>${!a?callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.'):''}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
+ home(){const a=account(),shortcuts=[['statement','▤','Extrato'],['pix','◇','Pix'],['cards','▯','Cartões'],['loans','▥','Empréstimos'],['preferences','★','Preferências'],['accounts','⇄','Minhas contas']],eyeIcon=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-${state.hiddenBalance?'eye-off':'eye'}"/></svg>`,bellIcon=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-bell"/></svg>`;return `<section class="home-screen"><header class="home-top"><div class="avatar">${esc(initials())}</div><div class="identity"><strong>${esc(state.person.nome_completo)}</strong><small>${a?'Ag '+esc(a.numero_agencia)+' · Conta '+esc(a.numero_conta):'Cliente sem conta'}</small></div><button class="home-bell" data-action="notifications" aria-label="Notificações">${bellIcon}${state.unreadNotifications?`<span class="bell-badge" data-bell-badge>${state.unreadNotifications}</span>`:''}</button><button data-action="logout" aria-label="Sair">⇥</button></header><div class="balance"><small>${a?esc(a.tipo_conta):'Seus produtos'}</small><div><strong>${a?(state.hiddenBalance?'R$ •••••':money(a.saldo_atual)):'Sem conta'}</strong><button data-action="eye" aria-label="${state.hiddenBalance?'Exibir saldo':'Ocultar saldo'}" aria-pressed="${state.hiddenBalance?'true':'false'}">${eyeIcon}</button></div></div><nav class="quick-actions">${shortcuts.map(([act,icon,label])=>`<button data-action="${act}" ${!a&&['statement','pix'].includes(act)?'disabled':''}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`).join('')}</nav><button class="debt-banner" data-action="debt-panel"><small>RESOLUÇÃO BCB Nº 601</small><strong>Painel de Dívidas</strong><span>Consolide obrigações, gráficos e alertas (Res. 601).</span><b aria-hidden="true">↗</b></button>${!a?callout('Consulte cartões e empréstimos mesmo sem uma conta bancária.'):''}${hint('Ambiente demonstrativo · todas as operações e os dados são fictícios.')}</section>`;},
+ notifications(){
+   const list=state.notifications||[];
+   const body=list.length?list.map(n=>`<article class="contract-item"><strong>${esc(n.titulo)}${n.decisao==='ALERTAR'?' <span class="flag MODERADA">Atenção</span>':''}</strong><p>${esc(n.mensagem)}</p><small>${new Date(n.criada_em).toLocaleString('pt-BR')}</small></article>`).join(''):callout('Nenhuma oferta ativa recebida no momento. Gerencie o que deseja receber em Preferências de Ofertas.');
+   return page('Notificações',`${body}${button('preferences','Gerenciar Preferências de Ofertas','secondary')}`);
+ },
  menu(){return page('Menu',`<h3>Operações básicas</h3>${[['home','Início'],['profile','Meu perfil'],['preferences','Preferências de Ofertas'],['debt-panel','Painel de Dívidas'],['authorizations','Autorizações externas'],['accounts','Minhas contas'],['statement','Extrato'],['pix','Pix'],['cards','Cartões e limites'],['loans','Empréstimos e parcelas']].map(([a,t])=>`<button class="menu-row" data-action="${a}"><span>${t}</span><b>›</b></button>`).join('')}`);},
  debtPanel(){
    const d=state.debtPanel;if(!d)return page('Painel de Dívidas','<p>Carregando painel…</p>');
@@ -844,6 +850,7 @@ const actions={
  'close-offer-saved':()=>{state.offerSavedNotice=false;render();},
  'decline-all-offers':async()=>{const escolhas=offerCatalog.map(o=>({tipo_oferta:o.tipo_oferta,autorizada:false}));const r=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`,'POST',{escolhas});if(r.ok){state.offerPrefs=r.data;state.offerConsentModal=false;state.offerSavedNotice=true;render();}},
  preferences:async()=>{const r=await api(`api/v1/clientes/${state.client}/preferencias-ofertas`);if(r.ok){state.offerPrefs=r.data;go('preferences');}},
+ notifications:async()=>{const r=await api(`api/v1/clientes/${state.client}/notificacoes-ofertas?marcar_lidas=true`);if(r.ok){state.notifications=r.data.itens||[];state.unreadNotifications=0;go('notifications');}},
  profile:async()=>{const p=await api(`api/v1/clientes/${state.client}/dados-profissionais`);state.profile=p.ok?p.data:null;go('profile');},
  authorizations:async()=>{const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`);if(r.ok){state.authorizations=r.data;go('authorizations');}},
  statement:async()=>{if(!hasAccount())return;const r=await api(`api/v1/contas/${state.account}/extrato`);if(r.ok){state.statement=r.data;updateBalance(r.data.saldo_atual);go('statement');}},
@@ -876,6 +883,31 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  else if(target.dataset.loan){const r=await api(`api/v1/emprestimos/${target.dataset.loan}/parcelas`);if(r.ok){state.parcels=r.data.itens;go('installments');}}
  else if(target.dataset.history!==undefined)selectHistory(Number(target.dataset.history));
  else if(target.dataset.expandJson)openJSON(target.dataset.expandJson,target);
+ else if(target.dataset.dispatchOffer){
+   state.busy=true;
+   localFlow('Disparar oferta: '+target.textContent.trim());
+   try{
+     const r=await api('api/v1/ofertas/disparar','POST',{id_cliente:state.client,tipo_oferta:target.dataset.dispatchOffer,valor_dinheiro_novo:target.dataset.dispatchAmount||'0.00',canal:'APP_BANESTES'});
+     if(r.ok&&r.data?.notificacao){
+       state.notifications=[r.data.notificacao,...(state.notifications||[])];
+       state.unreadNotifications=(state.unreadNotifications||0)+1;
+       if(state.screen==='home'||state.screen==='notifications')render();
+       toast(`${r.data.decisao==='ALERTAR'?'Oferta entregue com alerta':'Oferta entregue'} no sino do app!`,true);
+     }else{
+       const msg=r.body?.erro?.mensagem||r.data?.motivo||'Oferta suprimida conforme Res. BCB nº 602.';
+       toast(`Oferta SUPRIMIDA (Res. 602): ${msg}`);
+     }
+   }finally{state.busy=false;}
+ }
+ else if(target.dataset.tool==='offer-audit'){
+   $('.tools').removeAttribute('open');
+   const r=await api('api/v1/ofertas/auditoria','GET',null,null,true);
+   if(!r.ok)return;
+   const rows=(r.data.itens||[]).map(item=>`<div class="dialog-row"><strong><span class="audit-badge ${esc(item.decisao)}">${esc(item.decisao)}</span>${esc(item.nome_completo)} · ${esc(item.tipo_oferta.replaceAll('_',' '))}</strong><p>${esc(item.motivo)}</p><small>Vulnerabilidade: ${esc(item.flag_vulnerabilidade)} · Fit: ${esc(item.fit_produto)} · Comprometimento: ${esc(item.comprometimento_pct)}% · Dinheiro novo: ${money(item.valor_dinheiro_novo)} · Retenção 5 anos até ${bankDate(item.retencao_ate)} · Protocolo ${esc(item.evidencia_id.slice(0,8))} · SHA-256 ${esc(item.hash_sha256.slice(0,12))}…</small></div>`).join('')||'<p>Nenhum disparo de oferta registrado ainda nesta sessão.</p>';
+   $('#dialog-title').textContent='Log Auditável de Ofertas (Guarda de 5 anos · Res. 602)';
+   $('#dialog-content').innerHTML=`<p class="hint">Política: ${esc(r.data.politica_retencao)} · Registros imutáveis (append-only) de ofertas permitidas, alertadas e suprimidas.</p>${rows}`;
+   $('#tool-dialog').showModal();
+ }
  else if(target.dataset.tool==='advance-24h'){
    $('.tools').removeAttribute('open');
    state.busy=true;

@@ -888,3 +888,164 @@ class Operations:
         if detalhes is not None:result['detalhes']=detalhes
         if dados_externos is not None:result['dados_externos']=dados_externos
         return result
+
+    def evaluate_suitability(self,client,body):
+        with self.db.connect() as db:
+            self.client(db,client)
+            prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
+            fgts_row=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
+            savings_row=one(db,"SELECT COALESCE(SUM(c.saldo_atual),0) AS total FROM contas c JOIN tipos_contas t USING(id_tipo_conta) WHERE c.id_cliente=? AND c.status_conta='ATIVA' AND t.codigo='POUPANCA'",(client,))
+        vinculo=prof['tipo_vinculo'] if prof else None
+        poupanca_total=savings_row['total'] if savings_row else 0
+        dinheiro_novo_cents=cents(body.valor_dinheiro_novo)
+        vulneravel=body.flag_vulnerabilidade=='ALTA' or body.possui_atraso
+        code=body.tipo_oferta
+
+        if code=='RENEGOCIACAO_SEM_DINHEIRO_NOVO':
+            if dinheiro_novo_cents>0:
+                return {
+                    'id_cliente':client,'tipo_oferta':code,'fit_produto':'SEM_FIT','vulneravel':vulneravel,
+                    'permitido_vulneravel':False,'excecao_renegociacao':False,
+                    'codigo_motivo':'VEDACAO_DINHEIRO_NOVO_VULNERAVEL',
+                    'motivo':'Renegociação para alívio de dívida não pode incluir dinheiro novo (Res. BCB nº 602).',
+                }
+            return {
+                'id_cliente':client,'tipo_oferta':code,'fit_produto':'ALTO_FIT','vulneravel':vulneravel,
+                'permitido_vulneravel':True,'excecao_renegociacao':vulneravel,
+                'codigo_motivo':'EXCECAO_RENEGOCIACAO_VULNERAVEL' if vulneravel else 'OFERTA_PERMITIDA',
+                'motivo':'Exceção permitida pela Res. BCB nº 602: renegociação sem dinheiro novo focada em reduzir juros e parcela.' if vulneravel else 'Proposta de reorganização de parcelas sem dinheiro novo.',
+            }
+
+        if vulneravel:
+            return {
+                'id_cliente':client,'tipo_oferta':code,'fit_produto':'SEM_FIT','vulneravel':True,
+                'permitido_vulneravel':False,'excecao_renegociacao':False,
+                'codigo_motivo':'VEDACAO_DINHEIRO_NOVO_VULNERAVEL',
+                'motivo':'Oferta de dinheiro novo vedada pela Res. BCB nº 602 para cliente vulnerável ou com atraso ativo. Redirecionar para Renegociação sem dinheiro novo ou Painel de Dívidas.',
+            }
+
+        fit='ALTO_FIT';codigo_motivo='OFERTA_PERMITIDA';motivo='Produto adequado ao perfil financeiro e profissional do cliente.'
+        if code=='CONSIGNADO' and vinculo not in ('CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS'):
+            fit='SEM_FIT';codigo_motivo='SEM_FIT_PRODUTO';motivo='Consignado sem aderência ao vínculo profissional atual.'
+        elif code=='EMPRESTIMO_CLT' and vinculo not in ('CLT_PRIVADO','CLT_PUBLICO'):
+            fit='SEM_FIT';codigo_motivo='SEM_FIT_PRODUTO';motivo='Empréstimo CLT disponível apenas para vínculo CLT.'
+        elif code=='SAQUE_FGTS' and not (fgts_row and fgts_row['saque_aniversario_ativo'] and fgts_row['saldo_disponivel']>0):
+            fit='SEM_FIT';codigo_motivo='SEM_FIT_PRODUTO';motivo='Cliente sem conta FGTS elegível ao Saque-Aniversário.'
+        elif code=='CREDITO_PESSOAL' and poupanca_total>=1_000_000:
+            fit='MEDIO_FIT';codigo_motivo='OFERTA_PERMITIDA_COM_ALERTA';motivo='Cliente possui reserva em poupança relevante; exibir alerta educativo sobre juros do Crédito Pessoal (Res. 601/602).'
+        elif body.flag_vulnerabilidade=='MODERADA' and code=='CREDITO_PESSOAL':
+            fit='MEDIO_FIT';codigo_motivo='OFERTA_PERMITIDA_COM_ALERTA';motivo='Comprometimento moderado: recomendar linhas com garantia ou menor custo antes de Crédito Pessoal.'
+        return {
+            'id_cliente':client,'tipo_oferta':code,'fit_produto':fit,'vulneravel':False,
+            'permitido_vulneravel':True,'excecao_renegociacao':False,
+            'codigo_motivo':codigo_motivo,'motivo':motivo,
+        }
+
+    def orchestrate_offer_dispatch(self,client,body,correlation_id,prefs,painel,suitability):
+        code=body.tipo_oferta
+        resumo_gold=painel['resumo_gold']
+        flag_vuln=resumo_gold['flag_vulnerabilidade']
+        comp_pct=resumo_gold['comprometimento_renda_pct']
+        dinheiro_novo_cents=cents(body.valor_dinheiro_novo)
+        pref_map={item['tipo_oferta']:item for item in prefs.get('itens',[])}
+        offer_pref=pref_map.get(code)
+        opt_in_ok=True if code=='RENEGOCIACAO_SEM_DINHEIRO_NOVO' else bool(offer_pref and offer_pref['autorizada'])
+        fit=suitability['fit_produto']
+
+        if not opt_in_ok:
+            decisao='SUPRIMIR';codigo_motivo='OPT_OUT_OU_NAO_AUTORIZADO'
+            motivo='Oferta suprimida (Res. BCB nº 602): cliente não autorizou ou revogou o recebimento desta modalidade em Preferências de Ofertas.'
+        elif not suitability['permitido_vulneravel']:
+            decisao='SUPRIMIR';codigo_motivo=suitability['codigo_motivo'];motivo=suitability['motivo']
+        elif fit=='SEM_FIT':
+            decisao='SUPRIMIR';codigo_motivo=suitability['codigo_motivo'];motivo=suitability['motivo']
+        elif fit=='MEDIO_FIT':
+            decisao='ALERTAR';codigo_motivo=suitability['codigo_motivo'];motivo=suitability['motivo']
+        else:
+            decisao='PERMITIR';codigo_motivo=suitability['codigo_motivo'];motivo=suitability['motivo']
+
+        trilha=[
+            {'squad':'Squad 1 · Consentimento','status':'PASSOU' if opt_in_ok else 'BLOQUEADO','detalhe':'Exceção de renegociação sem dinheiro novo (Res. 602)' if code=='RENEGOCIACAO_SEM_DINHEIRO_NOVO' else ('Autorizado em Preferências de Ofertas' if opt_in_ok else 'Opt-out ou ainda não autorizado')},
+            {'squad':'Squad 3 · Affordability (Painel de Dívidas)','status':'ALERTA' if flag_vuln!='BAIXA' else 'PASSOU','detalhe':f"Comprometimento {comp_pct}% · Vulnerabilidade {flag_vuln} · Atraso {'sim' if resumo_gold['possui_atraso'] else 'não'}"},
+            {'squad':'Squad 2 · Suitability','status':'BLOQUEADO' if (not suitability['permitido_vulneravel'] or fit=='SEM_FIT') else ('ALERTA' if fit=='MEDIO_FIT' else 'PASSOU'),'detalhe':f"{fit} · {suitability['motivo']}"},
+        ]
+
+        titles={
+            'CONSIGNADO':'Oferta de Empréstimo Consignado',
+            'EMPRESTIMO_CLT':'Oferta de Empréstimo CLT',
+            'CREDITO_PESSOAL':'Oferta de Crédito Pessoal',
+            'ANTECIPACAO_CREDITO':'Oferta de Antecipação de Crédito',
+            'CREDITO_IMOBILIARIO':'Oferta de Crédito Imobiliário',
+            'FINANCIAMENTO_VEICULOS_BENS':'Oferta de Financiamento de Veículos/Bens',
+            'SAQUE_FGTS':'Oferta de Saque FGTS',
+            'RENEGOCIACAO_SEM_DINHEIRO_NOVO':'Proposta de Renegociação (sem dinheiro novo)',
+        }
+        client_messages={
+            'RENEGOCIACAO_SEM_DINHEIRO_NOVO':'Unifique suas parcelas atuais com juros menores e alívio mensal, sem contratar dinheiro novo.',
+            'CREDITO_PESSOAL':'Crédito Pessoal disponível. Atenção: compare taxas e avalie se usar parte da sua reserva é mais vantajoso.' if decisao=='ALERTAR' else 'Você tem oferta de Crédito Pessoal disponível para simulação no app.',
+        }
+        titulo=titles.get(code,code)
+        mensagem_cliente=client_messages.get(code,f'{titulo} disponível para simulação transparente no Painel de Dívidas.')
+
+        evidencia_id=str(uuid4());ocorrido_em=stamp();retencao_ate=five_years_later(ocorrido_em)
+        trilha_json=json.dumps(trilha,ensure_ascii=False,separators=(',',':'))
+        digest=authorization_hash({
+            'evidencia_id':evidencia_id,'correlation_id':correlation_id,'id_cliente':client,
+            'tipo_oferta':code,'valor_dinheiro_novo':dinheiro_novo_cents,'canal':body.canal,
+            'decisao':decisao,'codigo_motivo':codigo_motivo,'flag_vulnerabilidade':flag_vuln,
+            'fit_produto':fit,'comprometimento_pct':comp_pct,'ocorrido_em':ocorrido_em,'retencao_ate':retencao_ate,
+        })
+        notificacao=None
+        with self.db.transaction() as db:
+            self.client(db,client)
+            db.execute(
+                """INSERT INTO evidencias_ofertas_disparadas
+                   (evidencia_id,correlation_id,id_cliente,tipo_oferta,valor_dinheiro_novo,canal,decisao,codigo_motivo,motivo,flag_vulnerabilidade,fit_produto,comprometimento_pct,trilha_decisao_json,ocorrido_em,retencao_ate,hash_sha256)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (evidencia_id,correlation_id,client,code,dinheiro_novo_cents,body.canal,decisao,codigo_motivo,motivo,flag_vuln,fit,comp_pct,trilha_json,ocorrido_em,retencao_ate,digest),
+            )
+            if decisao in ('PERMITIR','ALERTAR'):
+                cur=db.execute(
+                    """INSERT INTO notificacoes_ofertas
+                       (id_cliente,evidencia_id,tipo_oferta,titulo,mensagem,decisao,lida,criada_em)
+                       VALUES(?,?,?,?,?,?,0,?)""",
+                    (client,evidencia_id,code,titulo,mensagem_cliente,decisao,ocorrido_em),
+                )
+                notificacao=one(db,'SELECT * FROM notificacoes_ofertas WHERE id_notificacao=?',(cur.lastrowid,))
+                notificacao['lida']=bool(notificacao['lida'])
+        auditoria={
+            'evidencia_id':evidencia_id,'correlation_id':correlation_id,'ocorrido_em':ocorrido_em,
+            'retencao_ate':retencao_ate,'politica_retencao':'BCB_5_ANOS_IMUTAVEL','hash_sha256':digest,
+        }
+        payload={
+            'id_cliente':client,'tipo_oferta':code,'valor_dinheiro_novo':reais(dinheiro_novo_cents),
+            'canal':body.canal,'decisao':decisao,'codigo_motivo':codigo_motivo,'motivo':motivo,
+            'notificacao_entregue':notificacao is not None,'notificacao':notificacao,
+            'flag_vulnerabilidade':flag_vuln,'fit_produto':fit,'comprometimento_pct':comp_pct,
+            'trilha_orquestracao':trilha,'auditoria':auditoria,
+        }
+        status_code=403 if decisao=='SUPRIMIR' else 200
+        err={'codigo':codigo_motivo,'mensagem':motivo} if decisao=='SUPRIMIR' else None
+        return status_code,payload,err
+
+    def list_offer_notifications(self,client,mark_read=False):
+        with self.db.transaction() as db:
+            self.client(db,client)
+            rows=many(db,'SELECT * FROM notificacoes_ofertas WHERE id_cliente=? ORDER BY id_notificacao DESC',(client,))
+            unread_before=sum(1 for r in rows if not r['lida'])
+            if mark_read and unread_before>0:
+                db.execute('UPDATE notificacoes_ofertas SET lida=1 WHERE id_cliente=? AND lida=0',(client,))
+        itens=[{**r,'lida':True if mark_read else bool(r['lida'])} for r in rows]
+        return {'id_cliente':client,'nao_lidas':0 if mark_read else unread_before,'total':len(itens),'itens':itens}
+
+    def list_offer_audit_log(self,limit=50):
+        with self.db.connect() as db:
+            rows=many(db,"""SELECT e.*,c.nome_completo
+                            FROM evidencias_ofertas_disparadas e
+                            JOIN clientes c USING(id_cliente)
+                            ORDER BY e.id_evidencia_oferta DESC LIMIT ?""",(limit,))
+        itens=[]
+        for r in rows:
+            item={**r,'valor_dinheiro_novo':reais(r['valor_dinheiro_novo']),'trilha_orquestracao':json.loads(r.pop('trilha_decisao_json'))}
+            itens.append(item)
+        return {'politica_retencao':'BCB_5_ANOS_IMUTAVEL','total':len(itens),'itens':itens}

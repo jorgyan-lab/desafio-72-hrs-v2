@@ -12,6 +12,7 @@ ALL_TABLES = TABLES | {
     'autorizacoes_servicos_externos','consentimentos_ofertas',
     'obrigacoes_open_finance','carteira_scr','datalake_bronze_raw',
     'datalake_silver_dividas','semantic_painel_dividas','evidencias_painel_dividas',
+    'evidencias_ofertas_disparadas','notificacoes_ofertas',
 }
 OPEN_FINANCE_SEED = [
     (1, 1, 'SICOOB-FIN-001', 'SICOOB', 'OPERACAO_CREDITO', 'FINANCIAMENTO_VEICULOS_BENS', 1_200_000, 1_200_000, 0, 95_000, 14, '2027-07-01', 1),
@@ -219,7 +220,8 @@ class Database:
             db.execute('DROP TRIGGER IF EXISTS trg_autorizacoes_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_consentimentos_ofertas_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_evidencias_painel_no_delete')
-            for table in ['evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            db.execute('DROP TRIGGER IF EXISTS trg_evidencias_ofertas_no_delete')
+            for table in ['notificacoes_ofertas','evidencias_ofertas_disparadas','evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
             db.executescript(schema)
             self.seed(db)

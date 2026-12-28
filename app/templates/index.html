@@ -23,6 +23,7 @@
   <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M21 3v6h-6m6 0a9 9 0 1 0 .1 6"/></symbol>
   <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="M10.7 5.1A10.6 10.6 0 0 1 12 5c6.2 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4.3M6.6 6.6A17.7 17.7 0 0 0 2 12s3.8 7 10 7a10.4 10.4 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
 </defs></svg>
 <main class="window">
 <header class="workspace-header">
@@ -30,6 +31,7 @@
   <details class="tools"><summary><svg class="ui-icon" aria-hidden="true"><use href="#icon-tool"/></svg> Opções</summary><nav aria-label="Opções da apresentação">
     <button id="open-history" aria-label="Abrir histórico da sessão" aria-haspopup="dialog" aria-controls="history-dialog"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span>Histórico da sessão</span><small id="history-count">0 chamadas</small></button>
     <a href="docs" target="_blank" rel="noopener"><svg class="ui-icon" aria-hidden="true"><use href="#icon-code-file"/></svg><span>OpenAPI /docs</span><svg class="ui-icon external-link-icon" aria-hidden="true"><use href="#icon-external"/></svg></a>{{CONFLUENCE_MENU_ITEM}}
+    <button data-tool="offer-audit"><svg class="ui-icon" aria-hidden="true"><use href="#icon-shield"/></svg><span>Log de Ofertas (5 anos)</span></button>
     <button data-tool="advance-24h"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span>Avançar +24h (Res. 603)</span></button>
     <button data-tool="reset"><svg class="ui-icon" aria-hidden="true"><use href="#icon-reset"/></svg><span>Resetar Demo</span></button>
   </nav></details>
@@ -38,6 +40,16 @@
   <section class="simulator" aria-label="Simulador de smartphone">
     <h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-phone"/></svg>simulador</h2>
     <div class="phone" id="phone"><div class="android-status" aria-hidden="true"><span class="status-clock"><span id="phone-time">09:41</span><span id="phone-date" class="status-date">01/07/2027</span></span><i class="camera"></i><span>▮▮ ▰ 87%</span></div><div class="screen" id="screen" aria-live="polite"></div><button id="home-menu" class="fab" data-action="menu" aria-label="Menu" hidden>☰</button><nav class="android-nav" aria-label="Navegação Android"><button id="android-back" aria-label="Voltar">◁</button><button id="android-home" aria-label="Home — Área de Trabalho">▢</button><button id="android-multi" aria-label="Multitarefa — Banestes">|||</button></nav><div class="phone-toast" id="phone-toast" role="status"></div></div>
+    <div class="offer-controls" aria-label="Simulador de disparo de ofertas ativas (Res. 602)">
+      <p><svg class="ui-icon" aria-hidden="true"><use href="#icon-target"/></svg><strong>Disparar oferta ativa</strong><small>Res. 602</small></p>
+      <div>
+        <button type="button" data-dispatch-offer="CONSIGNADO" data-dispatch-amount="5000.00">Consignado</button>
+        <button type="button" data-dispatch-offer="CREDITO_PESSOAL" data-dispatch-amount="5000.00">Crédito Pessoal</button>
+        <button type="button" data-dispatch-offer="SAQUE_FGTS" data-dispatch-amount="1500.00">Saque FGTS</button>
+        <button type="button" data-dispatch-offer="FINANCIAMENTO_VEICULOS_BENS" data-dispatch-amount="35000.00">Veículos/Bens</button>
+        <button type="button" class="is-reneg" data-dispatch-offer="RENEGOCIACAO_SEM_DINHEIRO_NOVO" data-dispatch-amount="0.00">Renegociação (sem dinheiro novo)</button>
+      </div>
+    </div>
   </section>
   <aside class="flow" id="flow" aria-label="Fluxo em tempo real"><div class="flow-title"><h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-signal"/></svg>fluxo em tempo real</h2></div><p>As APIs da sua interação, chamada a chamada.</p><div id="flow-blocks"></div></aside>
   <section class="xray" aria-label="Raio-X da API">
