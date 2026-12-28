@@ -300,10 +300,11 @@ def test_ca99_ca100_external_caixa_fgts_and_origin_classifier(demo):
 
 
 def test_ca107_ca108_ca110_consent_append_only_and_on_demand_eligibility(demo, tmp_path):
-    # Catálogo leve retorna 7 modalidades em uma única chamada
+    # Catálogo leve retorna somente as 2 modalidades implementadas (CHG-62) em uma única chamada
     cat_inter = str(uuid4())
     cat = demo.client.get('/api/v1/modalidades-emprestimo', headers={'X-Cliente-ID': '1', 'X-Interacao-ID': cat_inter})
-    assert cat.status_code == 200 and len(cat.json()['dados']['itens']) == 7
+    assert cat.status_code == 200
+    assert [m['codigo'] for m in cat.json()['dados']['itens']] == ['FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS']
     assert len(demo.client.get(f'/api/v1/observabilidade/interacoes/{cat_inter}/chamadas').json()['dados']['itens']) == 1
 
     # CA110-01: elegibilidade de modalidade interna (ex.: Consignado/CLT) não chama Caixa nem Receita

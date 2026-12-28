@@ -205,12 +205,19 @@ def test_ca98_01_profile_shows_only_employment_data(page):
 
 def test_ca109_ca110_consent_revocation_and_on_demand_modalities(page):
     phone = page.locator('#screen')
-    # 1. Carlos abre Empréstimos: apenas 1 chamada (/modalidades-emprestimo), 7 modalidades habilitadas, sem /emprestimos
+    # 1. Carlos abre Empréstimos: apenas 1 chamada (/modalidades-emprestimo), somente as 2 modalidades implementadas (CHG-62), sem /emprestimos
     enter(page)
     phone.get_by_role('button', name='Empréstimos', exact=True).click()
-    expect(phone.locator('.modality-row')).to_have_count(7)
-    for idx in range(7):
+    expect(phone.locator('.modality-row')).to_have_count(2)
+    for idx in range(2):
         expect(phone.locator('.modality-row').nth(idx)).to_be_enabled()
+    expect(phone.locator('[data-open-modality="FINANCIAMENTO_VEICULOS_BENS"]')).to_be_visible()
+    expect(phone.locator('[data-open-modality="SAQUE_FGTS"]')).to_be_visible()
+    expect(phone.locator('[data-open-modality="CONSIGNADO"]')).to_have_count(0)
+    expect(phone.locator('[data-open-modality="EMPRESTIMO_CLT"]')).to_have_count(0)
+    expect(phone.locator('[data-open-modality="CREDITO_PESSOAL"]')).to_have_count(0)
+    expect(phone.locator('[data-open-modality="ANTECIPACAO_CREDITO"]')).to_have_count(0)
+    expect(phone.locator('[data-open-modality="CREDITO_IMOBILIARIO"]')).to_have_count(0)
     expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
     assert '/emprestimos' not in page.locator('#flow-blocks').inner_text()
 
@@ -251,22 +258,23 @@ def test_ca109_ca110_consent_revocation_and_on_demand_modalities(page):
     phone.get_by_role('button', name='Agora não', exact=True).click()
     expect(phone.locator('#consent-modal')).to_have_count(0)
 
-    # 6. Trocar para Pedro: Empréstimo CLT (interna, sem chamadas externas) mostra inelegível; Antecipação pede Receita Federal
+    # 6. Trocar para Pedro: Financiamento de Veículos/Bens (interna, sem chamadas externas) abre formulário; Saque FGTS pede autorização Caixa
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Sair', exact=True).click()
     page.get_by_role('button', name='Trocar', exact=True).click()
     phone.get_by_text('Pedro Poupador', exact=True).click()
     enter(page)
     phone.get_by_role('button', name='Empréstimos', exact=True).click()
-    phone.locator('[data-open-modality="EMPRESTIMO_CLT"]').click()
-    expect(phone.locator('.phone-body')).to_contain_text('Disponível apenas para vínculo CLT')
+    expect(phone.locator('.modality-row')).to_have_count(2)
+    phone.locator('[data-open-modality="FINANCIAMENTO_VEICULOS_BENS"]').click()
+    expect(phone.locator('.phone-body')).to_contain_text('Simular financiamento')
     expect(page.locator('#flow-blocks .flow-block.is-external')).to_have_count(0)
     phone.get_by_role('button', name='Voltar', exact=True).click()
-    phone.locator('[data-open-modality="ANTECIPACAO_CREDITO"]').click()
+    phone.locator('[data-open-modality="SAQUE_FGTS"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
-    expect(phone.locator('.phone-body')).to_contain_text('3.800,00')
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Receita Federal')
+    expect(phone.locator('.phone-body')).to_contain_text('Sem conta FGTS vinculada')
+    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
 
 
 def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
