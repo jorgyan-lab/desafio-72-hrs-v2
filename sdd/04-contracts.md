@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-56 — Contratos do Motor Orquestrador de Ofertas, Suitability, Notificações e Auditoria (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta 4 rotas (**39 caminhos / 41 operações** OpenAPI 3.0.3): `POST /api/v1/capacidades/suitability/{id_cliente}/avaliar`, `POST /api/v1/ofertas/disparar`, `GET /api/v1/clientes/{id_cliente}/notificacoes-ofertas` e `GET /api/v1/ofertas/auditoria`.
+
 ## CHG-55 — Preservação dos contratos na documentação inline de `app/modalidades/` (aprovado, implementado e publicado)
 
 [Escopo e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · [Validação](../validation/chg55.md). Nenhuma alteração de rotas (35 caminhos / 37 operações) ou banco (22 tabelas).

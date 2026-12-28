@@ -1,5 +1,15 @@
 # Backlog executável e rastreabilidade
 
+## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (proposta aguardando aprovação)
+
+[Proposta e três critérios de aceite](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md) · RF-151…RF-153 e RNF-64.
+
+- [x] T-393 · Especificar `CHG-56` (Orquestrador Squad 4 + Suitability/Renegociação Squad 2 + Sino + Log 5 anos) e sincronizar os documentos-base SDD.
+- [x] T-394 · Obter aprovação explícita do usuário para `CHG-56` e confirmação de publicação em `origin/main`.
+- [ ] T-395 · Criar tabelas `evidencias_ofertas_disparadas` (append-only) e `notificacoes_ofertas` em `app/schema.sql`/`app/database.py`, modelos Pydantic e lógica/rotas em `app/models.py`, `app/operations.py`, `app/main.py` e `app/http.py`.
+- [ ] T-396 · Implementar barra de disparo de ofertas (Res. 602), sino + tela `Notificações` no smartphone e modal `Log de Ofertas (5 anos)` em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js`.
+- [ ] T-397 · Adicionar testes BDD e Playwright (`CA151-01`..`CA153-01`), rodar `pytest` completo, registrar `validation/chg56.md`, commitar, publicar e reiniciar servidor local.
+
 ## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 
 [Proposta e critério de aceite](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · RF-150 e RNF-63.

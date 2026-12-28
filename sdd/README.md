@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (proposta aguardando aprovação)
+
+[Requisitos, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha **100% da Res. BCB nº 602**: cria `evidencias_ofertas_disparadas` (*append-only* 5 anos) e `notificacoes_ofertas` (total 24 tabelas), adiciona 4 rotas (**39 caminhos / 41 operações**) orquestrando Consentimento + Painel de Dívidas + Suitability (com exceção de renegociação sem dinheiro novo para vulneráveis), sino de notificações na Home, gatilhos de disparo abaixo do celular e modal `Log de Ofertas (5 anos)` em `Opções`.
+
 ## CHG-55 — Comentários didáticos em `app/modalidades/` (aprovado, implementado e publicado)
 
 [Escopo e BDD](changes/CHG-55-comentarios-didaticos-em-modalidades.md) · [Validação](../validation/chg55.md). Aprovado explicitamente antes da edição. Adicionados comentários didáticos passo a passo em português em `app/modalidades/saque_fgts.py` e nos demais módulos de `app/modalidades/` para facilitar o onboarding dos 3 devs, sem alterar lógica, banco ou contratos. 48 testes aprovados.
