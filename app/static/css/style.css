@@ -282,3 +282,5 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
   .offer-controls>div{gap:6px}
   .offer-controls button,.offer-controls button:nth-child(n+4){min-height:30px;padding:4px 6px;font-size:11.5px;line-height:1.2}
 }
+/* CHG-64: selo Consolidado (Open Finance + SCR) em linha própria sem sobrepor texto nem cards. */
+.contract-item .badge-new{display:inline-block;margin:6px 0 2px;padding:3px 8px;line-height:1.3;white-space:normal;max-width:100%}
