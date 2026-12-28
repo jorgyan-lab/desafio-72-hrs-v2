@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-62 — Catálogo enxuto em `GET /api/v1/modalidades-emprestimo` (proposta aguardando aprovação)
+## CHG-62 — Catálogo enxuto em `GET /api/v1/modalidades-emprestimo` (aprovado, implementado e publicado)
 
-[Escopo e critérios de aceite](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md). Preserva os **44 caminhos / 46 operações** OpenAPI 3.0.3 e as **25 tabelas** SQLite, retornando em `GET /api/v1/modalidades-emprestimo` exclusivamente as 2 modalidades implementadas (`FINANCIAMENTO_VEICULOS_BENS` e `SAQUE_FGTS`).
+[Escopo e critérios de aceite](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Preserva os **44 caminhos / 46 operações** OpenAPI 3.0.3 e as **25 tabelas** SQLite, retornando em `GET /api/v1/modalidades-emprestimo` exclusivamente as 2 modalidades implementadas (`FINANCIAMENTO_VEICULOS_BENS` e `SAQUE_FGTS`).
 
 ## CHG-61 — Preservação dos contratos no ajuste visual do card Simulador (aprovado, implementado e publicado)
 

@@ -1,13 +1,15 @@
 # Backlog executável e rastreabilidade
 
-## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (proposta aguardando aprovação)
+## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
 [Proposta e dois critérios de aceite](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · RF-165, RF-166 e RNF-70.
 
 - [x] T-419 · Especificar `CHG-62` (exibir apenas modalidades implementadas em Empréstimos e limpar stubs opcionais) e sincronizar os 5 documentos-base SDD.
-- [ ] T-420 · Obter aprovação explícita do usuário para `CHG-62`.
-- [ ] T-421 · Filtrar `catalog_loan_modalities()` em `app/operations.py` para `('FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS')` e limpar stubs não implementados em `app/modalidades/`.
-- [ ] T-422 · Atualizar os testes (`test_acceptance_sdd.py`, `test_browser.py`, `test_modalidades_modulares.py`), rodar `pytest -v` completo, registrar `validation/chg62.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] T-420 · Obter aprovação explícita do usuário para `CHG-62`.
+- [x] T-421 · Filtrar `catalog_loan_modalities()` em `app/operations.py` para `('FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS')` e limpar stubs não implementados em `app/modalidades/`.
+- [x] T-422 · Atualizar os testes (`test_acceptance_sdd.py`, `test_browser.py`, `test_modalidades_modulares.py`), rodar `pytest -v` completo (58 aprovados), registrar `validation/chg62.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+
+[Resultados dos 58 testes locais](../validation/chg62.md).
 
 ## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 

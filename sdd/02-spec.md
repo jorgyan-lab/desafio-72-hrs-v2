@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (proposta aguardando aprovação)
+## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
-[RF-165, RF-166, RNF-70 e dois cenários BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md). Proposta aguardando aprovação explícita antes de restringir `GET /api/v1/modalidades-emprestimo` e `app/modalidades/` às 2 modalidades implementadas (`FINANCIAMENTO_VEICULOS_BENS` e `SAQUE_FGTS`).
+[RF-165, RF-166, RNF-70 e dois cenários BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Aprovado explicitamente antes da alteração. Restringido `GET /api/v1/modalidades-emprestimo` e `app/modalidades/` às 2 modalidades implementadas (`FINANCIAMENTO_VEICULOS_BENS` e `SAQUE_FGTS`). 58 testes aprovados.
 
 ## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 

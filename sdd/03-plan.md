@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (proposta aguardando aprovação)
+## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
-[Plano e dois BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md). Aguardando aprovação explícita antes de filtrar `catalog_loan_modalities()` em `app/operations.py`, remover os stubs vazios de `app/modalidades/` e atualizar a suíte de testes. Sem alteração de schema SQLite (25 tabelas) nem de rotas OpenAPI (44/46).
+[Plano e dois BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Implementado na branch `main`: `catalog_loan_modalities()` em `app/operations.py`, limpeza de stubs em `app/modalidades/` e atualização dos testes. Sem alteração de schema SQLite (25 tabelas) nem de rotas OpenAPI (44/46). 58 testes aprovados.
 
 ## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 

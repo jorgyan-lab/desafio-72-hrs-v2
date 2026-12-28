@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (proposta aguardando aprovação)
+## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
-[Requisitos e dois BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md). Proposta em análise aguardando aprovação explícita do usuário antes da alteração. Filtra `GET /api/v1/modalidades-emprestimo` (e a tela **Empréstimos**) para exibir somente `Financiamento de Veículos/Bens` e `Saque FGTS`, removendo os stubs opcionais não implementados de `app/modalidades/` sem impactar Painel 601, Ofertas 602 ou Pix 603.
+[Requisitos e dois BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Aprovado explicitamente antes da alteração. `GET /api/v1/modalidades-emprestimo` (e a tela **Empréstimos**) exibem somente `Financiamento de Veículos/Bens` e `Saque FGTS`, removidos os stubs opcionais de `app/modalidades/` sem impactar Painel 601, Ofertas 602 ou Pix 603. 58 testes aprovados.
 
 ## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 

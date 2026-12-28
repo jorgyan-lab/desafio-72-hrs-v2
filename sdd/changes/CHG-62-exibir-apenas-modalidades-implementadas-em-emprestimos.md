@@ -1,6 +1,6 @@
 # CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (Produtos PF obrigatórios GECRE)
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de alterar `app/operations.py`, `app/modalidades/`, os testes afetados e publicar em `origin/main`.**
+**Aprovado explicitamente pelo usuário antes da alteração (`AGENTS.md` §1.4). Implementado, validado (58 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -42,6 +42,6 @@ Limpar a tela **Empréstimos** (e o catálogo `GET /api/v1/modalidades-emprestim
 ## 4. Tarefas ordenadas
 
 - [x] **T-419** — Especificar `CHG-62` (exibir apenas modalidades implementadas em Empréstimos e limpar stubs opcionais) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-420** — Obter aprovação explícita do usuário para `CHG-62`.
-- [ ] **T-421** — Filtrar `catalog_loan_modalities()` em `app/operations.py` para `('FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS')` e limpar stubs não implementados em `app/modalidades/`.
-- [ ] **T-422** — Atualizar os testes (`test_acceptance_sdd.py`, `test_browser.py`, `test_modalidades_modulares.py`), rodar `pytest -v` completo, registrar `validation/chg62.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] **T-420** — Obter aprovação explícita do usuário para `CHG-62`.
+- [x] **T-421** — Filtrar `catalog_loan_modalities()` em `app/operations.py` para `('FINANCIAMENTO_VEICULOS_BENS', 'SAQUE_FGTS')` e limpar stubs não implementados em `app/modalidades/`.
+- [x] **T-422** — Atualizar os testes (`test_acceptance_sdd.py`, `test_browser.py`, `test_modalidades_modulares.py`), rodar `pytest -v` completo (58 aprovados), registrar `validation/chg62.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
