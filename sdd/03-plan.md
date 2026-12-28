@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-58 — Largura compacta para o popup "Resetar Demo" (proposta aguardando aprovação)
+## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 
-[Plano e BDD](changes/CHG-58-largura-compacta-popup-reset.md). Proposta Spec-First aguardando aprovação explícita antes do código: `#tool-dialog.is-compact` (`420px`) em `style.css` + toggle em `app.js`, sem alteração de backend, banco (25 tabelas) ou OpenAPI (42/44).
+[Plano e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Implementado na branch `main`: `#tool-dialog.is-compact` (`420px`) em `style.css` + toggle em `app.js`, sem alteração de backend, banco (25 tabelas) ou OpenAPI (42/44). 52 testes aprovados.
 
 ## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 

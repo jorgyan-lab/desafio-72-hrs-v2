@@ -1,6 +1,6 @@
 # CHG-58 — Largura compacta para o popup "Resetar Demo" (`#tool-dialog.is-compact`)
 
-**Aprovado explicitamente pelo usuário antes da alteração de código (`AGENTS.md` §1.4). Implementação em andamento na branch `main`.**
+**Aprovado explicitamente pelo usuário antes da alteração de código (`AGENTS.md` §1.4). Implementado, validado (52 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -26,4 +26,4 @@ Corrigir a proporção visual do popup **`Resetar Demo`** (`#tool-dialog`), que 
 
 - [x] **T-403** — Especificar `CHG-58` (largura compacta no popup `Resetar Demo`) e sincronizar documentos-base SDD.
 - [x] **T-404** — Obter aprovação explícita do usuário para `CHG-58`.
-- [ ] **T-405** — Aplicar `.is-compact` em `app/static/css/style.css` e `app/static/js/app.js`, validar `pytest`, registrar `validation/chg58.md`, commitar, publicar e reiniciar servidor local.
+- [x] **T-405** — Aplicar `.is-compact` em `app/static/css/style.css` e `app/static/js/app.js`, validar `pytest` (52 aprovados), registrar `validation/chg58.md`, commitar, publicar e reiniciar servidor local.

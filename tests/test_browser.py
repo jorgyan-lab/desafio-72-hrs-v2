@@ -347,6 +347,8 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     expect(phone.locator('[data-pix-credit-option]')).to_have_count(0)
     page.locator('.tools summary').click()
     page.locator('[data-tool="reset"]').click()
+    expect(page.locator('#tool-dialog')).to_have_class('is-compact')
+    assert page.locator('#tool-dialog').bounding_box()['width'] <= 421
     page.locator('[data-reset]').click()
     expect(page.locator('#phone-date')).to_have_text('01/07/2027')
 

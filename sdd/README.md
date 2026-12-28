@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-58 — Largura compacta para o popup "Resetar Demo" (proposta aguardando aprovação)
+## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 
-[Escopo e BDD](changes/CHG-58-largura-compacta-popup-reset.md). Proposta Spec-First aguardando aprovação explícita antes do código. Limita o modal `Resetar Demo` a `420px` via `#tool-dialog.is-compact`, mantendo `880px` para `Log de Ofertas (5 anos)`.
+[Escopo e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Aprovado explicitamente antes do código. Limitado o modal `Resetar Demo` a `420px` via `#tool-dialog.is-compact`, mantendo `880px` para `Log de Ofertas (5 anos)`. 52 testes aprovados.
 
 ## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 

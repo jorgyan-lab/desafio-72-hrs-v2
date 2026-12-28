@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-58 — Preservação dos contratos no ajuste visual do popup "Resetar Demo" (proposta aguardando aprovação)
+## CHG-58 — Preservação dos contratos no ajuste visual do popup "Resetar Demo" (aprovado, implementado e publicado)
 
-[Escopo e BDD](changes/CHG-58-largura-compacta-popup-reset.md). Proposta Spec-First aguardando aprovação explícita antes do código. Nenhuma alteração de rotas (42 caminhos / 44 operações) ou banco (25 tabelas).
+[Escopo e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Nenhuma alteração de rotas (42 caminhos / 44 operações) ou banco (25 tabelas).
 
 ## CHG-57 — Contratos de consulta e devolução de Pix-Crédito com SPI/Bacen (aprovado, implementado e publicado)
 

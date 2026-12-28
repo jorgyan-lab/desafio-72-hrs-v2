@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-58 — Largura compacta para o popup "Resetar Demo" (proposta aguardando aprovação)
+## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 
-[RF-157, RNF-66 e BDD](changes/CHG-58-largura-compacta-popup-reset.md). Proposta Spec-First aguardando aprovação explícita antes do código. Reduz a largura do popup `Resetar Demo` para `420px` preservando `880px` no modal de auditoria.
+[RF-157, RNF-66 e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Aprovado explicitamente antes do código. Reduzida a largura do popup `Resetar Demo` para `420px` preservando `880px` no modal de auditoria. 52 testes aprovados.
 
 ## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
