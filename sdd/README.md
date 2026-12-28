@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (proposta aguardando aprovação)
+
+[Diagnóstico e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md). Proposta em análise aguardando aprovação explícita do usuário antes de ajustar `app/static/css/style.css` excluindo `type="radio"` da regra `.phone-body input` (`width: 100%` / `min-height: 44px`) e mantendo ambos os radios (`Saldo da conta` e `Cartão de crédito`) em `16×16px`.
+
 ## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
 [Requisitos e dois BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Aprovado explicitamente antes da alteração. `GET /api/v1/modalidades-emprestimo` (e a tela **Empréstimos**) exibem somente `Financiamento de Veículos/Bens` e `Saque FGTS`, removidos os stubs opcionais de `app/modalidades/` sem impactar Painel 601, Ofertas 602 ou Pix 603. 58 testes aprovados.

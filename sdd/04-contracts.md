@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-63 — Preservação dos contratos na correção visual dos radios do Pix (proposta aguardando aprovação)
+
+[Escopo e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
+
 ## CHG-62 — Catálogo enxuto em `GET /api/v1/modalidades-emprestimo` (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Preserva os **44 caminhos / 46 operações** OpenAPI 3.0.3 e as **25 tabelas** SQLite, retornando em `GET /api/v1/modalidades-emprestimo` exclusivamente as 2 modalidades implementadas (`FINANCIAMENTO_VEICULOS_BENS` e `SAQUE_FGTS`).

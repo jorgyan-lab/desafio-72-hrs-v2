@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (proposta aguardando aprovação)
+
+[RF-167, RNF-71 e BDD](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md). Proposta aguardando aprovação explícita antes de corrigir o tamanho dos radios `input[name="pix_pay"]` em `app/static/css/style.css` para `16×16px`.
+
 ## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
 [RF-165, RF-166, RNF-70 e dois cenários BDD](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · [Validação](../validation/chg62.md). Aprovado explicitamente antes da alteração. Restringido `GET /api/v1/modalidades-emprestimo` e `app/modalidades/` às 2 modalidades implementadas (`FINANCIAMENTO_VEICULOS_BENS` e `SAQUE_FGTS`). 58 testes aprovados.

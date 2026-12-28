@@ -1,5 +1,13 @@
 # Backlog executável e rastreabilidade
 
+## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (proposta aguardando aprovação)
+
+[Proposta e critério de aceite](changes/CHG-63-tamanho-radio-forma-pagamento-pix.md) · RF-167 e RNF-71.
+
+- [x] T-423 · Especificar `CHG-63` (tamanho dos radios em Confirmar Pix) e sincronizar os 5 documentos-base SDD.
+- [ ] T-424 · Obter aprovação explícita do usuário para `CHG-63`.
+- [ ] T-425 · Corrigir `app/static/css/style.css`, adicionar verificação geométrica `CA167-01` em `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg63.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+
 ## CHG-62 — Exibir em "Empréstimos" apenas as modalidades implementadas (aprovado, implementado e publicado)
 
 [Proposta e dois critérios de aceite](changes/CHG-62-exibir-apenas-modalidades-implementadas-em-emprestimos.md) · RF-165, RF-166 e RNF-70.
