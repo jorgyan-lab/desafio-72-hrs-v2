@@ -1,12 +1,12 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (proposta aguardando aprovação)
+## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 
-[RF-164, RNF-69 e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Proposta aguardando aprovação explícita antes de ajustar `app/static/css/style.css` garantindo contenção completa do botão `Renegociação (sem dinheiro novo)` dentro de `.simulator` em desktop e mobile.
+[RF-164, RNF-69 e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md) · [Validação](../validation/chg61.md). Aprovado explicitamente antes da alteração. Contenção completa do botão `Renegociação (sem dinheiro novo)` dentro de `.simulator` validada em 5 resoluções no Chromium. 58 testes aprovados.
 
-## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (proposta aguardando aprovação)
+## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (aprovado, implementado e publicado)
 
-[RF-161…RF-163, RNF-68 e três cenários BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Proposta aguardando aprovação explícita antes de criar o script `tools/export_google_sheets.py`, gerar os 5 CSVs em `docs/entregaveis-sheets/` (com 10+ casos reais auditados no Squad 4) e redigir `docs/roteiro-pitch-10-minutos-google-slides.md`.
+[RF-161…RF-163, RNF-68 e três cenários BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md) · [Validação](../validation/chg60.md). Aprovado explicitamente antes da implementação. Criado `tools/export_google_sheets.py`, gerados os 5 CSVs em `docs/entregaveis-sheets/` (12 casos reais auditados no Squad 4) e redigido `docs/roteiro-pitch-10-minutos-google-slides.md`. 58 testes aprovados.
 
 ## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 

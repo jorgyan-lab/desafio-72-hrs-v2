@@ -1,22 +1,26 @@
 # Backlog executável e rastreabilidade
 
-## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (proposta aguardando aprovação)
+## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 
 [Proposta e critério de aceite](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md) · RF-164 e RNF-69.
 
 - [x] T-416 · Especificar `CHG-61` (contenção do botão `Renegociação (sem dinheiro novo)` no card `.simulator`) e sincronizar os 5 documentos-base SDD.
-- [ ] T-417 · Obter aprovação explícita do usuário para `CHG-61`.
-- [ ] T-418 · Ajustar `app/static/css/style.css`, adicionar teste geométrico `CA164-01` em `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg61.md`, commitar, publicar e reiniciar servidor local.
+- [x] T-417 · Obter aprovação explícita do usuário para `CHG-61`.
+- [x] T-418 · Ajustar `app/static/css/style.css`, adicionar teste geométrico `CA164-01` em `tests/test_browser.py`, rodar `pytest -v` (58 aprovados), registrar `validation/chg61.md`, commitar, publicar e reiniciar servidor local.
 
-## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (proposta aguardando aprovação)
+[Resultados dos 58 testes locais](../validation/chg61.md).
+
+## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md) · RF-161…RF-163 e RNF-68.
 
 - [x] T-411 · Especificar `CHG-60` (Exportador CSV Google Sheets + Roteiro Pitch 10 min Google Slides) e sincronizar os 5 documentos-base SDD.
-- [ ] T-412 · Obter aprovação explícita do usuário para `CHG-60` antes de criar o script, os CSVs e o roteiro.
-- [ ] T-413 · Implementar `tools/export_google_sheets.py` e gerar os 5 CSVs em `docs/entregaveis-sheets/`.
-- [ ] T-414 · Redigir `docs/roteiro-pitch-10-minutos-google-slides.md` pronto para Google Slides e Confluence.
-- [ ] T-415 · Criar `tests/test_executive_exports.py`, executar `pytest -v` completo, registrar `validation/chg60.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.
+- [x] T-412 · Obter aprovação explícita do usuário para `CHG-60` antes de criar o script, os CSVs e o roteiro.
+- [x] T-413 · Implementar `tools/export_google_sheets.py` e gerar os 5 CSVs em `docs/entregaveis-sheets/`.
+- [x] T-414 · Redigir `docs/roteiro-pitch-10-minutos-google-slides.md` pronto para Google Slides e Confluence.
+- [x] T-415 · Criar `tests/test_executive_exports.py`, executar `pytest -v` completo (58 aprovados), registrar `validation/chg60.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.
+
+[Resultados dos 58 testes locais](../validation/chg60.md).
 
 ## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 

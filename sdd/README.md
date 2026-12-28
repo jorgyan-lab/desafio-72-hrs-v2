@@ -1,12 +1,12 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (proposta aguardando aprovação)
+## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 
-[Diagnóstico e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Proposta em análise aguardando aprovação explícita do usuário antes de editar `app/static/css/style.css`. Torna a altura de `.simulator .phone` flexível (`flex: 1 1 0`) e compacta `.offer-controls` no desktop para que a 3ª linha (`Renegociação (sem dinheiro novo)`) nunca escape da borda inferior do card `.simulator`.
+[Diagnóstico e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md) · [Validação](../validation/chg61.md). Aprovado explicitamente antes da alteração. `.simulator .phone` flexível (`flex: 1 1 0`) e `.offer-controls` compacto no desktop mantendo a 3ª linha (`Renegociação (sem dinheiro novo)`) 100% contida no card em 5 resoluções no Chromium. 58 testes aprovados.
 
-## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (proposta aguardando aprovação)
+## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (aprovado, implementado e publicado)
 
-[Requisitos e três BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Proposta em análise aguardando aprovação explícita do usuário antes da implementação. Adiciona `tools/export_google_sheets.py` gerando 5 CSVs UTF-8 BOM em `docs/entregaveis-sheets/` (incluindo os 10 casos auditados do Squad 4 e matrizes dos Squads 1–5) a partir do backend real isolado + roteiro cronometrado de 10 slides / 10 minutos em `docs/roteiro-pitch-10-minutos-google-slides.md`, preservando 25 tabelas e 44 caminhos / 46 operações.
+[Requisitos e três BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md) · [Validação](../validation/chg60.md). Aprovado explicitamente antes da implementação. Adicionado `tools/export_google_sheets.py` gerando 5 CSVs UTF-8 BOM em `docs/entregaveis-sheets/` (incluindo 12 casos reais auditados no Squad 4 e matrizes dos Squads 1–5) + roteiro cronometrado de 10 slides / 10 minutos em `docs/roteiro-pitch-10-minutos-google-slides.md`, preservando 25 tabelas e 44 caminhos / 46 operações. 58 testes aprovados.
 
 ## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 

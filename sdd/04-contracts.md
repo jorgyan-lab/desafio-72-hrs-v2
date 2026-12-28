@@ -1,12 +1,12 @@
 # Contratos REST e interoperabilidade
 
-## CHG-61 — Preservação dos contratos no ajuste visual do card Simulador (proposta aguardando aprovação)
+## CHG-61 — Preservação dos contratos no ajuste visual do card Simulador (aprovado, implementado e publicado)
 
-[Escopo e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
+[Escopo e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md) · [Validação](../validation/chg61.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
 
-## CHG-60 — Preservação dos contratos nos entregáveis executivos (CSV Google Sheets e Pitch 10 min) (proposta aguardando aprovação)
+## CHG-60 — Preservação dos contratos nos entregáveis executivos (CSV Google Sheets e Pitch 10 min) (aprovado, implementado e publicado)
 
-[Escopo e critérios de aceite](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Nenhuma alteração nos contratos REST (**44 caminhos / 46 operações** OpenAPI 3.0.3) nem nas **25 tabelas** SQLite; o exportador `tools/export_google_sheets.py` consome exclusivamente os contratos públicos já validados para materializar as evidências em CSV.
+[Escopo e critérios de aceite](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md) · [Validação](../validation/chg60.md). Nenhuma alteração nos contratos REST (**44 caminhos / 46 operações** OpenAPI 3.0.3) nem nas **25 tabelas** SQLite; o exportador `tools/export_google_sheets.py` consome exclusivamente os contratos públicos já validados para materializar as evidências em CSV.
 
 ## CHG-59 — Contratos de simulação e contratação de Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 

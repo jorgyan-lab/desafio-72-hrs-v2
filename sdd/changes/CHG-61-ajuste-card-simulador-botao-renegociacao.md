@@ -1,6 +1,6 @@
 # CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de editar `app/static/css/style.css`, validar no Chromium e publicar.**
+**Aprovado explicitamente pelo usuário antes da alteração (`AGENTS.md` §1.4). Implementado, validado (58 testes) e publicado em `origin/main`.**
 
 ## 1. Diagnóstico e objetivo
 
@@ -30,5 +30,5 @@ Na visão desktop (`min-width: 851px`), o card `.simulator` possui altura fixa `
 ## 4. Tarefas ordenadas
 
 - [x] **T-416** — Especificar `CHG-61` (contenção do botão `Renegociação (sem dinheiro novo)` no card `.simulator`) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-417** — Obter aprovação explícita do usuário para `CHG-61`.
-- [ ] **T-418** — Ajustar `app/static/css/style.css`, adicionar teste geométrico `CA164-01` em `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg61.md`, commitar, publicar e reiniciar servidor local.
+- [x] **T-417** — Obter aprovação explícita do usuário para `CHG-61`.
+- [x] **T-418** — Ajustar `app/static/css/style.css`, adicionar teste geométrico `CA164-01` em `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg61.md`, commitar, publicar e reiniciar servidor local.

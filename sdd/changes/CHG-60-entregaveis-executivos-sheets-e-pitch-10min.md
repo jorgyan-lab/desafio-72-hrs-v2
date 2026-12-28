@@ -1,6 +1,6 @@
 # CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (Google Slides)
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de criar o script, gerar os CSVs, escrever o roteiro do Pitch, adicionar testes e publicar em `origin/main`.**
+**Aprovado explicitamente pelo usuário antes da implementação (`AGENTS.md` §1.4). Implementado, validado (58 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -50,7 +50,7 @@ Atender integralmente ao pilar **Clareza Executiva & Integração (30% da nota)*
 ## 4. Tarefas ordenadas
 
 - [x] **T-411** — Especificar `CHG-60` (Exportador CSV Google Sheets + Roteiro Pitch 10 min Google Slides) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-412** — Obter aprovação explícita do usuário para `CHG-60` antes de criar o script, os CSVs e o roteiro.
-- [ ] **T-413** — Implementar `tools/export_google_sheets.py` e gerar os 5 CSVs em `docs/entregaveis-sheets/`.
-- [ ] **T-414** — Redigir `docs/roteiro-pitch-10-minutos-google-slides.md` pronto para Google Slides e Confluence.
-- [ ] **T-415** — Criar `tests/test_executive_exports.py`, executar `pytest -v` completo, registrar `validation/chg60.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.
+- [x] **T-412** — Obter aprovação explícita do usuário para `CHG-60` antes de criar o script, os CSVs e o roteiro.
+- [x] **T-413** — Implementar `tools/export_google_sheets.py` e gerar os 5 CSVs em `docs/entregaveis-sheets/`.
+- [x] **T-414** — Redigir `docs/roteiro-pitch-10-minutos-google-slides.md` pronto para Google Slides e Confluence.
+- [x] **T-415** — Criar `tests/test_executive_exports.py`, executar `pytest -v` completo, registrar `validation/chg60.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.

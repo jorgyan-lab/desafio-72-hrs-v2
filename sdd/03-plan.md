@@ -1,12 +1,12 @@
 # Plano técnico, visual e de dados
 
-## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (proposta aguardando aprovação)
+## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (aprovado, implementado e publicado)
 
-[Plano e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Aguardando aprovação explícita antes de ajustar `app/static/css/style.css` (`.simulator .phone` flexível + `.offer-controls` compacto no desktop) e adicionar asserção geométrica no Chromium (`tests/test_browser.py`). Sem alteração de backend, banco (25 tabelas) ou OpenAPI (44/46).
+[Plano e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md) · [Validação](../validation/chg61.md). Implementado na branch `main`: ajuste responsivo em `app/static/css/style.css` e validação geométrica em `tests/test_browser.py`. Sem alteração de backend, banco (25 tabelas) ou OpenAPI (44/46). 58 testes aprovados.
 
-## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (proposta aguardando aprovação)
+## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (aprovado, implementado e publicado)
 
-[Plano e três BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Aguardando aprovação explícita antes de implementar `tools/export_google_sheets.py` (instância isolada SQLite/TestClient → 5 CSVs UTF-8 BOM em `docs/entregaveis-sheets/`), `docs/roteiro-pitch-10-minutos-google-slides.md` e `tests/test_executive_exports.py`. Sem alteração no banco (25 tabelas), nas APIs (44/46) nem na UI.
+[Plano e três BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md) · [Validação](../validation/chg60.md). Implementado na branch `main`: `tools/export_google_sheets.py`, 5 CSVs UTF-8 BOM em `docs/entregaveis-sheets/`, `docs/roteiro-pitch-10-minutos-google-slides.md` e `tests/test_executive_exports.py`. Sem alteração no banco (25 tabelas) ou nas APIs (44/46). 58 testes aprovados.
 
 ## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 
