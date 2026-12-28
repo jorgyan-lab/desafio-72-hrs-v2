@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (proposta aguardando aprovação)
+
+[Plano, DDL e três BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md). Proposta Spec-First aguardando aprovação explícita antes do código: +1 tabela `operacoes_pix_credito` (total 25), API externa simulada `POST /external/spi/v1/pix/devolucoes`, rotas `/clientes/{id}/pix-credito` e `/pix/devolucoes` (**42 caminhos / 44 operações**) e tela `Meus Pix no cartão` no app.
+
 ## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 
 [Plano, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md) · [Validação](../validation/chg56.md). Implementado na branch `main`: +2 tabelas SQLite (`evidencias_ofertas_disparadas` append-only + `notificacoes_ofertas`, total 24), rotas de Suitability, Orquestrador, Notificações e Auditoria (**39 caminhos / 41 operações**), barra de gatilhos abaixo do smartphone, sino na Home e modal `Log de Ofertas (5 anos)`. 50 testes aprovados.

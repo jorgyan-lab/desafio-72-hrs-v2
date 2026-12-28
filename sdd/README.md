@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (proposta aguardando aprovação)
+
+[Requisitos, DDL e três BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha **100% da Res. BCB nº 603** e do **Squad 5**: cria `operacoes_pix_credito` (total 25 tabelas), adiciona `POST /external/spi/v1/pix/devolucoes` (`↗ EXTERNO · SPI · Bacen`), `GET /api/v1/clientes/{id}/pix-credito` e `POST /api/v1/pix/devolucoes` (**42 caminhos / 44 operações**) recompondo atomicamente o limite do cartão e estornando o recebedor, com tela amigável `Meus Pix no cartão` no app.
+
 ## CHG-56 — Motor Orquestrador de Ofertas (Squad 4), Suitability/Renegociação (Squad 2), Sino e Log 5 anos (aprovado, implementado e publicado)
 
 [Requisitos, DDL e três BDD](changes/CHG-56-orquestrador-ofertas-suitability-renegociacao-e-sino.md) · [Validação](../validation/chg56.md). Aprovado explicitamente antes do código e do `git push`. Concluída **100% da Res. BCB nº 602**: criadas `evidencias_ofertas_disparadas` (*append-only* 5 anos) e `notificacoes_ofertas` (total 24 tabelas), adicionadas 4 rotas (**39 caminhos / 41 operações**) orquestrando Consentimento + Painel de Dívidas + Suitability (com exceção de renegociação sem dinheiro novo para vulneráveis), sino de notificações na Home, gatilhos de disparo abaixo do celular e modal `Log de Ofertas (5 anos)` em `Opções`. 50 testes aprovados.
