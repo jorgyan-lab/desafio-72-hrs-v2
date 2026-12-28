@@ -1,5 +1,13 @@
 # Backlog executável e rastreabilidade
 
+## CHG-58 — Largura compacta para o popup "Resetar Demo" (proposta aguardando aprovação)
+
+[Proposta e critério de aceite](changes/CHG-58-largura-compacta-popup-reset.md) · RF-157 e RNF-66.
+
+- [x] T-403 · Especificar `CHG-58` (largura compacta no popup `Resetar Demo`) e sincronizar documentos-base SDD.
+- [x] T-404 · Obter aprovação explícita do usuário para `CHG-58`.
+- [ ] T-405 · Aplicar `.is-compact` em `app/static/css/style.css` e `app/static/js/app.js`, validar `pytest`, registrar `validation/chg58.md`, commitar, publicar e reiniciar servidor local.
+
 ## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · RF-154…RF-156 e RNF-65.

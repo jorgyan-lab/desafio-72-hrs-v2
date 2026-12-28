@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-58 — Largura compacta para o popup "Resetar Demo" (proposta aguardando aprovação)
+
+[RF-157, RNF-66 e BDD](changes/CHG-58-largura-compacta-popup-reset.md). Proposta Spec-First aguardando aprovação explícita antes do código. Reduz a largura do popup `Resetar Demo` para `420px` preservando `880px` no modal de auditoria.
+
 ## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
 [RF-154…RF-156, RNF-65 e três cenários BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · [Validação](../validation/chg57.md). Aprovado explicitamente antes do código e do `git push`. Concluída **100% da Res. BCB nº 603** propagando devoluções (voluntária/MED) via SPI simulado (`↗ EXTERNO · SPI · Bacen`), estornando o recebedor e recompondo atomicamente o limite do cartão do pagador. 52 testes aprovados.

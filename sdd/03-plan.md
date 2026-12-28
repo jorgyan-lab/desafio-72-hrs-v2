@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-58 — Largura compacta para o popup "Resetar Demo" (proposta aguardando aprovação)
+
+[Plano e BDD](changes/CHG-58-largura-compacta-popup-reset.md). Proposta Spec-First aguardando aprovação explícita antes do código: `#tool-dialog.is-compact` (`420px`) em `style.css` + toggle em `app.js`, sem alteração de backend, banco (25 tabelas) ou OpenAPI (42/44).
+
 ## CHG-57 — Devolução (estorno) de Pix-Crédito com SPI/Bacen e recomposição de limite (Res. 603 · Squad 5) (aprovado, implementado e publicado)
 
 [Plano, DDL e três BDD](changes/CHG-57-devolucao-estorno-pix-credito-res603.md) · [Validação](../validation/chg57.md). Implementado na branch `main`: +1 tabela `operacoes_pix_credito` (total 25), API externa simulada `POST /external/spi/v1/pix/devolucoes`, rotas `/clientes/{id}/pix-credito` e `/pix/devolucoes` (**42 caminhos / 44 operações**) e tela `Meus Pix no cartão` no app. 52 testes aprovados.
