@@ -1,5 +1,13 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (proposta aguardando aprovação)
+
+[RF-164, RNF-69 e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Proposta aguardando aprovação explícita antes de ajustar `app/static/css/style.css` garantindo contenção completa do botão `Renegociação (sem dinheiro novo)` dentro de `.simulator` em desktop e mobile.
+
+## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (proposta aguardando aprovação)
+
+[RF-161…RF-163, RNF-68 e três cenários BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Proposta aguardando aprovação explícita antes de criar o script `tools/export_google_sheets.py`, gerar os 5 CSVs em `docs/entregaveis-sheets/` (com 10+ casos reais auditados no Squad 4) e redigir `docs/roteiro-pitch-10-minutos-google-slides.md`.
+
 ## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 
 [RF-158…RF-160, RNF-67 e três cenários BDD](changes/CHG-59-modalidade-financiamento-veiculos-bens.md) · [Validação](../validation/chg59.md). Aprovado explicitamente antes do código e do `git push`. Fechados **100% dos produtos PF da GECRE** com simulação (LTV <= 80%, 6–60 meses, Price 1,45% a.m.), integração obrigatória ao Painel de Dívidas, bloqueio de risco em `/contratar` e efetivação atômica com cronograma de parcelas. 54 testes aprovados.

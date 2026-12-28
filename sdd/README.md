@@ -1,5 +1,13 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-61 — Ajuste de contenção do botão "Renegociação (sem dinheiro novo)" dentro do card Simulador (proposta aguardando aprovação)
+
+[Diagnóstico e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Proposta em análise aguardando aprovação explícita do usuário antes de editar `app/static/css/style.css`. Torna a altura de `.simulator .phone` flexível (`flex: 1 1 0`) e compacta `.offer-controls` no desktop para que a 3ª linha (`Renegociação (sem dinheiro novo)`) nunca escape da borda inferior do card `.simulator`.
+
+## CHG-60 — Entregáveis Executivos: Exportador CSV para Google Sheets (5 Squads) e Roteiro do Pitch de 10 Minutos (proposta aguardando aprovação)
+
+[Requisitos e três BDD](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Proposta em análise aguardando aprovação explícita do usuário antes da implementação. Adiciona `tools/export_google_sheets.py` gerando 5 CSVs UTF-8 BOM em `docs/entregaveis-sheets/` (incluindo os 10 casos auditados do Squad 4 e matrizes dos Squads 1–5) a partir do backend real isolado + roteiro cronometrado de 10 slides / 10 minutos em `docs/roteiro-pitch-10-minutos-google-slides.md`, preservando 25 tabelas e 44 caminhos / 46 operações.
+
 ## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 
 [Requisitos e três BDD](changes/CHG-59-modalidade-financiamento-veiculos-bens.md) · [Validação](../validation/chg59.md). Aprovado explicitamente antes do código e do `git push`. Implementado **Financiamento de Veículos/Bens** diretamente no módulo isolado `app/modalidades/financiamento_veiculos.py` (entrada mín. 20% / LTV 80%, 6–60x a 1,45% a.m., encadeamento obrigatório ao Painel de Dívidas Res. 601, bloqueio `422 RISCO_COMPROMETIMENTO_EXCEDIDO` para vulneráveis/inadimplentes/40%+ e contratação atômica — **44 caminhos / 46 operações**, 25 tabelas preservadas), fechando **100% dos produtos PF obrigatórios da GECRE**. 54 testes aprovados.

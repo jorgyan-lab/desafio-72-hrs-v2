@@ -1,5 +1,13 @@
 # Contratos REST e interoperabilidade
 
+## CHG-61 — Preservação dos contratos no ajuste visual do card Simulador (proposta aguardando aprovação)
+
+[Escopo e BDD](changes/CHG-61-ajuste-card-simulador-botao-renegociacao.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
+
+## CHG-60 — Preservação dos contratos nos entregáveis executivos (CSV Google Sheets e Pitch 10 min) (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-60-entregaveis-executivos-sheets-e-pitch-10min.md). Nenhuma alteração nos contratos REST (**44 caminhos / 46 operações** OpenAPI 3.0.3) nem nas **25 tabelas** SQLite; o exportador `tools/export_google_sheets.py` consome exclusivamente os contratos públicos já validados para materializar as evidências em CSV.
+
 ## CHG-59 — Contratos de simulação e contratação de Financiamento de Veículos/Bens (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-59-modalidade-financiamento-veiculos-bens.md) · [Validação](../validation/chg59.md). Acrescentadas 2 rotas no `APIRouter` de `app/modalidades/financiamento_veiculos.py` (**44 caminhos / 46 operações** OpenAPI 3.0.3): `POST /api/v1/clientes/{id_cliente}/financiamento-veiculos/simular` e `POST /api/v1/clientes/{id_cliente}/financiamento-veiculos/contratar`.
