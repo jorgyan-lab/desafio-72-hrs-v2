@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-59 — Contratos de simulação e contratação de Financiamento de Veículos/Bens (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-59-modalidade-financiamento-veiculos-bens.md). Proposta Spec-First aguardando aprovação explícita antes do código. Acrescenta 2 rotas no `APIRouter` de `app/modalidades/financiamento_veiculos.py` (**44 caminhos / 46 operações** OpenAPI 3.0.3): `POST /api/v1/clientes/{id_cliente}/financiamento-veiculos/simular` e `POST /api/v1/clientes/{id_cliente}/financiamento-veiculos/contratar`.
+
 ## CHG-58 — Preservação dos contratos no ajuste visual do popup "Resetar Demo" (aprovado, implementado e publicado)
 
 [Escopo e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Nenhuma alteração de rotas (42 caminhos / 44 operações) ou banco (25 tabelas).

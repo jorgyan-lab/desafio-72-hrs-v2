@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (proposta aguardando aprovação)
+
+[RF-158…RF-160, RNF-67 e três cenários BDD](changes/CHG-59-modalidade-financiamento-veiculos-bens.md). Proposta Spec-First aguardando aprovação explícita antes do código. Fecha 100% dos produtos PF da GECRE com simulação (LTV <= 80%, 6–60 meses, Price 1,45% a.m.), integração obrigatória ao Painel de Dívidas, bloqueio de risco em `/contratar` e efetivação atômica com cronograma de parcelas.
+
 ## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 
 [RF-157, RNF-66 e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Aprovado explicitamente antes do código. Reduzida a largura do popup `Resetar Demo` para `420px` preservando `880px` no modal de auditoria. 52 testes aprovados.

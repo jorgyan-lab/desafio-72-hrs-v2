@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-59 — Modalidade obrigatória GECRE: Financiamento de Veículos/Bens (proposta aguardando aprovação)
+
+[Plano e três BDD](changes/CHG-59-modalidade-financiamento-veiculos-bens.md). Proposta Spec-First aguardando aprovação explícita antes do código: rotas `/financiamento-veiculos/simular` e `/contratar` em `app/modalidades/financiamento_veiculos.py`, liberação de `valor_bem`/`valor_entrada` em `app/http.py` e jornada completa no smartphone (`app/static/js/app.js`). Sem novas tabelas (25 preservadas).
+
 ## CHG-58 — Largura compacta para o popup "Resetar Demo" (aprovado, implementado e publicado)
 
 [Plano e BDD](changes/CHG-58-largura-compacta-popup-reset.md) · [Validação](../validation/chg58.md). Implementado na branch `main`: `#tool-dialog.is-compact` (`420px`) em `style.css` + toggle em `app.js`, sem alteração de backend, banco (25 tabelas) ou OpenAPI (42/44). 52 testes aprovados.
