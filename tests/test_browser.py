@@ -364,6 +364,8 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
 def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page):
     phone = page.locator('#screen')
     enter(page)
+    # CA168-01: Home limpa sem o aviso de ambiente demonstrativo
+    assert 'Ambiente demonstrativo' not in phone.inner_text()
 
     # 1. Abrir Painel de Dívidas sem consentimentos externos -> apenas 1 bloco (CORE_BANESTES) e sem jargão técnico na tela do cliente
     phone.locator('.debt-banner').click()
@@ -405,6 +407,15 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     expect(phone.locator('.contract-item')).to_have_count(5)
     expect(phone.locator('.phone-body')).to_contain_text('Cheque especial')
     expect(phone.locator('.phone-body')).to_contain_text('Consolidado (Open Finance + SCR)')
+    # CA168-01: selo Consolidado 100% contido no card pai e sem sobrepor o parágrafo irmão
+    badge_card = phone.locator('.contract-item:has(.badge-new)').first
+    card_box = badge_card.bounding_box()
+    badge_box = badge_card.locator('.badge-new').bounding_box()
+    para_box = badge_card.locator('p').first.bounding_box()
+    assert card_box and badge_box and para_box
+    assert badge_box['y'] >= card_box['y'] and badge_box['y'] + badge_box['height'] <= card_box['y'] + card_box['height'] + 1
+    assert badge_box['x'] + badge_box['width'] <= card_box['x'] + card_box['width'] + 1
+    assert badge_box['y'] + badge_box['height'] <= para_box['y'] + 1
     phone.locator('select[name="debt_filter_inst"]').select_option('SICOOB')
     expect(phone.locator('.contract-item')).to_have_count(3)
     phone.locator('select[name="debt_filter_mod"]').select_option('CHEQUE_ESPECIAL')
