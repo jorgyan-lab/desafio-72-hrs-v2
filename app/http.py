@@ -21,6 +21,7 @@ def origin_info(path):
     if provider=='receita':return 'EXTERNA_RECEITA_FEDERAL','Receita Federal'
     if provider=='open-finance':return 'EXTERNA_BACEN_OPEN_FINANCE','Open Finance · Bacen'
     if provider=='scr':return 'EXTERNA_BACEN_SCR','SCR · Bacen'
+    if provider=='spi':return 'EXTERNA_BACEN_SPI','SPI · Bacen'
     if provider=='bacen':return 'EXTERNA_BACEN','Bacen'
     clean=re.sub(r'[^a-z0-9]+','_',provider).strip('_').upper() or 'EXTERNA'
     label=provider.replace('-',' ').replace('_',' ').title()
@@ -34,15 +35,16 @@ def service(path):
         if provider=='receita':return 'externa_receita'
         if provider=='open-finance':return 'externa_open_finance'
         if provider=='scr':return 'externa_scr'
+        if provider=='spi':return 'externa_spi'
         return 'externa_'+(re.sub(r'[^a-z0-9]+','_',provider).strip('_') or 'api')
     if path.endswith('/contas'):return 'contas'
-    for fragment,name in [('/sessao/','entrada'),('/pix/','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/capacidades/suitability','suitability'),('/ofertas/','ofertas'),('/notificacoes-ofertas','notificacoes'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/saque-fgts','emprestimos'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
+    for fragment,name in [('/sessao/','entrada'),('/pix-credito','pix'),('/pix/','pix'),('/cartoes','cartoes'),('/capacidades/painel-dividas','painel_dividas'),('/capacidades/suitability','suitability'),('/ofertas/','ofertas'),('/notificacoes-ofertas','notificacoes'),('/preferencias-ofertas','preferencias'),('/autorizacoes-externas','autorizacoes'),('/saque-fgts','emprestimos'),('/modalidades-emprestimo','emprestimos'),('/emprestimos','emprestimos'),('/clientes','clientes'),('/contas','contas')]:
         if fragment in path:return name
     return 'demo'
 
 def safe_body(body):
     if not isinstance(body,dict):return None
-    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','valor_dinheiro_novo','quantidade_parcelas','horas','codigo_modalidade','tipo_oferta','canal','flag_vulnerabilidade','possui_atraso','comprometimento_pct','consumidor','chave_pix','chave_pix_destino','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas'}
+    allowed={'id_cliente','id_conta','id_conta_origem','id_conta_destino','id_conta_destino_confirmada','id_cartao','valor','valor_solicitado','valor_bloqueio','valor_dinheiro_novo','quantidade_parcelas','horas','codigo_modalidade','tipo_oferta','canal','flag_vulnerabilidade','possui_atraso','comprometimento_pct','consumidor','chave_pix','chave_pix_destino','codigo_e2e_pix','motivo','confirmo_destinatario','ciente_condicoes','confirmar','servico_externo','forma_pagamento','escolhas'}
     offer_codes={'CONSIGNADO','EMPRESTIMO_CLT','CREDITO_PESSOAL','ANTECIPACAO_CREDITO','CREDITO_IMOBILIARIO','FINANCIAMENTO_VEICULOS_BENS','SAQUE_FGTS','CREDITO_NO_PIX'}
     dispatch_codes=(offer_codes-{'CREDITO_NO_PIX'})|{'RENEGOCIACAO_SEM_DINHEIRO_NOVO'}
     mod_codes=offer_codes-{'CREDITO_NO_PIX'}
@@ -55,6 +57,8 @@ def safe_body(body):
         elif key=='tipo_oferta':result[key]=value if value in dispatch_codes else '[OFERTA_INVALIDA]'
         elif key=='canal':result[key]=value if value in ('APP_BANESTES','PUSH_APP','NOVO_IB','AGENCIA') else '[CANAL_INVALIDO]'
         elif key=='flag_vulnerabilidade':result[key]=value if value in ('BAIXA','MODERADA','ALTA') else '[FLAG_INVALIDA]'
+        elif key=='motivo':result[key]=value if value in ('DEVOLUCAO_VOLUNTARIA','MED_FRAUDE','FALHA_OPERACIONAL') else '[MOTIVO_INVALIDO]'
+        elif key=='codigo_e2e_pix':result[key]=value if isinstance(value,str) and 8<=len(value)<=80 else '[E2E_INVALIDO]'
         elif key=='comprometimento_pct':result[key]=value if isinstance(value,str) and re.fullmatch(r'(0|[1-9][0-9]{0,3})\.[0-9]{2}',value) else '[PCT_INVALIDO]'
         elif key=='quantidade_parcelas':result[key]=value if type(value) is int and 1<=value<=360 else '[PARCELAS_INVALIDAS]'
         elif key=='horas':result[key]=value if type(value) is int and 1<=value<=720 else '[HORAS_INVALIDAS]'

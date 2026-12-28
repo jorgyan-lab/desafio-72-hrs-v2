@@ -80,7 +80,7 @@ def require(condition,status,code,message):
 
 
 def dto(record):
-    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel','valor_restituicao','saldo_devedor_nominal','valor_vincendo','valor_vencido','parcela_mensal','divida_total_consolidada','total_vincendo','total_vencido','parcela_mensal_consolidada','capacidade_mensal_residual'}
+    fields={'saldo_atual','limite_cheque_especial','valor','saldo_apos_operacao','limite_total','limite_disponivel','valor_solicitado','valor_liberado','valor_parcela','valor_principal','valor_juros','valor_total','valor_pago','salario_mensal','saldo_total','saldo_disponivel','valor_restituicao','saldo_devedor_nominal','valor_vincendo','valor_vencido','parcela_mensal','divida_total_consolidada','total_vincendo','total_vencido','parcela_mensal_consolidada','capacidade_mensal_residual','valor_original','valor_devolvido'}
     bools={'saque_aniversario_ativo','duplicata_removida','alerta_40_pct','possui_atraso'}
     return {
         key:reais(value) if key in fields
@@ -783,8 +783,17 @@ class Operations:
                 db.execute('UPDATE cartoes_credito SET limite_disponivel=? WHERE id_cartao=?',(new_limit,card['id_cartao']))
                 db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(destination_balance,destination['id_conta']))
                 credit=self.db.ledger(db,destination['id_conta'],'PIX_RECEBIDO','CREDITO',value,destination_balance,e2e,own_key['valor_chave'] if own_key else None)
+                now_iso=stamp();ev_id=str(uuid4());ret_ate=five_years_later(now_iso)
+                digest=authorization_hash({'evidencia_id':ev_id,'codigo_e2e_pix':e2e,'id_cliente_pagador':client,'id_cartao':card['id_cartao'],'valor_original':value,'criado_em':now_iso,'retencao_ate':ret_ate})
+                db.execute(
+                    """INSERT INTO operacoes_pix_credito
+                       (codigo_e2e_pix,id_cliente_pagador,id_conta_origem,id_cartao,id_cliente_recebedor,id_conta_destino,valor_original,valor_devolvido,status_credito,criado_em,evidencia_id,retencao_ate,hash_sha256)
+                       VALUES(?,?,?,?,?,?,?,0,'ATIVO',?,?,?,?)""",
+                    (e2e,client,source['id_conta'],card['id_cartao'],destination['id_cliente'],destination['id_conta'],value,now_iso,ev_id,ret_ate,digest),
+                )
+                op_row=one(db,'SELECT * FROM operacoes_pix_credito WHERE codigo_e2e_pix=?',(e2e,))
                 updated_card=one(db,'SELECT * FROM cartoes_credito WHERE id_cartao=?',(card['id_cartao'],))
-                return {'codigo_e2e_pix':e2e,'forma_pagamento':'CARTAO_CREDITO','debito':None,'credito':dto(credit),'saldo_origem':reais(source['saldo_atual']),'cartao':dto(updated_card)}
+                return {'codigo_e2e_pix':e2e,'forma_pagamento':'CARTAO_CREDITO','debito':None,'credito':dto(credit),'saldo_origem':reais(source['saldo_atual']),'cartao':dto(updated_card),'operacao_pix_credito':dto(op_row)}
             require(source['saldo_atual']>=value,422,'SALDO_INSUFICIENTE','Saldo insuficiente; nenhum Pix foi feito.')
             source_balance=source['saldo_atual']-value
             db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(source_balance,source['id_conta']))
@@ -1049,3 +1058,91 @@ class Operations:
             item={**r,'valor_dinheiro_novo':reais(r['valor_dinheiro_novo']),'trilha_orquestracao':json.loads(r.pop('trilha_decisao_json'))}
             itens.append(item)
         return {'politica_retencao':'BCB_5_ANOS_IMUTAVEL','total':len(itens),'itens':itens}
+
+    def list_pix_credit_operations(self,client):
+        with self.db.connect() as db:
+            self.client(db,client)
+            rows=many(db,"""SELECT o.*, c.bandeira, c.ultimos_digitos, r.nome_completo AS nome_recebedor
+                            FROM operacoes_pix_credito o
+                            JOIN cartoes_credito c ON c.id_cartao=o.id_cartao
+                            JOIN clientes r ON r.id_cliente=o.id_cliente_recebedor
+                            WHERE o.id_cliente_pagador=?
+                            ORDER BY o.id_operacao_pix_credito DESC""",(client,))
+        itens=[]
+        for r in rows:
+            rem=max(0,r['valor_original']-r['valor_devolvido'])
+            itens.append({**dto(r),'valor_remanescente':reais(rem)})
+        return {'id_cliente':client,'total':len(itens),'itens':itens}
+
+    def external_spi_refund(self,body):
+        return {
+            'sistema_externo':'SPI_BACEN',
+            'codigo_e2e_pix_original':body.codigo_e2e_pix,
+            'codigo_e2e_devolucao':'D'+str(uuid4()).replace('-','').upper()[:24],
+            'valor_devolvido':body.valor,
+            'motivo':body.motivo,
+            'status_spi':'LIQUIDADA_SPI',
+            'liquidado_em':stamp(),
+        }
+
+    def validate_pix_credit_refund(self,client,body):
+        with self.db.connect() as db:
+            op=one(db,'SELECT * FROM operacoes_pix_credito WHERE codigo_e2e_pix=?',(body.codigo_e2e_pix,))
+            require(op,404,'PIX_CREDITO_AUSENTE','Operação de Pix no cartão não encontrada para este código E2E.')
+            require(client in (op['id_cliente_pagador'],op['id_cliente_recebedor']),403,'TITULAR_DIVERGENTE','Você não participa desta operação Pix-Crédito.')
+            require(op['status_credito']!='ESTORNADO_TOTAL',409,'PIX_JA_DEVOLVIDO','Esta operação de Pix no cartão já foi totalmente devolvida.')
+            rem=op['valor_original']-op['valor_devolvido']
+            refund_cents=cents(body.valor) if body.valor is not None else rem
+            require(0<refund_cents<=rem,422,'VALOR_DEVOLUCAO_INVALIDO',f'Informe um valor de devolução entre R$ 0,01 e R$ {reais(rem)}.')
+            dest=one(db,'SELECT saldo_atual FROM contas WHERE id_conta=?',(op['id_conta_destino'],))
+            require(dest and dest['saldo_atual']>=refund_cents,422,'SALDO_DESTINO_INSUFICIENTE_DEVOLUCAO','Saldo insuficiente na conta recebedora para concluir a devolução.')
+            return {'valor_devolucao':reais(refund_cents),'valor_devolucao_cents':refund_cents}
+
+    def execute_pix_credit_refund(self,client,body,spi_receipt):
+        with self.db.transaction() as db:
+            op=one(db,'SELECT * FROM operacoes_pix_credito WHERE codigo_e2e_pix=?',(body.codigo_e2e_pix,))
+            require(op,404,'PIX_CREDITO_AUSENTE','Operação de Pix no cartão não encontrada.')
+            require(client in (op['id_cliente_pagador'],op['id_cliente_recebedor']),403,'TITULAR_DIVERGENTE','Você não participa desta operação Pix-Crédito.')
+            require(op['status_credito']!='ESTORNADO_TOTAL',409,'PIX_JA_DEVOLVIDO','Esta operação de Pix no cartão já foi totalmente devolvida.')
+            rem=op['valor_original']-op['valor_devolvido']
+            refund_cents=cents(spi_receipt['valor_devolvido'])
+            require(0<refund_cents<=rem,422,'VALOR_DEVOLUCAO_INVALIDO',f'Valor de devolução excede o saldo remanescente (R$ {reais(rem)}).')
+            dest=one(db,'SELECT * FROM contas WHERE id_conta=?',(op['id_conta_destino'],))
+            require(dest and dest['saldo_atual']>=refund_cents,422,'SALDO_DESTINO_INSUFICIENTE_DEVOLUCAO','Saldo insuficiente na conta recebedora para concluir a devolução.')
+            card=one(db,'SELECT * FROM cartoes_credito WHERE id_cartao=?',(op['id_cartao'],))
+            require(card,404,'CARTAO_AUSENTE','Cartão da operação original não encontrado.')
+
+            new_dest_balance=dest['saldo_atual']-refund_cents
+            db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?',(new_dest_balance,dest['id_conta']))
+            now_iso=stamp()
+            refund_tx=self.db.ledger(
+                db,dest['id_conta'],'PIX_ENVIADO','DEBITO',refund_cents,new_dest_balance,
+                spi_receipt['codigo_e2e_devolucao'],None,occurred=now_iso,
+                description=f'Devolução Pix-Crédito ({body.motivo})',
+            )
+            new_limit=min(card['limite_total'],card['limite_disponivel']+refund_cents)
+            db.execute('UPDATE cartoes_credito SET limite_disponivel=? WHERE id_cartao=?',(new_limit,card['id_cartao']))
+            new_devolvido=op['valor_devolvido']+refund_cents
+            new_status='ESTORNADO_TOTAL' if new_devolvido>=op['valor_original'] else 'ESTORNADO_PARCIAL'
+            db.execute(
+                """UPDATE operacoes_pix_credito
+                   SET valor_devolvido=?,status_credito=?,motivo_devolucao=?,codigo_e2e_devolucao=?,devolvido_em=?
+                   WHERE id_operacao_pix_credito=?""",
+                (new_devolvido,new_status,body.motivo,spi_receipt['codigo_e2e_devolucao'],now_iso,op['id_operacao_pix_credito']),
+            )
+            updated_op=one(db,'SELECT * FROM operacoes_pix_credito WHERE id_operacao_pix_credito=?',(op['id_operacao_pix_credito'],))
+            updated_card=one(db,'SELECT * FROM cartoes_credito WHERE id_cartao=?',(card['id_cartao'],))
+        return {
+            'operacao_pix_credito':{**dto(updated_op),'valor_remanescente':reais(max(0,updated_op['valor_original']-updated_op['valor_devolvido']))},
+            'valor_devolvido':reais(refund_cents),
+            'encargo_financeiro_cobrado':'0.00',
+            'cartao':dto(updated_card),
+            'estorno_recebedor':dto(refund_tx),
+            'liquidacao_spi':spi_receipt,
+            'auditoria':{
+                'evidencia_id':updated_op['evidencia_id'],
+                'retencao_ate':updated_op['retencao_ate'],
+                'politica_retencao':'BCB_5_ANOS_IMUTAVEL',
+                'hash_sha256':updated_op['hash_sha256'],
+            },
+        }

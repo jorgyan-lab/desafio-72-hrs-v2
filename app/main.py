@@ -122,6 +122,10 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
     async def external_scr(request:Request,id_cliente:m.Id):
         client(request,id_cliente)
         return response(request,operations.external_scr(id_cliente))
+    @app.post('/external/spi/v1/pix/devolucoes',response_model=m.Envelope,tags=['Integrações Externas'])
+    async def external_spi_refund(request:Request,body:m.SpiPixRefundInput):
+        client(request)
+        return response(request,operations.external_spi_refund(body))
     @app.get('/api/v1/capacidades/painel-dividas/{id_cliente}',response_model=m.Envelope,tags=['Painel de Dívidas'])
     async def painel_dividas(
         request:Request,
@@ -223,6 +227,16 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
         who=client(request)
         identified=await transport.call(request,'POST','/api/v1/pix/consultas',{'chave_pix':body.chave_pix_destino})
         return changed(request,operations.transfer(who,body,identified))
+    @app.get('/api/v1/clientes/{id_cliente}/pix-credito',response_model=m.Envelope,tags=['Pix'])
+    async def list_pix_credit(request:Request,id_cliente:m.Id):
+        client(request,id_cliente)
+        return response(request,operations.list_pix_credit_operations(id_cliente))
+    @app.post('/api/v1/pix/devolucoes',response_model=m.Envelope,tags=['Pix'])
+    async def refund_pix_credit(request:Request,body:m.PixCreditRefundInput):
+        who=client(request)
+        check=operations.validate_pix_credit_refund(who,body)
+        spi=await transport.call(request,'POST','/external/spi/v1/pix/devolucoes',{'codigo_e2e_pix':body.codigo_e2e_pix,'valor':check['valor_devolucao'],'motivo':body.motivo})
+        return changed(request,operations.execute_pix_credit_refund(who,body,spi),200)
     @app.get('/api/v1/clientes/{id_cliente}/cartoes',response_model=m.Envelope,tags=['Cartões'])
     async def cards(request:Request,id_cliente:m.Id):
         client(request,id_cliente)

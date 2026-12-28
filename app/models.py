@@ -144,6 +144,21 @@ class OfferDispatchInput(Input):
     canal: Literal['APP_BANESTES', 'PUSH_APP', 'NOVO_IB', 'AGENCIA'] = 'APP_BANESTES'
 
 
+PixRefundReason = Literal['DEVOLUCAO_VOLUNTARIA', 'MED_FRAUDE', 'FALHA_OPERACIONAL']
+
+
+class SpiPixRefundInput(Input):
+    codigo_e2e_pix: Annotated[str, Field(min_length=8, max_length=80)]
+    valor: Money
+    motivo: PixRefundReason = 'DEVOLUCAO_VOLUNTARIA'
+
+
+class PixCreditRefundInput(Input):
+    codigo_e2e_pix: Annotated[str, Field(min_length=8, max_length=80)]
+    valor: Money | None = None
+    motivo: PixRefundReason = 'DEVOLUCAO_VOLUNTARIA'
+
+
 class Meta(BaseModel):
     correlation_id: str
     call_id: str

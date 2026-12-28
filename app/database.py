@@ -12,7 +12,7 @@ ALL_TABLES = TABLES | {
     'autorizacoes_servicos_externos','consentimentos_ofertas',
     'obrigacoes_open_finance','carteira_scr','datalake_bronze_raw',
     'datalake_silver_dividas','semantic_painel_dividas','evidencias_painel_dividas',
-    'evidencias_ofertas_disparadas','notificacoes_ofertas',
+    'evidencias_ofertas_disparadas','notificacoes_ofertas','operacoes_pix_credito',
 }
 OPEN_FINANCE_SEED = [
     (1, 1, 'SICOOB-FIN-001', 'SICOOB', 'OPERACAO_CREDITO', 'FINANCIAMENTO_VEICULOS_BENS', 1_200_000, 1_200_000, 0, 95_000, 14, '2027-07-01', 1),
@@ -209,9 +209,10 @@ class Database:
                     (loan, number, due, 10_000 if paid_at else 0, paid_at, situation))
             db.execute('UPDATE contas SET saldo_atual=? WHERE id_conta=?', (balance, account))
 
-    def ledger(self, db, account, operation, nature, value, balance, e2e=None, key=None, *, occurred=None):
+    def ledger(self, db, account, operation, nature, value, balance, e2e=None, key=None, *, occurred=None, description=None):
+        desc = description or (operation.replace('_',' ').capitalize()+' demonstrativo')
         cursor = db.execute("INSERT INTO transacoes(id_conta,tipo_operacao,natureza,valor,saldo_apos_operacao,codigo_e2e_pix,chave_pix_contraparte,descricao,status_transacao,ocorrida_em) VALUES(?,?,?,?,?,?,?,?, 'CONCLUIDA',?)",
-                            (account,operation,nature,value,balance,e2e,key,operation.replace('_',' ').capitalize()+' demonstrativo',occurred or stamp()))
+                            (account,operation,nature,value,balance,e2e,key,desc,occurred or stamp()))
         return one(db,'SELECT * FROM transacoes WHERE id_transacao=?',(cursor.lastrowid,))
 
     def reset(self):
@@ -221,7 +222,7 @@ class Database:
             db.execute('DROP TRIGGER IF EXISTS trg_consentimentos_ofertas_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_evidencias_painel_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_evidencias_ofertas_no_delete')
-            for table in ['notificacoes_ofertas','evidencias_ofertas_disparadas','evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            for table in ['operacoes_pix_credito','notificacoes_ofertas','evidencias_ofertas_disparadas','evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
             db.executescript(schema)
             self.seed(db)

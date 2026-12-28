@@ -322,6 +322,26 @@ CREATE INDEX IF NOT EXISTS idx_evidencias_ofertas_cliente ON evidencias_ofertas_
 CREATE INDEX IF NOT EXISTS idx_notificacoes_ofertas_cliente ON notificacoes_ofertas(id_cliente,id_notificacao DESC);
 CREATE TRIGGER IF NOT EXISTS trg_evidencias_ofertas_no_update BEFORE UPDATE ON evidencias_ofertas_disparadas BEGIN SELECT RAISE(ABORT,'Evidencia de oferta ativa e imutavel (append-only).'); END;
 CREATE TRIGGER IF NOT EXISTS trg_evidencias_ofertas_no_delete BEFORE DELETE ON evidencias_ofertas_disparadas BEGIN SELECT RAISE(ABORT,'Evidencia de oferta ativa e imutavel (append-only).'); END;
+CREATE TABLE IF NOT EXISTS operacoes_pix_credito (
+  id_operacao_pix_credito INTEGER PRIMARY KEY CHECK (id_operacao_pix_credito > 0),
+  codigo_e2e_pix TEXT NOT NULL UNIQUE,
+  id_cliente_pagador INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  id_conta_origem INTEGER NOT NULL REFERENCES contas(id_conta),
+  id_cartao INTEGER NOT NULL REFERENCES cartoes_credito(id_cartao),
+  id_cliente_recebedor INTEGER NOT NULL REFERENCES clientes(id_cliente),
+  id_conta_destino INTEGER NOT NULL REFERENCES contas(id_conta),
+  valor_original INTEGER NOT NULL CHECK (typeof(valor_original)='integer' AND valor_original > 0),
+  valor_devolvido INTEGER NOT NULL DEFAULT 0 CHECK (typeof(valor_devolvido)='integer' AND valor_devolvido >= 0 AND valor_devolvido <= valor_original),
+  status_credito TEXT NOT NULL CHECK (status_credito IN ('ATIVO','ESTORNADO_PARCIAL','ESTORNADO_TOTAL')),
+  motivo_devolucao TEXT,
+  codigo_e2e_devolucao TEXT,
+  criado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  devolvido_em TEXT,
+  evidencia_id TEXT NOT NULL UNIQUE,
+  retencao_ate TEXT NOT NULL,
+  hash_sha256 TEXT NOT NULL CHECK (length(hash_sha256) = 64)
+);
+CREATE INDEX IF NOT EXISTS idx_pix_credito_pagador ON operacoes_pix_credito(id_cliente_pagador,id_operacao_pix_credito DESC);
 CREATE INDEX IF NOT EXISTS idx_extrato ON transacoes(id_conta,ocorrida_em DESC,id_transacao DESC);
 CREATE INDEX IF NOT EXISTS idx_pix_e2e ON transacoes(codigo_e2e_pix);
 CREATE INDEX IF NOT EXISTS idx_parcelas_status_vencimento ON parcelas_emprestimo(id_emprestimo,status_parcela,data_vencimento);

@@ -49,7 +49,7 @@ function selectClient(person){
    debtPanel:null,debtEvolution:null,debtFilterInst:'',debtFilterMod:'',
    debtSimResult:null,debtSimForm:{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12},debtSimAck:false,
    fgtsSim:null,fgtsForm:{valor_solicitado:'1000.00',quantidade_parcelas:2},fgtsAck:false,fgtsContract:null,
-   notifications:[],unreadNotifications:0,
+   notifications:[],unreadNotifications:0,pixCredits:[],
    parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
 }
@@ -409,7 +409,7 @@ function drawFlowConnections(){
   }
   for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',suitability:'Suitability',ofertas:'Orquestrador de Ofertas',notificacoes:'Notificações',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen'};
+const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',suitability:'Suitability',ofertas:'Orquestrador de Ofertas',notificacoes:'Notificações',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen',externa_spi:'SPI · Bacen'};
 function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
 function projectHTTPFlow(){
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -724,7 +724,13 @@ const screens={
    return page('Autorizações externas',`<h3>Autorizações ativas</h3>${activeHTML}<hr class="divider"><h3>Histórico auditável (5 anos)</h3>${histHTML}`);
  },
  statement(){return page('Extrato',`<h3>${money(state.statement.saldo_atual)}</h3>${hint('Saldo atual · conta '+account().numero_conta)}${state.statement.itens.map(t=>`<article class="contract-item"><strong>${t.natureza==='CREDITO'?'+':'−'} ${money(t.valor)}</strong><small>${esc(t.descricao)}</small><small>${new Date(t.ocorrida_em).toLocaleString('pt-BR')} · Saldo ${money(t.saldo_apos_operacao)}</small></article>`).join('')}`);},
- pix(){const targets=pixCatalog.filter(k=>k.client!==state.client);return page('Pix',`<h3>Para quem você quer enviar?</h3><form data-form="lookup"><label>Chave Pix fictícia<select name="key">${targets.map(k=>`<option value="${esc(k.key)}">${esc(k.key)}</option>`).join('')}</select></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" value="25.00" required></label>${button('','Conferir destinatário','primary','type="submit"')}</form>${button('keys','Minhas chaves Pix','secondary')}`);},
+ pix(){const targets=pixCatalog.filter(k=>k.client!==state.client);return page('Pix',`<h3>Para quem você quer enviar?</h3><form data-form="lookup"><label>Chave Pix fictícia<select name="key">${targets.map(k=>`<option value="${esc(k.key)}">${esc(k.key)}</option>`).join('')}</select></label><label>Valor (R$)<input name="amount" type="number" min="0.01" max="9999999999999.99" step="0.01" value="25.00" required></label>${button('','Conferir destinatário','primary','type="submit"')}</form>${button('pix-credits','Meus Pix no cartão','secondary')}${button('keys','Minhas chaves Pix','secondary')}`);},
+ pixCredits(){
+   const statusMap={ATIVO:'Ativo',ESTORNADO_PARCIAL:'Estornado (parcial)',ESTORNADO_TOTAL:'Estornado (total)'};
+   const list=state.pixCredits||[];
+   const body=list.length?list.map(op=>`<article class="contract-item"><strong>${money(op.valor_original)} → ${esc(op.nome_recebedor)} <span class="loan-status" data-status="${op.status_credito==='ESTORNADO_TOTAL'?'QUITADO':'APROVADO'}">${esc(statusMap[op.status_credito]||op.status_credito)}</span></strong><small>${esc(op.bandeira)} final ${esc(op.ultimos_digitos)} · ${new Date(op.criado_em).toLocaleString('pt-BR')}</small>${op.status_credito!=='ATIVO'?`<small>Devolvido: ${money(op.valor_devolvido)} · Encargos cobrados: R$ 0,00</small>`:''}${op.status_credito!=='ESTORNADO_TOTAL'?`<button type="button" class="danger-button" data-refund-pix="${esc(op.codigo_e2e_pix)}">Solicitar devolução (estorno)</button>`:''}</article>`).join(''):callout('Nenhum Pix pago com cartão de crédito encontrado.');
+   return page('Meus Pix no cartão',`${body}${hint('Em caso de devolução do Pix (voluntária ou MED), o limite do cartão é recomposto sem encargos adicionais.')}`);
+ },
  recipient(){
    const a=account();
    const inGrace=Boolean(state.query?.credito_no_pix_autorizado&&state.query?.credito_no_pix_em_carencia);
@@ -861,6 +867,7 @@ const actions={
  'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;if(pending.returnTo==='debtPanel'){const p=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(p.ok){state.debtPanel=p.data;render();}}else{await openModality(pending.codigo);}}},
  'contract-fgts':async()=>{if(state.busy||!state.fgtsAck||!state.account||!state.fgtsSim)return;state.busy=true;renderBusy(true);try{const sf=state.fgtsSim.simulacao_fgts;const r=await api(`api/v1/clientes/${state.client}/saque-fgts/contratar`,'POST',{id_conta_destino:state.account,valor_solicitado:sf.valor_solicitado,quantidade_parcelas:sf.quantidade_parcelas_anuais,ciente_condicoes:true});if(r.ok){state.fgtsContract=r.data;state.fgtsSim=null;state.fgtsAck=false;updateBalance(r.data.saldo_conta_atual);go('fgtsSuccess');}}finally{state.busy=false;renderBusy(false);}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
+ 'pix-credits':async()=>{const r=await api(`api/v1/clientes/${state.client}/pix-credito`);if(r.ok){state.pixCredits=r.data.itens||[];go('pixCredits');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const payload={id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true,forma_pagamento:state.pixPaymentMethod};if(state.pixPaymentMethod==='CARTAO_CREDITO'&&state.query?.cartao_credito_disponivel)payload.id_cartao=state.query.cartao_credito_disponivel.id_cartao;const r=await api('api/v1/pix/transferencias','POST',payload);if(r.ok){updateBalance(r.data.saldo_origem);if(r.data.forma_pagamento==='CARTAO_CREDITO'){state.successTitle='Pix no cartão confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo+' · Limite disponível: '+money(r.data.cartao.limite_disponivel);}else{state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;}go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
 async function openModality(codigo){
@@ -881,6 +888,18 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  else if(target.dataset.client)selectClient(state.clients.find(p=>p.id_cliente===Number(target.dataset.client)));
  else if(target.dataset.account){const r=await api(`api/v1/contas/${target.dataset.account}`);if(r.ok){state.account=r.data.id_conta;state.selectedAccount=r.data;const existing=state.accounts.find(a=>a.id_conta===state.account);if(existing)Object.assign(existing,r.data);state.accountsModal=false;go('home',false);}}
  else if(target.dataset.loan){const r=await api(`api/v1/emprestimos/${target.dataset.loan}/parcelas`);if(r.ok){state.parcels=r.data.itens;go('installments');}}
+ else if(target.dataset.refundPix){
+   state.busy=true;
+   try{
+     const r=await api('api/v1/pix/devolucoes','POST',{codigo_e2e_pix:target.dataset.refundPix,motivo:'DEVOLUCAO_VOLUNTARIA'});
+     if(r.ok){
+       const list=await api(`api/v1/clientes/${state.client}/pix-credito`,'GET',null,null,true);
+       if(list.ok)state.pixCredits=list.data.itens||[];
+       render();
+       toast(`Devolução concluída! Limite do cartão recomposto para ${money(r.data.cartao.limite_disponivel)}.`,true);
+     }
+   }finally{state.busy=false;}
+ }
  else if(target.dataset.history!==undefined)selectHistory(Number(target.dataset.history));
  else if(target.dataset.expandJson)openJSON(target.dataset.expandJson,target);
  else if(target.dataset.dispatchOffer){
