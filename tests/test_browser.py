@@ -568,3 +568,14 @@ def test_ca160_financiamento_veiculos_end_to_end_browser(page):
     phone.get_by_role('button', name='Empréstimos', exact=True).click()
     phone.locator('[data-action="contracts"]').click()
     expect(phone.locator('.phone-body')).to_contain_text('Financiamento de Veículos/Bens #')
+
+
+def test_ca164_renegociacao_button_contained_in_simulator_card(page):
+    for width, height in ((1280, 720), (1366, 768), (1440, 900), (1920, 1080), (390, 844)):
+        page.set_viewport_size({'width': width, 'height': height})
+        sim_box = page.locator('.simulator').bounding_box()
+        btn_box = page.locator('.offer-controls button.is-reneg').bounding_box()
+        assert sim_box is not None and btn_box is not None
+        assert btn_box['y'] + btn_box['height'] <= sim_box['y'] + sim_box['height'] + 1, f'Overflow vertical em {width}x{height}'
+        assert btn_box['x'] + btn_box['width'] <= sim_box['x'] + sim_box['width'] + 1, f'Overflow horizontal em {width}x{height}'
+        assert page.locator('body').evaluate('(e)=>e.scrollWidth') <= width + 1
