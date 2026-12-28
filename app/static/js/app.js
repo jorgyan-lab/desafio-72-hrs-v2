@@ -49,6 +49,7 @@ function selectClient(person){
    debtPanel:null,debtEvolution:null,debtFilterInst:'',debtFilterMod:'',
    debtSimResult:null,debtSimForm:{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12},debtSimAck:false,
    fgtsSim:null,fgtsForm:{valor_solicitado:'1000.00',quantidade_parcelas:2},fgtsAck:false,fgtsContract:null,
+   veicSim:null,veicForm:{valor_bem:'30000.00',valor_entrada:'6000.00',quantidade_parcelas:48},veicAck:false,veicContract:null,
    notifications:[],unreadNotifications:0,pixCredits:[],
    parcels:[],cards:[],keys:[],statement:null,profile:null,query:null,result:null,hiddenBalance:false});
  go('login',false);
@@ -793,11 +794,61 @@ const screens={
          ${simOut}`;
      }
      extra=`<h3>Saldo FGTS (Caixa)</h3>${fgtsCard}${simBlock}`;
+   }else if(d.codigo==='FINANCIAMENTO_VEICULOS_BENS'){
+     const vf=state.veicForm||{valor_bem:'30000.00',valor_entrada:'6000.00',quantidade_parcelas:48};
+     let simOut='';
+     if(state.veicSim){
+       const sv=state.veicSim.simulacao_veiculos,sp=state.veicSim.painel_dividas?.simulacao||{};
+       const alertsHTML=(state.veicSim.alertas_risco||[]).map(a=>callout(a.mensagem,a.severidade==='ALTA'?'error':'warning')).join('');
+       const actionHTML=state.veicSim.pode_contratar?`
+         ${!state.account?callout('Selecione ou possua uma conta ativa para contratar o financiamento.','error'):''}
+         <div class="offer-group">
+           <label class="offer-check"><input type="checkbox" name="veic_ack" ${state.veicAck?'checked':''}><span>Li e estou ciente dos custos, do comprometimento mensal (${esc(sp.comprometimento_projetado_pct||'0.00')}%) e da alienação fiduciária do bem.</span></label>
+         </div>
+         ${button('contract-veic','Contratar financiamento','primary',(!state.veicAck||!state.account)?'disabled':'')}`:
+         callout(state.veicSim.motivo_bloqueio||'Contratação indisponível para o comprometimento atual.','error');
+       simOut=`
+         <hr class="divider">
+         <h3>Simulação do financiamento</h3>
+         <div class="debt-kpi-grid">
+           <div class="debt-kpi is-ok"><small>Valor financiado</small><strong>${money(sv.valor_financiado)}</strong><small>Entrada ${esc(sv.percentual_entrada_pct.replace('.',','))}% · LTV ${esc(sv.ltv_pct.replace('.',','))}%</small></div>
+           <div class="debt-kpi"><small>Parcela mensal</small><strong>${money(sv.valor_parcela)}</strong><small>${sv.quantidade_parcelas}x · 1,45% a.m.</small></div>
+           <div class="debt-kpi ${sp.alerta_40_pct_projetado?'is-danger':'is-ok'}"><small>Comprometimento</small><strong>${esc((sp.comprometimento_atual_pct||'0.00').replace('.',','))}% → ${esc((sp.comprometimento_projetado_pct||'0.00').replace('.',','))}%</strong><small>Parcela máx. segura: ${money(sp.parcela_maxima_segura)}</small></div>
+           <div class="debt-kpi"><small>Total a pagar</small><strong>${money(sv.valor_total_pagar)}</strong><small>CET aprox. ${esc(sv.cet_anual_estimado_pct.replace('.',','))}% a.a.</small></div>
+         </div>
+         ${alertsHTML}
+         ${actionHTML}`;
+     }
+     extra=`
+       <h3>Simular financiamento</h3>
+       <form data-form="veic-sim">
+         <label>Valor do veículo/bem (R$)<input name="bem" type="number" min="5000" max="500000" step="0.01" value="${esc(vf.valor_bem)}" required></label>
+         <label>Valor da entrada (mín. 20% — R$)<input name="entrada" type="number" min="0" max="499999" step="0.01" value="${esc(vf.valor_entrada)}" required></label>
+         <label>Quantidade de parcelas (6 a 60)<input name="installments" type="number" min="6" max="60" step="1" value="${esc(vf.quantidade_parcelas)}" required></label>
+         ${button('','Simular financiamento','primary','type="submit"')}
+       </form>
+       ${simOut}`;
    }else if(d.codigo==='ANTECIPACAO_CREDITO'){
      const dec=d.detalhes?.decimo_terceiro,irDet=d.detalhes?.restituicao_ir,ir=d.dados_externos?.restituicao_ir;
      extra=`<h3>Antecipação do 13º Salário</h3><article class="contract-item"><strong>${dec?.elegivel?'Elegível':'Indisponível'}</strong>${dec?.elegivel?`<small>Direito estimado: ${dec.avos_13}/12 avos · Teto estimado (70%): ${money(dec.teto_estimado)}</small>`:`<small>${esc(dec?.motivo_indisponibilidade||'')}</small>`}</article><h3>Restituição IR (Receita Federal)</h3>${ir?.possui_restituicao&&ir.restituicao?`<article class="contract-item"><strong>${money(ir.restituicao.valor_restituicao)} · Exercício ${esc(ir.restituicao.ano_exercicio)}</strong><small>Banco de destino: ${esc(ir.restituicao.banco_destino_restituicao)} · Lote: ${esc(statusIR[ir.restituicao.status_lote]||ir.restituicao.status_lote)}</small><small>${irDet?.elegivel?'Elegível · Teto estimado (70%): '+money(irDet.teto_estimado):esc(irDet?.motivo_indisponibilidade||'')}</small></article>`:callout('Sem restituição de IR cadastrada.')}`;
    }
-   return page(d.nome,`<h3>${esc(d.nome)} ${d.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</h3><p>${esc(d.descricao)}</p>${d.elegivel?callout('Modalidade elegível para o seu perfil.','success'):callout('Indisponível para o seu perfil: '+(d.motivo_indisponibilidade||'critério não atendido.'),'error')}${extra}${d.codigo==='SAQUE_FGTS'?'':hint('Simulação e contratação desta modalidade serão definidas na etapa específica.')}`);
+   return page(d.nome,`<h3>${esc(d.nome)} ${d.condicao_diferenciada?'<small class="badge-new">Condição diferenciada</small>':''}</h3><p>${esc(d.descricao)}</p>${d.elegivel?callout('Modalidade elegível para o seu perfil.','success'):callout('Indisponível para o seu perfil: '+(d.motivo_indisponibilidade||'critério não atendido.'),'error')}${extra}${['SAQUE_FGTS','FINANCIAMENTO_VEICULOS_BENS'].includes(d.codigo)?'':hint('Simulação e contratação desta modalidade serão definidas na etapa específica.')}`);
+ },
+ veicSuccess(){
+   const c=state.veicContract;if(!c)return page('Financiamento','<p>Nenhuma contratação recente.</p>');
+   const l=c.emprestimo,sv=c.simulacao_veiculos;
+   return page('Financiamento contratado',`
+     <div class="result-icon">✓</div>
+     <h3>Financiamento aprovado e liberado!</h3>
+     ${callout(money(l.valor_liberado)+' liberados · Novo saldo: '+money(c.saldo_conta_atual),'success')}
+     <article class="contract-item">
+       <strong>${esc(sv.nome_modalidade)} #${l.id_emprestimo}</strong>
+       <small>Bem: ${money(sv.valor_bem)} · Entrada: ${money(sv.valor_entrada)} (${esc(sv.percentual_entrada_pct.replace('.',','))}%)</small>
+       <small>${l.quantidade_parcelas} parcelas mensais de ${money(l.valor_parcela)} · Garantia: ${esc(sv.garantia)}</small>
+     </article>
+     <button class="primary" data-loan="${l.id_emprestimo}">Visualizar parcelas</button>
+     ${button('statement','Ver extrato','secondary')}
+     ${button('home','Voltar ao início','secondary')}`);
  },
  fgtsSuccess(){
    const c=state.fgtsContract;if(!c)return page('Saque FGTS','<p>Nenhuma contratação recente.</p>');
@@ -866,13 +917,14 @@ const actions={
  'cancel-consent':()=>{state.pendingConsent=null;render();},
  'confirm-consent':async()=>{const pending=state.pendingConsent;if(!pending)return;const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'POST',{servico_externo:pending.servico});if(r.ok){state.pendingConsent=null;if(pending.returnTo==='debtPanel'){const p=await api(`api/v1/capacidades/painel-dividas/${state.client}?consumidor=APP_PF_BANESTES`);if(p.ok){state.debtPanel=p.data;render();}}else{await openModality(pending.codigo);}}},
  'contract-fgts':async()=>{if(state.busy||!state.fgtsAck||!state.account||!state.fgtsSim)return;state.busy=true;renderBusy(true);try{const sf=state.fgtsSim.simulacao_fgts;const r=await api(`api/v1/clientes/${state.client}/saque-fgts/contratar`,'POST',{id_conta_destino:state.account,valor_solicitado:sf.valor_solicitado,quantidade_parcelas:sf.quantidade_parcelas_anuais,ciente_condicoes:true});if(r.ok){state.fgtsContract=r.data;state.fgtsSim=null;state.fgtsAck=false;updateBalance(r.data.saldo_conta_atual);go('fgtsSuccess');}}finally{state.busy=false;renderBusy(false);}},
+ 'contract-veic':async()=>{if(state.busy||!state.veicAck||!state.account||!state.veicSim||!state.veicSim.pode_contratar)return;state.busy=true;renderBusy(true);try{const sv=state.veicSim.simulacao_veiculos;const r=await api(`api/v1/clientes/${state.client}/financiamento-veiculos/contratar`,'POST',{id_conta_destino:state.account,valor_bem:sv.valor_bem,valor_entrada:sv.valor_entrada,quantidade_parcelas:sv.quantidade_parcelas,ciente_condicoes:true});if(r.ok){state.veicContract=r.data;state.veicSim=null;state.veicAck=false;updateBalance(r.data.saldo_conta_atual);go('veicSuccess');}}finally{state.busy=false;renderBusy(false);}},
  keys:async()=>{const r=await api(`api/v1/contas/${state.account}/chaves-pix`);if(r.ok){state.keys=r.data.itens;go('keys');}},
  'pix-credits':async()=>{const r=await api(`api/v1/clientes/${state.client}/pix-credito`);if(r.ok){state.pixCredits=r.data.itens||[];go('pixCredits');}},
  transfer:async()=>{if(state.busy)return;state.busy=true;renderBusy(true);try{const payload={id_conta_origem:state.account,chave_pix_destino:state.pixKey,id_conta_destino_confirmada:state.query.id_conta_destino,valor:state.pixAmount,confirmo_destinatario:true,forma_pagamento:state.pixPaymentMethod};if(state.pixPaymentMethod==='CARTAO_CREDITO'&&state.query?.cartao_credito_disponivel)payload.id_cartao=state.query.cartao_credito_disponivel.id_cartao;const r=await api('api/v1/pix/transferencias','POST',payload);if(r.ok){updateBalance(r.data.saldo_origem);if(r.data.forma_pagamento==='CARTAO_CREDITO'){state.successTitle='Pix no cartão confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo+' · Limite disponível: '+money(r.data.cartao.limite_disponivel);}else{state.successTitle='Pix confirmado';state.successText=money(state.pixAmount)+' enviados a '+state.query.destinatario.nome_completo;}go('success');}}finally{state.busy=false;renderBusy(false);}}
 };
 async function openModality(codigo){
  const r=await api(`api/v1/clientes/${state.client}/modalidades-emprestimo/${codigo}/elegibilidade`);
- if(r.ok){state.pendingConsent=null;state.modalityDetail=r.data;state.fgtsSim=null;state.fgtsAck=false;go('modality');}
+ if(r.ok){state.pendingConsent=null;state.modalityDetail=r.data;state.fgtsSim=null;state.fgtsAck=false;state.veicSim=null;state.veicAck=false;go('modality');}
  else if(r.status===403&&r.body?.erro?.codigo==='AUTORIZACAO_EXTERNA_NECESSARIA'&&modalityExternalService[codigo]){
    state.pendingConsent={servico:modalityExternalService[codigo],codigo};render();
  }
@@ -963,6 +1015,7 @@ document.addEventListener('change',event=>{
  else if(event.target.name==='debt_filter_mod'){state.debtFilterMod=event.target.value;render();}
  else if(event.target.name==='debt_sim_ack'){state.debtSimAck=event.target.checked;render();}
  else if(event.target.name==='fgts_ack'){state.fgtsAck=event.target.checked;render();}
+ else if(event.target.name==='veic_ack'){state.veicAck=event.target.checked;render();}
 });
 document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();if(state.busy)return;state.busy=true;renderBusy(true);localFlow('Enviar '+form.dataset.form);try{
  if(form.dataset.form==='lookup'){state.pixAmount=amount(form.elements.amount);state.pixKey=form.elements.key.value;state.pixPaymentMethod='SALDO_CONTA';const r=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey});if(r.ok){state.query=r.data;go('recipient');}}
@@ -972,6 +1025,14 @@ document.addEventListener('submit',async event=>{const form=event.target;if(!for
    state.fgtsForm={valor_solicitado,quantidade_parcelas};
    const r=await api(`api/v1/clientes/${state.client}/saque-fgts/simular`,'POST',{valor_solicitado,quantidade_parcelas});
    if(r.ok){state.fgtsSim=r.data;state.fgtsAck=false;render();}
+ }
+ else if(form.dataset.form==='veic-sim'){
+   const valor_bem=amount(form.elements.bem);
+   const valor_entrada=amount(form.elements.entrada);
+   const quantidade_parcelas=parseInt(form.elements.installments.value,10);
+   state.veicForm={valor_bem,valor_entrada,quantidade_parcelas};
+   const r=await api(`api/v1/clientes/${state.client}/financiamento-veiculos/simular`,'POST',{valor_bem,valor_entrada,quantidade_parcelas});
+   if(r.ok){state.veicSim=r.data;state.veicAck=false;render();}
  }
  else if(form.dataset.form==='debt-sim'){
    const valor_solicitado=amount(form.elements.amount);
