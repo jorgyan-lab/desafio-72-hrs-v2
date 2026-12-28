@@ -1,6 +1,6 @@
 # CHG-64 — Remover aviso demonstrativo da Home e corrigir sobreposição do selo "Consolidado (Open Finance + SCR)"
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de editar `app/static/js/app.js`, `app/static/css/style.css`, validar no Chromium e publicar.**
+**Aprovado explicitamente pelo usuário antes das alterações (`AGENTS.md` §1.4). Implementado, validado (58 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -31,5 +31,5 @@ Aplicar dois ajustes pontuais de limpeza e layout no smartphone:
 ## 4. Tarefas ordenadas
 
 - [x] **T-426** — Especificar `CHG-64` (limpeza da Home e ajuste do selo Consolidado) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-427** — Obter aprovação explícita do usuário para `CHG-64`.
-- [ ] **T-428** — Atualizar `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA168-01`), rodar `pytest -v`, registrar `validation/chg64.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] **T-427** — Obter aprovação explícita do usuário para `CHG-64`.
+- [x] **T-428** — Atualizar `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA168-01`), rodar `pytest -v` (58 aprovados), registrar `validation/chg64.md`, commitar, publicar em `origin/main` e reiniciar servidor local.

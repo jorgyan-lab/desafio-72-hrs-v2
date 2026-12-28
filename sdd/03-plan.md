@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (proposta aguardando aprovação)
+## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 
-[Plano e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md). Aguardando aprovação explícita antes de ajustar `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py`. Sem alteração em backend, banco (25 tabelas) ou OpenAPI (44/46).
+[Plano e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md) · [Validação](../validation/chg64.md). Implementado na branch `main`: ajustes em `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py`. Sem alteração em backend, banco (25 tabelas) ou OpenAPI (44/46). 58 testes aprovados.
 
 ## CHG-63 — Corrigir tamanho dos botões radio em "Confirmar Pix → Forma de pagamento" (aprovado, implementado e publicado)
 
