@@ -5,6 +5,8 @@ from collections import OrderedDict
 from time import perf_counter
 from uuid import UUID, uuid4
 import httpx2 as httpx
+from fastapi.routing import iter_route_contexts
+from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse, Response
 from app.operations import BusinessError
 
@@ -107,16 +109,6 @@ def response(request,data=None,status=200,error=None):
     document={'dados':data,'erro':error,'meta':{'correlation_id':request.state.correlation,'call_id':request.state.call,'parent_call_id':request.state.parent,'duracao_ms':round((perf_counter()-request.state.started)*1000),'origem_api':origem,'entidade_externa':entidade}}
     return JSONResponse(document,status_code=status,headers={'Cache-Control':'no-store','X-Call-ID':request.state.call,'X-Correlation-ID':request.state.correlation})
 
-def _iter_route_paths(routes):
-    for route in routes:
-        if hasattr(route,'path'):yield route.path
-        nested=getattr(route,'routes',None)
-        if nested:yield from _iter_route_paths(nested)
-        orig=getattr(route,'original_router',None)
-        if orig is not None and getattr(orig,'routes',None):
-            yield from _iter_route_paths(orig.routes)
-
-
 def install_capture(app):
     @app.middleware('http')
     async def capture(request,call_next):
@@ -128,12 +120,13 @@ def install_capture(app):
         technical=path in ('/api/v1/saude','/api/v1/demo/reset','/api/v1/demo/relogio','/api/v1/demo/relogio/avancar') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
         event=None
         if (path.startswith('/api/v1/') or path.startswith('/external/')) and not technical:
-            known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[A-Za-z0-9_-]{1,40}',route_path),path) for route_path in _iter_route_paths(app.routes))
+            known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[A-Za-z0-9_-]{1,40}',ctx.path),path) for ctx in iter_route_contexts(app.routes))
             raw=await request.body()
             try:body=safe_body(json.loads(raw)) if raw else None
             except (ValueError,UnicodeDecodeError):body={'conteudo_omitido':True}
             event=app.state.trace.begin(request,body,path if known else '[ROTA_NAO_CADASTRADA]')
         try:result=await call_next(request)
+        except HTTPException:raise
         except Exception:result=response(request,status=500,error={'codigo':'ERRO_INTERNO','mensagem':'Falha inesperada na demonstração.'})
         if event:
             raw=b''.join([chunk async for chunk in result.body_iterator]) if hasattr(result,'body_iterator') else result.body
