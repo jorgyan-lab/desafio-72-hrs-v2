@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (proposta aguardando aprovação)
+
+[Proposta e dois critérios de aceite](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · RF-169, RF-170 e RNF-73.
+
+- [x] T-429 · Especificar `CHG-65` (alinhamento cirúrgico FastAPI 0.168) e sincronizar os 5 documentos-base SDD.
+- [ ] T-430 · Obter aprovação explícita do usuário para `CHG-65`.
+- [ ] T-431 · Aplicar `iter_route_contexts` em `app/http.py`, `def` em rotas síncronas + `max_body_size=1_048_576` em `app/main.py` e adicionar teste `CA169-01`/`CA170-01`.
+- [ ] T-432 · Executar `pytest -v` completo, registrar `validation/chg65.md`, auditar privacidade, commitar separadamente, publicar em `origin/main` e reiniciar servidor local.
+
 ## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 
 [Proposta e critério de aceite](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md) · RF-168 e RNF-72.

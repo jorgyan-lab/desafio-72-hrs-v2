@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (proposta aguardando aprovação)
+
+[Plano e dois BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md). Aguardando aprovação explícita antes de ajustar `app/http.py` (`iter_route_contexts`) e `app/main.py` (`def` em rotas sem `await` + `max_body_size=1_048_576`). Sem alteração em schema SQLite (25 tabelas), contratos OpenAPI (44/46) ou UI.
+
 ## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 
 [Plano e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md) · [Validação](../validation/chg64.md). Implementado na branch `main`: ajustes em `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py`. Sem alteração em backend, banco (25 tabelas) ou OpenAPI (44/46). 58 testes aprovados.

@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-65 — Preservação dos contratos no alinhamento às diretrizes do FastAPI 0.168 (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-65-alinhamento-boas-praticas-fastapi.md). Preserva integralmente os **44 caminhos / 46 operações** OpenAPI 3.0.3 e as **25 tabelas** SQLite, adicionando apenas proteção `max_body_size=1_048_576` (`HTTP 413` acima de 1 MB).
+
 ## CHG-64 — Preservação dos contratos na limpeza da Home e ajuste do selo Consolidado (aprovado, implementado e publicado)
 
 [Escopo e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md) · [Validação](../validation/chg64.md). Nenhuma alteração de rotas (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).

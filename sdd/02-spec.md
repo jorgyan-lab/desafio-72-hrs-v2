@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (proposta aguardando aprovação)
+
+[RF-169, RF-170, RNF-73 e dois cenários BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md). Proposta aguardando aprovação explícita antes de adotar `iter_route_contexts`, `def` regular em rotas síncronas e `max_body_size=1_048_576`.
+
 ## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 
 [RF-168, RNF-72 e BDD](changes/CHG-64-limpeza-home-e-badge-consolidado-detalhamento.md) · [Validação](../validation/chg64.md). Aprovado explicitamente antes das alterações. Home limpa e selo `Consolidado (Open Finance + SCR)` sem sobreposição validados no Chromium. 58 testes aprovados.
