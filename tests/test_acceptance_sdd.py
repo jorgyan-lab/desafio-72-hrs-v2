@@ -844,3 +844,29 @@ def test_ca158_ca159_financiamento_veiculos_ltv_risk_block_and_contract(demo):
     assert cd['emprestimo']['codigo_modalidade'] == 'FINANCIAMENTO_VEICULOS_BENS'
     assert len(cd['parcelas']) == 48 and cd['saldo_conta_atual'] == '26000.00'
     assert demo.client.get('/api/v1/contas/3', headers={'X-Cliente-ID': '2'}).json()['dados']['saldo_atual'] == '26000.00'
+
+
+def test_ca169_ca170_fastapi_guidelines_route_contexts_sync_routes_and_max_body_size(demo):
+    import inspect
+    from fastapi.routing import iter_route_contexts
+
+    # CA169-01: iter_route_contexts enxerga rotas internas, externas e dos APIRouters modulares
+    contexts = {ctx.path: ctx.route for ctx in iter_route_contexts(demo.app.routes)}
+    for expected in (
+        '/api/v1/clientes',
+        '/api/v1/pix/consultas',
+        '/api/v1/clientes/{id_cliente}/saque-fgts/simular',
+        '/api/v1/clientes/{id_cliente}/financiamento-veiculos/simular',
+    ):
+        assert expected in contexts
+    # Rotas puramente síncronas usam def (thread pool do FastAPI, sem bloquear o event loop)
+    assert not inspect.iscoroutinefunction(contexts['/api/v1/clientes'].endpoint)
+    assert not inspect.iscoroutinefunction(contexts['/api/v1/pix/consultas'].endpoint)
+    # app/http.py não depende mais de atributo privado original_router
+    assert 'original_router' not in Path('app/http.py').read_text(encoding='utf-8')
+
+    # CA170-01: max_body_size (1 MB) rejeita corpo acima de 1 MiB com HTTP 413
+    oversized = '{"chave_pix":"' + ('a' * 1_100_000) + '"}'
+    resp = demo.client.post('/api/v1/pix/consultas', content=oversized, headers={'Content-Type': 'application/json'})
+    assert resp.status_code == 413
+    assert demo.client.get('/api/v1/saude').status_code == 200
