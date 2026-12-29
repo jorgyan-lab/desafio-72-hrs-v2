@@ -1,6 +1,6 @@
 # CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (`iter_route_contexts`, `def` em rotas síncronas e `max_body_size`)
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de editar `app/http.py`, `app/main.py`, validar com `pytest` e publicar em `origin/main`.**
+**Aprovado explicitamente pelo usuário antes da alteração (`AGENTS.md` §1.4). Implementado, validado (59 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -40,6 +40,6 @@ Aplicar os **3 ajustes cirúrgicos de baixo risco** identificados na auditoria p
 ## 4. Tarefas ordenadas
 
 - [x] **T-429** — Especificar `CHG-65` (alinhamento cirúrgico FastAPI 0.168) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-430** — Obter aprovação explícita do usuário para `CHG-65`.
-- [ ] **T-431** — Aplicar `iter_route_contexts` em `app/http.py`, `def` em rotas síncronas + `max_body_size=1_048_576` em `app/main.py` e adicionar teste `CA169-01`/`CA170-01`.
-- [ ] **T-432** — Executar `pytest -v` completo, registrar `validation/chg65.md`, auditar privacidade, commitar separadamente, publicar em `origin/main` e reiniciar servidor local.
+- [x] **T-430** — Obter aprovação explícita do usuário para `CHG-65`.
+- [x] **T-431** — Aplicar `iter_route_contexts` em `app/http.py`, `def` em rotas síncronas + `max_body_size=1_048_576` em `app/main.py` e adicionar teste `CA169-01`/`CA170-01`.
+- [x] **T-432** — Executar `pytest -v` completo (59 aprovados), registrar `validation/chg65.md`, auditar privacidade, commitar separadamente, publicar em `origin/main` e reiniciar servidor local.

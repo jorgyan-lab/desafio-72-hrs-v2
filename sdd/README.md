@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (proposta aguardando aprovação)
+## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 
-[Requisitos e dois BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md). Proposta em análise aguardando aprovação explícita do usuário antes da edição. Substitui `_iter_route_paths` por `fastapi.routing.iter_route_contexts(app.routes)` em `app/http.py`, converte rotas puramente síncronas de `async def` para `def` e configura `max_body_size=1_048_576` em `app/main.py`, preservando 25 tabelas e 44/46 rotas.
+[Requisitos e dois BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · [Validação](../validation/chg65.md). Aprovado explicitamente antes da edição. Substituído `_iter_route_paths` por `fastapi.routing.iter_route_contexts(app.routes)` em `app/http.py`, convertidas rotas puramente síncronas para `def` e configurado `max_body_size=1_048_576` em `app/main.py`. 59 testes aprovados.
 
 ## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 

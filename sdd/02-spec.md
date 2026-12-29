@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (proposta aguardando aprovação)
+## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 
-[RF-169, RF-170, RNF-73 e dois cenários BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md). Proposta aguardando aprovação explícita antes de adotar `iter_route_contexts`, `def` regular em rotas síncronas e `max_body_size=1_048_576`.
+[RF-169, RF-170, RNF-73 e dois cenários BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · [Validação](../validation/chg65.md). Aprovado explicitamente antes da edição. Adotados `iter_route_contexts`, `def` regular em rotas síncronas e `max_body_size=1_048_576`. 59 testes aprovados.
 
 ## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 

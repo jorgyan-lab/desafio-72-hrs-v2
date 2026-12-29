@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (proposta aguardando aprovação)
+## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 
-[Plano e dois BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md). Aguardando aprovação explícita antes de ajustar `app/http.py` (`iter_route_contexts`) e `app/main.py` (`def` em rotas sem `await` + `max_body_size=1_048_576`). Sem alteração em schema SQLite (25 tabelas), contratos OpenAPI (44/46) ou UI.
+[Plano e dois BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · [Validação](../validation/chg65.md). Implementado na branch `main`: `iter_route_contexts` em `app/http.py`, `def` em rotas sem `await` e `max_body_size=1_048_576` em `app/main.py`. Sem alteração em schema SQLite (25 tabelas), contratos OpenAPI (44/46) ou UI. 59 testes aprovados.
 
 ## CHG-64 — Remover aviso demonstrativo da Home e corrigir selo "Consolidado (Open Finance + SCR)" (aprovado, implementado e publicado)
 
