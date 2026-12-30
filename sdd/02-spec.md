@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (proposta aguardando aprovação)
+
+[RF-171…RF-173, RNF-74 e três cenários BDD](changes/CHG-66-simulador-web-tecnico-bancario.md). Proposta aguardando aprovação explícita antes de adicionar o modo `Agência Web` (visão 360º do cliente + Fluxo em tempo real + popup JSON ao clicar no endpoint), preservando `Mobile` como padrão e sem criar nenhuma rota ou tabela nova.
+
 ## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 
 [RF-169, RF-170, RNF-73 e dois cenários BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · [Validação](../validation/chg65.md). Aprovado explicitamente antes da edição. Adotados `iter_route_contexts`, `def` regular em rotas síncronas e `max_body_size=1_048_576`. 59 testes aprovados.

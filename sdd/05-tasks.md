@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (proposta aguardando aprovação)
+
+[Proposta e três critérios de aceite](changes/CHG-66-simulador-web-tecnico-bancario.md) · RF-171…RF-173 e RNF-74.
+
+- [x] T-433 · Analisar viabilidade (zero novas APIs/tabelas), especificar `CHG-66` e sincronizar os 5 documentos-base SDD.
+- [ ] T-434 · Obter aprovação explícita do usuário para `CHG-66`.
+- [ ] T-435 · Implementar o alternador `Mobile`/`Agência Web`, o container `#web-simulator`, o layout 2 colunas (Web + Fluxo) e o popup JSON no clique do Fluxo em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js`.
+- [ ] T-436 · Adicionar testes E2E (`CA171-01`..`CA173-01`) em `tests/test_browser.py`, rodar `pytest -v` completo, registrar `validation/chg66.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+
 ## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 
 [Proposta e dois critérios de aceite](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · RF-169, RF-170 e RNF-73.

@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (proposta aguardando aprovação)
+
+[Análise de viabilidade, requisitos e três BDD](changes/CHG-66-simulador-web-tecnico-bancario.md). Proposta em análise aguardando aprovação explícita do usuário antes da codificação. Adiciona alternância `Mobile` (padrão) ↔ `Agência Web` com visão geral 360º do cliente (dados pessoais, contas/saldos, vínculo CLT/Servidor, endividamento 601, status Open Finance/SCR e preferências 602/603), painel direito exclusivo para `Fluxo em tempo real` e popup JSON ao clicar em qualquer endpoint — **100% sobre as APIs e 25 tabelas já existentes** (zero rotas novas, zero tabelas novas).
+
 ## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 
 [Requisitos e dois BDD](changes/CHG-65-alinhamento-boas-praticas-fastapi.md) · [Validação](../validation/chg65.md). Aprovado explicitamente antes da edição. Substituído `_iter_route_paths` por `fastapi.routing.iter_route_contexts(app.routes)` em `app/http.py`, convertidas rotas puramente síncronas para `def` e configurado `max_body_size=1_048_576` em `app/main.py`. 59 testes aprovados.
