@@ -98,7 +98,9 @@ function showHTTP(path,method,request,response,status,elapsed,presence={}){
   setJSONCard('request',request,hasRequestBody);setJSONCard('response',response,hasResponseBody);
   const external=response?.meta?.origem_api?.startsWith('EXTERNA');const extEntity=response?.meta?.entidade_externa;$('#origin').textContent=external?`API EXTERNA · ${(extEntity||response.meta.origem_api.replace('EXTERNA_','').replaceAll('_',' ')).toUpperCase()}`:'API INTERNA';$('#origin').classList.toggle('external',!!external);
   $('#http-status').classList.toggle('success',status>=200&&status<400);
-  $('#correlation').textContent=`Correlation-ID: ${response?.meta?.correlation_id||'—'}`;
+  const sq=response?.meta?.squad,pt=response?.meta?.porta,db=response?.meta?.banco_sqlite;
+  const sqInfo=sq&&pt?` · ${sq} (:${pt}${db?' · '+db:''})`:'';
+  $('#correlation').textContent=`Correlation-ID: ${response?.meta?.correlation_id||'—'}${sqInfo}`;
   $('#retention').hidden=true;
 }
 function remember(item){
@@ -291,7 +293,7 @@ function flowSymbol(status){
   const path={PASSOU:'<path d="m3 8 3 3 7-7"/>',BLOQUEADO:'<path d="m4 4 8 8m0-8-8 8"/>',ALERTA:'<path d="M8 3v6m0 3v.1"/>',EM_ANDAMENTO:'<circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 1"/>'}[status]||'';
   return `<svg viewBox="0 0 16 16">${path}</svg>`;
 }
-function flowBlock(title,description,status){return `<div class="flow-block ${flowClass(status)}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true">${flowSymbol(status)}</span><span class="flow-external-tag" hidden></span><strong class="flow-label">${esc(title)}</strong><span class="sr-only flow-status">${esc(flowStatusLabels[status]||status)}. </span><small class="flow-description"><span class="flow-request"><b class="flow-method"></b><span class="flow-endpoint"></span></span><span class="flow-result"><span class="flow-http-status"><span class="flow-http-symbol" aria-hidden="true"></span><span class="flow-http-label"></span></span><span class="flow-duration"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span></span></span></span><span class="flow-decision" hidden></span></small></div>`;}
+function flowBlock(title,description,status){return `<div class="flow-block ${flowClass(status)}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true">${flowSymbol(status)}</span><span class="flow-external-tag" hidden></span><span class="flow-squad-tag" hidden></span><strong class="flow-label">${esc(title)}</strong><span class="sr-only flow-status">${esc(flowStatusLabels[status]||status)}. </span><small class="flow-description"><span class="flow-request"><b class="flow-method"></b><span class="flow-endpoint"></span></span><span class="flow-result"><span class="flow-http-status"><span class="flow-http-symbol" aria-hidden="true"></span><span class="flow-http-label"></span></span><span class="flow-duration"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span></span></span></span><span class="flow-decision" hidden></span></small></div>`;}
 function updateFlowElement(item){
   const el=item.element,data=item.data;if(!el)return;
   if(el.dataset.status!==data.status){
@@ -309,6 +311,14 @@ function updateFlowElement(item){
   const extTag=el.querySelector('.flow-external-tag');
   extTag.hidden=!isExternal;
   extTag.textContent=isExternal?`↗ EXTERNO · ${extEntity}`:'';
+  const sqName=call.squad||call.response?.meta?.squad||'';
+  const sqPort=call.porta||call.response?.meta?.porta||'';
+  const sqTag=el.querySelector('.flow-squad-tag');
+  if(sqTag){
+    const hasSquad=Boolean(sqName&&sqPort);
+    sqTag.hidden=!hasSquad;
+    sqTag.textContent=hasSquad?`${sqName} · :${sqPort}`:'';
+  }
   const parent=data.linkedParent&&flowPresentation.items.get(data.linkedParent)?.data.call;
   const relationship=parent?`Chamada por ${parent.metodo} ${parent.endpoint}`:call.servico_origem==='app'?'Chamada iniciada pelo App':'Chamador não disponível nesta captura';
   el.setAttribute('aria-label',`Inspecionar ${data.title}${isExternal?' · Externo '+extEntity:''} · ${call.metodo||''} ${call.endpoint||''} · ${status} · ${duration}${denied?' · Decisão NEGADO':''} · ${relationship}`);
@@ -1244,6 +1254,21 @@ document.addEventListener('click',async event=>{const target=event.target.closes
        toast(`Oferta SUPRIMIDA (Res. 602): ${msg}`);
      }
    }finally{state.busy=false;}
+ }
+ else if(target.dataset.tool==='cluster-status'){
+   $('.tools').removeAttribute('open');
+   const r=await api('api/v1/saude','GET',null,null,true);
+   if(!r.ok)return;
+   const d=r.data||{};
+   $('#tool-dialog').classList.remove('is-compact');
+   $('#dialog-title').textContent='Arquitetura Ativa · Cluster de Microsserviços (6 FastAPIs)';
+   if(d.modo==='MICROSSERVICOS'&&Array.isArray(d.servicos)){
+     const rows=d.servicos.map(s=>`<div class="dialog-row"><strong><span class="audit-badge ${s.status==='ok'?'PERMITIR':'SUPRIMIR'}">${s.status==='ok'?'ONLINE':'ERRO'}</span>${esc(s.squad)} · Porta <code>:${esc(s.porta)}</code></strong><p>Banco SQLite: <code>${esc(s.banco_sqlite||'stateless (Front / Gateway BFF)')}</code>${Array.isArray(s.tabelas)&&s.tabelas.length?` · ${s.tabelas.length} tabela(s)`:''}</p>${Array.isArray(s.tabelas)&&s.tabelas.length?`<small>${esc(s.tabelas.join(', '))}</small>`:''}</div>`).join('');
+     $('#dialog-content').innerHTML=`<p class="hint">Modo distribuído ativo (Database-per-Service): 6 servidores FastAPI comunicando via HTTP real entre portas e 5 arquivos SQLite isolados.</p>${rows}`;
+   }else{
+     $('#dialog-content').innerHTML=`<p class="hint">Modo monolítico local ativo (1 servidor FastAPI na porta única · 25 tabelas em um SQLite). Para subir os 6 servidores distribuídos, execute <code>python -m app.microservices.cluster</code> ou o notebook <code>colab/simulador_banestes_microsservicos.ipynb</code>.</p>`;
+   }
+   $('#tool-dialog').showModal();
  }
  else if(target.dataset.tool==='offer-audit'){
    $('.tools').removeAttribute('open');

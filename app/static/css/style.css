@@ -368,5 +368,7 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .web-back-btn:hover{background:#e4eeff;border-color:var(--blue)}
 @media(max-width:1050px){.web-select-grid{grid-template-columns:1fr}}
 @media(max-width:1320px){.workspace.is-web-mode{grid-template-columns:minmax(0,1fr) 340px}.web-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow-squad-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#eaf1ff;border:1px solid #c5d7fb;color:#0800ce;font-size:10.5px;font-weight:800;letter-spacing:.01em;margin:0 0 3px;max-width:100%}
+.flow-squad-tag[hidden]{display:none}
 @media(max-width:1050px){.web-grid{grid-template-columns:1fr}.web-sim-form{grid-template-columns:1fr 1fr}}
 @media(max-width:850px){.workspace-header{flex-wrap:wrap;gap:8px}.header-controls{width:100%;justify-content:space-between}.mode-switch button{font-size:12px;padding:6px 10px;min-height:36px}.web-simulator{height:auto;overflow:visible}.web-body{overflow:visible;padding:12px}.web-kpi-strip,.web-kv,.web-source-grid,.web-sim-form{grid-template-columns:1fr}}
