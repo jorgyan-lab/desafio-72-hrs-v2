@@ -108,4 +108,4 @@ def test_ca177_front_inline_and_colab_notebook_valid(poc_cluster):
     full_src = '\n'.join(''.join(c.get('source', [])) for c in nb['cells'])
     assert 'MicroservicesCluster' in full_src
     assert 'serve_kernel_port_as_window(8000)' in full_src
-    assert 'iniciar_tunel_cloudflare' in full_src
+    assert 'iniciar_tunel_cloudflare(porta=8000)' in full_src

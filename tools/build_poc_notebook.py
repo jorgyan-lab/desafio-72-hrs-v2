@@ -76,7 +76,7 @@ from tools.colab_runtime import iniciar_tunel_cloudflare
 if 'POC_TUNNEL' in globals() and POC_TUNNEL is not None:
     POC_TUNNEL.terminate()
 
-POC_TUNNEL, url_publica = iniciar_tunel_cloudflare(port=8000)
+POC_TUNNEL, url_publica = iniciar_tunel_cloudflare(porta=8000)
 print('URL PÚBLICA DA POC (Front + Gateway :8000):', url_publica)
 print('Swagger do Gateway:', f'{url_publica}/docs')
 """),
