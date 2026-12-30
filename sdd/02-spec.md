@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (proposta aguardando aprovação)
+
+[RF-175…RF-177, RNF-76 e três cenários BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md). Proposta aguardando aprovação explícita antes de criar `poc_microsservicos/` (portas `8000..8005`, 5 SQLites separados), `colab/poc_microsservicos_squads.ipynb` e `tests/test_poc_microsservicos.py`, preservando integralmente o simulador principal.
+
 ## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 
 [RF-174, RNF-75 e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md) · [Validação](../validation/chg67.md). Aprovado explicitamente antes da implementação. Incluída tela dedicada de seleção de cliente antes da visão 360º no modo `Agência Web` com botão `← Trocar cliente`. 60 testes aprovados.

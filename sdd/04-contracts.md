@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-68 — PoC Isolada de Microsserviços por Squad (portas `8000..8005`) (proposta aguardando aprovação)
+
+[Escopo e critérios de aceite](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md). Preserva integralmente os **44 caminhos / 46 operações** OpenAPI 3.0.3 e **25 tabelas** do simulador principal (`app/`), adicionando contratos independentes no pacote isolado `poc_microsservicos/` (portas `8001..8005` + Gateway `:8000`).
+
 ## CHG-67 — Preservação dos contratos na seleção prévia de cliente do Simulador Web (aprovado, implementado e publicado)
 
 [Escopo e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md) · [Validação](../validation/chg67.md). Nenhuma alteração nos contratos REST (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).

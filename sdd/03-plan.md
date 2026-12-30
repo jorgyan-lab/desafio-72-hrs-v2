@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (proposta aguardando aprovação)
+
+[Plano e três BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md). Aguardando aprovação explícita antes de criar o pacote isolado `poc_microsservicos/`, `tools/build_poc_notebook.py`, `colab/poc_microsservicos_squads.ipynb` e `tests/test_poc_microsservicos.py`. Zero impacto em `app/`, 25 tabelas ou 44/46 rotas do simulador principal.
+
 ## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 
 [Plano e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md) · [Validação](../validation/chg67.md). Implementado na branch `main`: tela `select` + transição sob demanda para `detail` + `← Trocar cliente` em `app.js`/`style.css`. Zero alterações em backend, banco (25 tabelas) ou OpenAPI (44/46). 60 testes aprovados.
