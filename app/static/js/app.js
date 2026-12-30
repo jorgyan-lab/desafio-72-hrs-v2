@@ -1,6 +1,6 @@
  'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],assets=window.DEMO_ASSETS;
-const state={session:crypto.randomUUID(),client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null};
+const state={session:crypto.randomUUID(),viewMode:'mobile',client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null,web:{loading:false,clientId:null,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null}};
 const pixCatalog=[{client:1,key:'carlos.demo@example.invalid'},{client:2,key:'mariana.demo@example.invalid'},{client:3,key:'pedro.demo@example.invalid'}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n??0);
@@ -183,6 +183,16 @@ function openJSON(kind,opener){
   if(!selectedHTTP?.[kind==='request'?'hasRequestBody':'hasResponseBody'])return;
   const snapshot=beginInspection(kind,opener);if(!snapshot)return;
   $('#inspector-content').innerHTML=`<pre class="inspector-json" tabindex="0">${highlight(snapshot[kind])}</pre>`;
+}
+function openFlowCallPopup(opener){
+  const snapshot=beginInspection('call',opener);if(!snapshot)return;
+  $('#inspector-title').textContent=`${snapshot.method} ${snapshot.path}`;
+  const blocks=[];
+  if(snapshot.hasRequestBody){
+    blocks.push(`<section class="inspector-json-block"><h3>Request (JSON enviado)</h3><pre class="inspector-json" tabindex="0">${highlight(snapshot.request)}</pre></section>`);
+  }
+  blocks.push(`<section class="inspector-json-block"><h3>Response (JSON retornado)</h3><pre class="inspector-json" tabindex="0">${highlight(snapshot.response)}</pre></section>`);
+  $('#inspector-content').innerHTML=blocks.join('');
 }
 async function loadDocumentation(){
   if(!documentationPromise)documentationPromise=(async()=>{
@@ -483,6 +493,7 @@ function inspectFlowCall(target){
   if(!call||call.response===null||call.response===undefined)return;
   const captured=state.history.find(item=>item.callId===call.call_id)||traceBodyPresence(call);
   xrayRevision++;showHTTP(call.endpoint,call.metodo,call.request,call.response,call.status_http,call.duracao_ms,captured);
+  if(state.viewMode==='web')openFlowCallPopup(target);
 }
 $('#flow-blocks').addEventListener('click',event=>{const target=event.target.closest('[data-call-id]');if(target)inspectFlowCall(target);});
 $('#flow-blocks').addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&event.target.dataset.callId){event.preventDefault();inspectFlowCall(event.target);}});
@@ -565,6 +576,212 @@ function mountDebtCharts(){
   }));
  }
 }
+function syncWebModeUI(){
+  const isWeb=state.viewMode==='web';
+  $('#workspace').classList.toggle('is-web-mode',isWeb);
+  $('.simulator').hidden=isWeb;
+  $('.xray').hidden=isWeb;
+  $('#web-simulator').hidden=!isWeb;
+  $('#mode-mobile').classList.toggle('is-active',!isWeb);
+  $('#mode-mobile').setAttribute('aria-pressed',String(!isWeb));
+  $('#mode-web').classList.toggle('is-active',isWeb);
+  $('#mode-web').setAttribute('aria-pressed',String(isWeb));
+  const flowHint=$('#flow>p');
+  if(flowHint)flowHint.textContent=isWeb?'Clique em qualquer endpoint abaixo para abrir o JSON em popup.':'As APIs da sua interação, chamada a chamada.';
+  queueFlowConnections();
+}
+function renderWebPortal(){
+  const root=$('#web-simulator');
+  if(!root)return;
+  const w=state.web;
+  const clientButtons=(state.clients||[]).map(c=>{
+    const active=c.id_cliente===state.client;
+    return `<button type="button" class="web-client-btn ${active?'is-active':''}" data-web-client="${c.id_cliente}" aria-pressed="${active}"><span class="web-mini-avatar">${esc(initials(c))}</span><span>${esc(c.nome_completo)}</span></button>`;
+  }).join('');
+  const headerBar=`
+    <div class="web-header-bar">
+      <div class="web-title-wrap">
+        <h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-monitor"/></svg>atendimento web</h2>
+        <span class="web-channel-pill">Técnico Bancário · Rede de Agências (GECEL)</span>
+        <span class="web-date-pill">Data ref.: ${esc((state.demoDate||'2027-07-01').slice(0,10).split('-').reverse().join('/'))}</span>
+      </div>
+      <div class="web-client-bar">${clientButtons}<button type="button" class="web-refresh-btn" data-web-refresh>Atualizar ficha</button></div>
+    </div>`;
+  if(w.loading||!w.person){
+    root.innerHTML=`${headerBar}<div class="web-body"><div class="web-card"><p>Carregando visão 360º do cliente nas APIs do Banestes…</p></div></div>`;
+    return;
+  }
+  const person=w.person,prof=w.prof,accounts=w.accounts||[],painel=w.painel,gold=painel?.resumo_gold,fontes=painel?.fontes;
+  const activeAuths=new Set((w.auths?.ativas||[]).map(a=>a.servico_externo));
+  const totalBalance=accounts.reduce((acc,a)=>acc+Number(a.saldo_atual||0),0);
+  const compPct=Number(gold?.comprometimento_renda_pct||0);
+  const vuln=gold?.flag_vulnerabilidade||'BAIXA';
+  const vulnClass=vuln==='ALTA'?'is-danger':vuln==='MODERADA'?'is-warn':'is-on';
+  const kpiCompClass=compPct>=40||vuln==='ALTA'?'is-danger':'is-ok';
+
+  const sourceBadge=(label,enabled,detail)=>`<div class="web-source-item"><div><strong>${esc(label)}</strong><small style="display:block;font-size:10.5px;color:#52637d">${esc(detail)}</small></div><span class="web-pill ${enabled?'is-on':'is-off'}">${enabled?'Habilitado ✓':'Não autorizado'}</span></div>`;
+  const ofEnabled=Boolean(fontes?.open_finance?.conectado||activeAuths.has('OPEN_FINANCE'));
+  const scrEnabled=Boolean(fontes?.scr?.conectado||activeAuths.has('SCR'));
+  const fgtsEnabled=activeAuths.has('CAIXA_FGTS');
+  const irEnabled=activeAuths.has('RECEITA_IRPF');
+
+  const accountsHTML=accounts.length?accounts.map(a=>`
+    <div class="web-list-row">
+      <div><strong>${esc(a.tipo_conta)} · Conta ${esc(a.numero_conta)}</strong><small>Agência ${esc(a.numero_agencia)} · Status ${esc(a.status_conta)}</small></div>
+      <strong>${money(a.saldo_atual)}</strong>
+    </div>`).join(''):'<p class="hint">Cliente sem conta bancária ativa.</p>';
+
+  const alertsHTML=(painel?.alertas_risco||[]).length?(painel.alertas_risco.map(a=>callout(`${a.mensagem} (${a.artigo})`,a.severidade==='ALTA'?'error':'warning')).join('')):'<div class="callout">Nenhum alerta crítico de endividamento ativo no momento.</div>';
+  const debtsHTML=(painel?.obrigacoes||[]).length?(painel.obrigacoes.map(o=>`
+    <div class="web-list-row">
+      <div>
+        <strong>${esc(o.instituicao)} · ${esc(obligationTypeLabels[o.tipo_obrigacao]||o.tipo_obrigacao)}</strong>
+        <small>${esc(o.codigo_modalidade.replaceAll('_',' '))}${o.duplicata_removida?' · Consolidado (Open Finance + SCR)':''} · A vencer ${money(o.valor_vincendo)} · Vencido ${money(o.valor_vencido)}</small>
+      </div>
+      <div style="text-align:right"><strong>${money(o.saldo_devedor_nominal)}</strong><small>Parcela: ${money(o.parcela_mensal)}</small></div>
+    </div>`).join('')):'<p class="hint">Nenhuma obrigação financeira encontrada nas fontes autorizadas.</p>';
+
+  const prefsItems=w.prefs?.itens||[];
+  const prefsHTML=prefsItems.map(p=>{
+    const cls=p.status==='AUTORIZADA'?'is-on':p.status==='REVOGADA'||p.status==='RECUSADA'?'is-danger':'is-off';
+    const extra=p.tipo_oferta==='CREDITO_NO_PIX'&&p.autorizada?(w.prefs.credito_no_pix_em_carencia?' (Carência 24h)':' (Liberado)'):'';
+    return `<span class="web-pref-chip"><span>${esc(p.nome)}${esc(extra)}</span><span class="web-pill ${cls}">${esc(offerStatusLabels[p.status]||p.status)}</span></span>`;
+  }).join('');
+
+  let subpanelHTML='';
+  if(w.subtab==='cards'&&w.cards){
+    subpanelHTML=`<div class="web-subpanel"><strong>Cartões de Crédito (${w.cards.length})</strong><div class="web-list" style="margin-top:6px">${w.cards.length?w.cards.map(c=>`<div class="web-list-row"><div><strong>${esc(c.bandeira)} final ${esc(c.ultimos_digitos)}</strong><small>Status: ${esc(c.status_cartao)}</small></div><div><strong>Disp.: ${money(c.limite_disponivel)}</strong><small>Total: ${money(c.limite_total)}</small></div></div>`).join(''):'Nenhum cartão cadastrado.'}</div></div>`;
+  }else if(w.subtab==='loans'&&w.loans){
+    subpanelHTML=`<div class="web-subpanel"><strong>Contratos de Empréstimo (${w.loans.length})</strong><div class="web-list" style="margin-top:6px">${w.loans.length?w.loans.map(l=>`<div class="web-list-row"><div><strong>${esc(modalityNameMap[l.codigo_modalidade]||'Empréstimo')} #${l.id_emprestimo} ${loanBadge(l.status_emprestimo)}</strong><small>${l.quantidade_parcelas}x de ${money(l.valor_parcela)}</small></div><strong>${money(l.valor_liberado)}</strong></div>`).join(''):'Nenhum contrato cadastrado.'}</div></div>`;
+  }else if(w.subtab==='pixCredits'&&w.pixCredits){
+    subpanelHTML=`<div class="web-subpanel"><strong>Operações Pix no Cartão (${w.pixCredits.length})</strong><div class="web-list" style="margin-top:6px">${w.pixCredits.length?w.pixCredits.map(op=>`<div class="web-list-row"><div><strong>${esc(op.nome_recebedor)} · ${money(op.valor_total)}</strong><small>${esc(op.bandeira)} final ${esc(op.ultimos_digitos)} · Status: ${esc(op.status_credito)}</small></div><small>E2E: ${esc(op.codigo_e2e_pix.slice(0,18))}…</small></div>`).join(''):'Nenhuma operação de Pix no cartão nesta sessão.'}</div></div>`;
+  }
+
+  let offerOutHTML='';
+  if(w.offerResult){
+    const o=w.offerResult;
+    offerOutHTML=`<div class="web-subpanel"><span class="audit-badge ${esc(o.decisao)}">${esc(o.decisao)}</span><strong>Canal AGENCIA · ${esc((o.tipo_oferta||'').replaceAll('_',' '))}</strong><p style="margin:6px 0 0">${esc(o.motivo)}</p></div>`;
+  }
+
+  let simOutHTML='';
+  if(w.simResult){
+    const s=w.simResult.simulacao;
+    const recClass=s.recomendacao==='BLOQUEADO_RISCO'?'is-danger':s.recomendacao==='ALERTA_SUITABILITY'?'is-warn':'is-on';
+    simOutHTML=`<div class="web-subpanel"><strong>Simulação Agência (Res. 601)</strong> <span class="web-pill ${recClass}">${esc(s.recomendacao)}</span><div class="web-kv" style="margin-top:8px"><div><small>Parcela estimada</small><strong>${money(s.valor_parcela)} (${s.quantidade_parcelas}x)</strong></div><div><small>Comprometimento</small><strong>${esc(s.comprometimento_atual_pct.replace('.',','))}% → ${esc(s.comprometimento_projetado_pct.replace('.',','))}%</strong></div><div><small>Capacidade residual</small><strong>${money(s.capacidade_mensal_residual)}</strong></div><div><small>Parcela máx. segura</small><strong>${money(s.parcela_maxima_segura)}</strong></div></div></div>`;
+  }
+
+  const sf=state.debtSimForm||{codigo_modalidade:'CREDITO_PESSOAL',valor_solicitado:'5000.00',quantidade_parcelas:12};
+  root.innerHTML=`
+    ${headerBar}
+    <div class="web-body">
+      <div class="web-kpi-strip">
+        <div class="web-kpi"><small>Saldo total em conta</small><strong>${money(totalBalance)}</strong><span>${accounts.length} conta(s) ativa(s)</span></div>
+        <div class="web-kpi"><small>Renda mensal</small><strong>${prof?money(prof.salario_mensal):'—'}</strong><span>${prof?esc(vinculoLabels[prof.tipo_vinculo]||prof.tipo_vinculo):'Não informado'}</span></div>
+        <div class="web-kpi ${kpiCompClass}"><small>Comprometimento (Res. 601)</small><strong>${esc((gold?.comprometimento_renda_pct||'0.00').replace('.',','))}%</strong><span>Vulnerabilidade: ${esc(vuln)} · Teto alerta 40%</span></div>
+        <div class="web-kpi"><small>Dívida consolidada</small><strong>${money(gold?.divida_total_consolidada||0)}</strong><span>Parcela: ${money(gold?.parcela_mensal_consolidada||0)} · Residual: ${money(gold?.capacidade_mensal_residual||0)}</span></div>
+      </div>
+
+      <div class="web-grid">
+        <article class="web-card">
+          <h3>Dados Pessoais &amp; Perfil Profissional <span class="web-pill is-on">${esc(person.status_cadastro)}</span></h3>
+          <div class="web-kv">
+            <div><small>Cliente</small><strong>${esc(person.nome_completo)}</strong></div>
+            <div><small>CPF (fictício)</small><strong>${esc(person.cpf)}</strong></div>
+            <div><small>E-mail</small><strong>${esc(person.email)}</strong></div>
+            <div><small>Nascimento</small><strong>${bankDate(person.data_nascimento)}</strong></div>
+            <div><small>Vínculo (CLT / Servidor)</small><strong>${prof?esc(vinculoLabels[prof.tipo_vinculo]||prof.tipo_vinculo):'Não informado'}</strong></div>
+            <div><small>Cargo / Empregador</small><strong>${prof?esc(`${prof.cargo} · ${prof.empregador}`):'—'}</strong></div>
+            <div><small>Domicílio salarial</small><strong>${prof?(prof.banco_recebimento_salario==='BANESTES'?'Banestes':'Outro banco'):'—'}</strong></div>
+            <div><small>Admissão</small><strong>${prof?bankDate(prof.data_admissao):'—'}</strong></div>
+          </div>
+        </article>
+
+        <article class="web-card">
+          <h3>Contas &amp; Saldos</h3>
+          <div class="web-list">${accountsHTML}</div>
+        </article>
+
+        <article class="web-card is-full">
+          <h3>Situação de Endividamento (Res. 601) &amp; Fontes Externas <span class="web-pill ${vulnClass}">Vulnerabilidade: ${esc(vuln)}</span></h3>
+          <div class="web-source-grid">
+            ${sourceBadge('Open Finance (Bacen)',ofEnabled,ofEnabled?'Compartilhamento ativo · posição de hoje':'Cliente não autorizou compartilhamento')}
+            ${sourceBadge('SCR (Banco Central)',scrEnabled,scrEnabled?'Consulta ativa · fim do mês anterior':'Cliente não autorizou consulta SCR')}
+            ${sourceBadge('Caixa Econômica (FGTS)',fgtsEnabled,fgtsEnabled?'Autorizado para consulta FGTS':'Sem autorização ativa')}
+            ${sourceBadge('Receita Federal (IRPF)',irEnabled,irEnabled?'Autorizado para consulta IR':'Sem autorização ativa')}
+          </div>
+          ${alertsHTML}
+          <div class="web-list" style="margin-top:10px">${debtsHTML}</div>
+        </article>
+
+        <article class="web-card is-full">
+          <h3>Preferências de Ofertas (Res. 602 / 603) <span class="web-pill ${w.prefs?.pendente_configuracao_inicial?'is-warn':'is-on'}">${w.prefs?.pendente_configuracao_inicial?'Pendente escolha inicial':'Configurado'}</span></h3>
+          <div class="web-prefs-grid">${prefsHTML}</div>
+        </article>
+
+        <article class="web-card is-full">
+          <h3>Ações Assistidas do Técnico Bancário (Sob Demanda)</h3>
+          <div class="web-tools-row">
+            <button type="button" class="web-tool-btn" data-web-load="cards">Consultar Cartões</button>
+            <button type="button" class="web-tool-btn" data-web-load="loans">Consultar Empréstimos</button>
+            <button type="button" class="web-tool-btn" data-web-load="pixCredits">Consultar Pix no Cartão</button>
+            <button type="button" class="web-tool-btn" data-web-offer="CREDITO_PESSOAL" data-web-offer-amount="5000.00">Ofertar Crédito Pessoal (Agência)</button>
+            <button type="button" class="web-tool-btn" data-web-offer="CONSIGNADO" data-web-offer-amount="5000.00">Ofertar Consignado (Agência)</button>
+            <button type="button" class="web-tool-btn is-reneg" data-web-offer="RENEGOCIACAO_SEM_DINHEIRO_NOVO" data-web-offer-amount="0.00">Ofertar Renegociação (sem dinheiro novo)</button>
+          </div>
+          ${subpanelHTML}
+          ${offerOutHTML}
+          <form class="web-sim-form" data-form="web-debt-sim">
+            <label>Modalidade (Simulador 601)<select name="modality"><option value="CREDITO_PESSOAL" ${sf.codigo_modalidade==='CREDITO_PESSOAL'?'selected':''}>Crédito Pessoal</option><option value="FINANCIAMENTO_VEICULOS_BENS" ${sf.codigo_modalidade==='FINANCIAMENTO_VEICULOS_BENS'?'selected':''}>Financiamento de Veículos/Bens</option><option value="SAQUE_FGTS" ${sf.codigo_modalidade==='SAQUE_FGTS'?'selected':''}>Saque FGTS</option><option value="CONSIGNADO" ${sf.codigo_modalidade==='CONSIGNADO'?'selected':''}>Consignado</option></select></label>
+            <label>Valor (R$)<input name="amount" type="number" min="100" max="9999999" step="0.01" value="${esc(sf.valor_solicitado)}" required></label>
+            <label>Parcelas<input name="installments" type="number" min="1" max="120" value="${esc(sf.quantidade_parcelas)}" required></label>
+            <button type="submit">Simular na Agência</button>
+          </form>
+          ${simOutHTML}
+        </article>
+      </div>
+    </div>`;
+}
+async function openWebClient(clientId){
+  const target=state.clients.find(c=>c.id_cliente===clientId)||state.clients[0];
+  if(!target)return;
+  state.client=target.id_cliente;
+  state.person=target;
+  state.web={loading:true,clientId:target.id_cliente,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null};
+  renderWebPortal();
+  state.busy=true;
+  beginFlow('HTTP',{action:`Atendimento Web · ${target.nome_completo}`});
+  try{
+    const id=target.id_cliente;
+    const pRes=await api(`api/v1/clientes/${id}`);
+    const profRes=await api(`api/v1/clientes/${id}/dados-profissionais`);
+    const accRes=await api(`api/v1/clientes/${id}/contas`);
+    const painelRes=await api(`api/v1/capacidades/painel-dividas/${id}?consumidor=REDE_AGENCIAS_WEB`);
+    const authRes=await api(`api/v1/clientes/${id}/autorizacoes-externas`);
+    const prefRes=await api(`api/v1/clientes/${id}/preferencias-ofertas`);
+    if(state.web.clientId!==id)return;
+    state.web={
+      ...state.web,
+      loading:false,
+      person:pRes.ok?pRes.data:target,
+      prof:profRes.ok?profRes.data:null,
+      accounts:accRes.ok?(accRes.data.itens||[]):[],
+      painel:painelRes.ok?painelRes.data:null,
+      auths:authRes.ok?authRes.data:null,
+      prefs:prefRes.ok?prefRes.data:null,
+    };
+    renderWebPortal();
+  }finally{state.busy=false;}
+}
+async function setViewMode(mode){
+  const next=mode==='web'?'web':'mobile';
+  if(state.viewMode===next){if(next==='web')await openWebClient(state.client);return;}
+  closeInspector();
+  state.viewMode=next;
+  syncWebModeUI();
+  if(next==='web'){await openWebClient(state.client);}
+  else{render();localFlow('Modo Simulador Mobile');}
+}
+
 function render(){
  destroyDebtCharts();
  if(state.screen!=='desktop')state.lastBanestes=state.screen;
@@ -572,6 +789,7 @@ function render(){
  $('#screen').innerHTML=screens[state.screen]()+consentModalHTML()+offerConsentModalHTML()+accountsModalHTML();$('#screen').scrollTop=0;
  $('#home-menu').hidden=state.screen!=='home'||!!state.pendingConsent||!!state.offerConsentModal||!!state.offerSavedNotice||!!state.accountsModal;queueJSONLayout();
  mountDebtCharts();
+ if(state.viewMode==='web')renderWebPortal();
 }
 const screens={
  login(){return `<section class="login-screen" style="background-image:url('${assets.login}')"><div class="login-top"><img src="${assets.logo}" alt="Banestes"></div><div class="login-card"><div class="avatar">${esc(initials())}</div><div class="login-details"><strong>Olá, ${esc(state.person.nome_completo)}</strong><small>Cliente demonstrativo<br>Dados 100% fictícios</small></div><div class="login-actions">${button('enter','Entrar','')}${button('clients','Trocar','')}</div></div><div class="login-footer">${button('clients','⇄ Alterar cliente','')}</div></section>`;},
@@ -934,7 +1152,29 @@ function renderBusy(value){$$('#screen button[type=submit],#screen [data-action=
 function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text))throw new Error('Informe até duas casas decimais.');const [a,b='']=text.split('.');return a+'.'+b.padEnd(2,'0');}
 document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy&&!['dismiss-offer-modal','close-offer-saved','close-accounts-modal'].includes(target.dataset.action))localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
- if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
+ if(target.dataset.simMode){await setViewMode(target.dataset.simMode);}
+ else if(target.dataset.webClient){await openWebClient(Number(target.dataset.webClient));}
+ else if(target.hasAttribute('data-web-refresh')){await openWebClient(state.client);}
+ else if(target.dataset.webLoad){
+   state.busy=true;
+   const kind=target.dataset.webLoad;
+   beginFlow('HTTP',{action:`Atendimento Web · ${target.textContent.trim()}`});
+   try{
+     const url=kind==='cards'?`api/v1/clientes/${state.client}/cartoes`:kind==='loans'?`api/v1/clientes/${state.client}/emprestimos`:`api/v1/clientes/${state.client}/pix-credito`;
+     const r=await api(url);
+     if(r.ok){state.web[kind]=r.data.itens||[];state.web.subtab=kind;renderWebPortal();}
+   }finally{state.busy=false;}
+ }
+ else if(target.dataset.webOffer){
+   state.busy=true;
+   beginFlow('HTTP',{action:`Oferta Assistida Agência · ${target.textContent.trim()}`});
+   try{
+     const r=await api('api/v1/ofertas/disparar','POST',{id_cliente:state.client,tipo_oferta:target.dataset.webOffer,valor_dinheiro_novo:target.dataset.webOfferAmount||'0.00',canal:'AGENCIA'});
+     state.web.offerResult=r.data||{decisao:'SUPRIMIR',tipo_oferta:target.dataset.webOffer,motivo:r.body?.erro?.mensagem||'Oferta suprimida conforme Res. BCB nº 602.'};
+     renderWebPortal();
+   }finally{state.busy=false;}
+ }
+ else if(target.dataset.action&&actions[target.dataset.action])await actions[target.dataset.action]();
  else if(target.dataset.connectSource){state.pendingConsent={servico:target.dataset.connectSource,returnTo:'debtPanel'};render();}
  else if(target.dataset.openModality)await openModality(target.dataset.openModality);
  else if(target.dataset.revoke){const r=await api(`api/v1/clientes/${state.client}/autorizacoes-externas/${target.dataset.revoke}/revogar`,'POST');if(r.ok){const list=await api(`api/v1/clientes/${state.client}/autorizacoes-externas`,'GET',null,null,true);if(list.ok){state.authorizations=list.data;render();}}}
@@ -989,7 +1229,9 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      if(!r.ok)return;
      syncPhoneDate(r.data.data_referencia);
      toast(`Data simulada avançada para ${r.data.data_referencia.slice(0,10).split('-').reverse().join('/')} (+24h).`);
-     if(state.screen==='recipient'&&state.pixKey){
+     if(state.viewMode==='web'){
+       await openWebClient(state.client);
+     }else if(state.screen==='recipient'&&state.pixKey){
        const q=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey},null,true);
        if(q.ok){state.query=q.data;render();}
      }else if(state.screen==='preferences'){
@@ -1007,6 +1249,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      state.session=uuid();cancelFlowPolling();clearSessionHistory();clearXray();clearFlow();
      $('#tool-dialog').close();
      await loadClients();
+     if(state.viewMode==='web')await openWebClient(state.client);
    }finally{state.busy=false;}
  }
  }catch(error){console.error(error);toast(error.message,true);}});
@@ -1034,6 +1277,14 @@ document.addEventListener('submit',async event=>{const form=event.target;if(!for
    state.veicForm={valor_bem,valor_entrada,quantidade_parcelas};
    const r=await api(`api/v1/clientes/${state.client}/financiamento-veiculos/simular`,'POST',{valor_bem,valor_entrada,quantidade_parcelas});
    if(r.ok){state.veicSim=r.data;state.veicAck=false;render();}
+ }
+ else if(form.dataset.form==='web-debt-sim'){
+   const valor_solicitado=amount(form.elements.amount);
+   const quantidade_parcelas=parseInt(form.elements.installments.value,10);
+   const codigo_modalidade=form.elements.modality.value;
+   state.debtSimForm={codigo_modalidade,valor_solicitado,quantidade_parcelas};
+   const r=await api(`api/v1/capacidades/painel-dividas/${state.client}/simular`,'POST',{codigo_modalidade,valor_solicitado,quantidade_parcelas,consumidor:'REDE_AGENCIAS_WEB'});
+   if(r.ok){state.web.simResult=r.data;renderWebPortal();}
  }
  else if(form.dataset.form==='debt-sim'){
    const valor_solicitado=amount(form.elements.amount);
