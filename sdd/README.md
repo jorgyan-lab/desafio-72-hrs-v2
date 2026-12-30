@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad (Portas `8001..8005`) + Front (`:8000`) no Colab (proposta aguardando aprovação)
+## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad (Portas `8001..8005`) + Front (`:8000`) no Colab (aprovado, implementado e publicado)
 
-[Arquitetura, requisitos e três BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md). Proposta em análise aguardando aprovação explícita do usuário antes da implementação. Cria o pacote isolado `poc_microsservicos/` (5 FastAPIs com 5 bancos SQLite próprios nas portas `8001..8005` + Front/Gateway na porta `8000` exibindo saltos HTTP entre portas) e o notebook `colab/poc_microsservicos_squads.ipynb`, mantendo 100% intacto o simulador principal (`app/`).
+[Arquitetura, requisitos e três BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · [Validação](../validation/chg68.md). Aprovado explicitamente antes da implementação. Criado o pacote isolado `poc_microsservicos/` (5 FastAPIs com 5 bancos SQLite próprios nas portas `8001..8005` + Front/Gateway na porta `8000` exibindo saltos HTTP entre portas) e o notebook `colab/poc_microsservicos_squads.ipynb`, mantendo 100% intacto o simulador principal (`app/`). 63 testes aprovados.
 
 ## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 

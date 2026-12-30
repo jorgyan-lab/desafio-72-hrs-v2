@@ -1,6 +1,6 @@
 # CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad (Portas `8001..8005` + SQLites Próprios) + Front/Gateway (`:8000`) no Colab
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de criar `poc_microsservicos/`, `colab/poc_microsservicos_squads.ipynb` e `tests/test_poc_microsservicos.py`.**
+**Aprovado explicitamente pelo usuário antes da implementação (`AGENTS.md` §1.4). Implementado, validado (63 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -52,6 +52,6 @@ Criar uma **PoC enxuta e 100% isolada** (sem alterar uma única linha do Simulad
 ## 4. Tarefas ordenadas
 
 - [x] **T-440** — Especificar `CHG-68` (PoC isolada de microsserviços 5 Squads + Front no Colab) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-441** — Obter aprovação explícita do usuário para `CHG-68`.
-- [ ] **T-442** — Implementar `poc_microsservicos/` (`common.py`, `squad1_consentimento.py`..`squad5_contratos.py`, `front_gateway.py`, `runner.py`) e `tools/build_poc_notebook.py` → `colab/poc_microsservicos_squads.ipynb`.
-- [ ] **T-443** — Implementar `tests/test_poc_microsservicos.py`, rodar a suíte completa (`pytest -v`), registrar `validation/chg68.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.
+- [x] **T-441** — Obter aprovação explícita do usuário para `CHG-68`.
+- [x] **T-442** — Implementar `poc_microsservicos/` (`common.py`, `squad1_consentimento.py`..`squad5_contratos.py`, `front_gateway.py`, `runner.py`) e `tools/build_poc_notebook.py` → `colab/poc_microsservicos_squads.ipynb`.
+- [x] **T-443** — Implementar `tests/test_poc_microsservicos.py`, rodar a suíte completa (`pytest -v` · 63 aprovados), registrar `validation/chg68.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.

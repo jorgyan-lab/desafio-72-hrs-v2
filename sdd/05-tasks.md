@@ -1,13 +1,15 @@
 # Backlog executável e rastreabilidade
 
-## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (proposta aguardando aprovação)
+## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · RF-175…RF-177 e RNF-76.
 
 - [x] T-440 · Especificar `CHG-68` (PoC isolada de microsserviços 5 Squads + Front no Colab) e sincronizar os 5 documentos-base SDD.
-- [ ] T-441 · Obter aprovação explícita do usuário para `CHG-68`.
-- [ ] T-442 · Implementar `poc_microsservicos/` (`common.py`, `squad1_consentimento.py`..`squad5_contratos.py`, `front_gateway.py`, `runner.py`) e `tools/build_poc_notebook.py` → `colab/poc_microsservicos_squads.ipynb`.
-- [ ] T-443 · Implementar `tests/test_poc_microsservicos.py`, rodar a suíte completa (`pytest -v`), registrar `validation/chg68.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.
+- [x] T-441 · Obter aprovação explícita do usuário para `CHG-68`.
+- [x] T-442 · Implementar `poc_microsservicos/` (`common.py`, `squad1_consentimento.py`..`squad5_contratos.py`, `front_gateway.py`, `runner.py`) e `tools/build_poc_notebook.py` → `colab/poc_microsservicos_squads.ipynb`.
+- [x] T-443 · Implementar `tests/test_poc_microsservicos.py`, rodar a suíte completa (`pytest -v` · 63 aprovados), registrar `validation/chg68.md`, auditar privacidade, commitar separadamente e publicar em `origin/main`.
+
+[Resultados dos 63 testes locais](../validation/chg68.md).
 
 ## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 
