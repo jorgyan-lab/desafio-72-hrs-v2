@@ -613,15 +613,22 @@ def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
     expect(page.locator('#flow')).to_be_visible()
     expect(page.locator('#web-simulator')).to_be_hidden()
 
-    # Trocar para Agência Web -> esquerda Web, direita somente Fluxo em tempo real (Raio-X e Mobile ocultos)
+    # Trocar para Agência Web -> esquerda exibe tela de seleção de cliente (sem disparar APIs financeiras ainda); direita somente Fluxo
     page.locator('#mode-web').click()
-    expect(page.locator('#web-simulator')).to_be_visible()
+    web = page.locator('#web-simulator')
+    expect(web).to_be_visible()
     expect(page.locator('#flow')).to_be_visible()
     expect(page.locator('.simulator')).to_be_hidden()
     expect(page.locator('.xray')).to_be_hidden()
 
-    # CA172-01: Visão 360º do Carlos Devedor carregada usando apenas APIs existentes
-    web = page.locator('#web-simulator')
+    # CA174-01: Tela de seleção prévia exibe os 3 clientes e não exibe cards 360º nem chamadas de painel ainda
+    expect(web).to_contain_text('Selecione um cliente para iniciar o atendimento')
+    expect(web.locator('.web-select-card')).to_have_count(3)
+    expect(web.locator('.web-kpi-strip')).to_have_count(0)
+    assert '/capacidades/painel-dividas/' not in page.locator('#flow-blocks').inner_text()
+
+    # Selecionar Carlos Devedor -> dispara as 6 APIs reais e abre a visão 360º
+    web.locator('[data-web-client="1"]').click()
     expect(web).to_contain_text('Carlos Devedor')
     expect(web).to_contain_text('Empregado CLT (Privado)')
     expect(web).to_contain_text('Open Finance (Bacen)')
@@ -638,7 +645,9 @@ def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
     page.locator('#close-inspector').click()
     expect(dialog).to_be_hidden()
 
-    # Trocar para Mariana Boa Pagadora -> atualiza visão 360º (CLT Público, R$ 2.000,00)
+    # Voltar à seleção via "← Trocar cliente" e abrir Mariana Boa Pagadora (CLT Público, R$ 2.000,00)
+    web.locator('[data-web-back]').click()
+    expect(web.locator('.web-select-card')).to_have_count(3)
     web.locator('[data-web-client="2"]').click()
     expect(web).to_contain_text('Mariana Boa Pagadora')
     expect(web).to_contain_text('Empregado Público (CLT)')
