@@ -1,6 +1,6 @@
 # CHG-67 — Tela inicial de seleção de cliente antes da visão 360º no Simulador Web (Agência)
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de editar `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py`.**
+**Aprovado explicitamente pelo usuário antes da implementação (`AGENTS.md` §1.4). Implementado, validado (60 testes) e publicado em `origin/main`.**
 
 ## 1. Objetivo e escopo
 
@@ -34,5 +34,5 @@ Melhorar o fluxo de entrada do **Simulador Web (Agência Web)** para que ele **n
 ## 4. Tarefas ordenadas
 
 - [x] **T-437** — Especificar `CHG-67` (tela de seleção prévia de cliente no Simulador Web) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-438** — Obter aprovação explícita do usuário para `CHG-67`.
-- [ ] **T-439** — Implementar tela `select` + transição para `detail` + botão `← Trocar cliente` em `app/static/js/app.js` e `app/static/css/style.css`, atualizar `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg67.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] **T-438** — Obter aprovação explícita do usuário para `CHG-67`.
+- [x] **T-439** — Implementar tela `select` + transição para `detail` + botão `← Trocar cliente` em `app/static/js/app.js` e `app/static/css/style.css`, atualizar `tests/test_browser.py`, rodar `pytest -v` (60 aprovados), registrar `validation/chg67.md`, commitar, publicar em `origin/main` e reiniciar servidor local.

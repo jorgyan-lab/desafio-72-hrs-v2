@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (proposta aguardando aprovação)
+## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 
-[Requisitos e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md). Proposta em análise aguardando aprovação explícita do usuário antes da alteração. Ao abrir `Agência Web`, exibe primeiro uma tela limpa para escolher qual cliente atender (sem disparar APIs nem mostrar a visão 360º antecipadamente), com botão `← Trocar cliente` na ficha.
+[Requisitos e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md) · [Validação](../validation/chg67.md). Aprovado explicitamente antes da implementação. Ao abrir `Agência Web`, exibe primeiro a tela limpa de seleção de cliente (sem disparar APIs nem mostrar a visão 360º antecipadamente), com botão `← Trocar cliente` na ficha. 60 testes aprovados.
 
 ## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (aprovado, implementado e publicado)
 

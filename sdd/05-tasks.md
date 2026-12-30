@@ -1,12 +1,14 @@
 # Backlog executável e rastreabilidade
 
-## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (proposta aguardando aprovação)
+## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 
 [Proposta e critério de aceite](changes/CHG-67-tela-selecao-cliente-agencia-web.md) · RF-174 e RNF-75.
 
 - [x] T-437 · Especificar `CHG-67` (tela de seleção prévia de cliente no Simulador Web) e sincronizar os 5 documentos-base SDD.
-- [ ] T-438 · Obter aprovação explícita do usuário para `CHG-67`.
-- [ ] T-439 · Implementar tela `select` + transição para `detail` + botão `← Trocar cliente` em `app/static/js/app.js` e `app/static/css/style.css`, atualizar `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg67.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] T-438 · Obter aprovação explícita do usuário para `CHG-67`.
+- [x] T-439 · Implementar tela `select` + transição para `detail` + botão `← Trocar cliente` em `app/static/js/app.js` e `app/static/css/style.css`, atualizar `tests/test_browser.py`, rodar `pytest -v` (60 aprovados), registrar `validation/chg67.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+
+[Resultados dos 60 testes locais](../validation/chg67.md).
 
 ## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (aprovado, implementado e publicado)
 

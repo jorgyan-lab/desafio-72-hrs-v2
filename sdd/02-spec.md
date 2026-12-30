@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (proposta aguardando aprovação)
+## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (aprovado, implementado e publicado)
 
-[RF-174, RNF-75 e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md). Proposta aguardando aprovação explícita antes de incluir tela dedicada de seleção de cliente antes da visão 360º no modo `Agência Web`.
+[RF-174, RNF-75 e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md) · [Validação](../validation/chg67.md). Aprovado explicitamente antes da implementação. Incluída tela dedicada de seleção de cliente antes da visão 360º no modo `Agência Web` com botão `← Trocar cliente`. 60 testes aprovados.
 
 ## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (aprovado, implementado e publicado)
 
