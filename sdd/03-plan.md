@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (proposta aguardando aprovação)
+## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (aprovado, implementado e publicado)
 
-[Plano e três BDD](changes/CHG-66-simulador-web-tecnico-bancario.md). Aguardando aprovação explícita antes de editar somente frontend (`app/templates/index.html`, `app/static/css/style.css`, `app/static/js/app.js`) e `tests/test_browser.py`. Zero alterações em backend, schema SQLite (**25 tabelas** preservadas) ou OpenAPI (**44 caminhos / 46 operações** preservados).
+[Plano e três BDD](changes/CHG-66-simulador-web-tecnico-bancario.md) · [Validação](../validation/chg66.md). Implementado na branch `main` (100% frontend em `index.html`, `style.css` e `app.js` + E2E Chromium). Zero alterações em backend, schema SQLite (**25 tabelas**) ou OpenAPI (**44/46**). 60 testes aprovados.
 
 ## CHG-65 — Alinhamento cirúrgico às diretrizes oficiais do FastAPI 0.168 (aprovado, implementado e publicado)
 

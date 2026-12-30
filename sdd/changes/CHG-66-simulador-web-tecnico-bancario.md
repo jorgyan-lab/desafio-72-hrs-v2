@@ -1,6 +1,6 @@
 # CHG-66 — Simulador Web (Portal do Técnico Bancário / Rede de Agências) com Fluxo em Tempo Real e Popup JSON
 
-**Proposta SDD em análise (`AGENTS.md` §1.4). Aguardando aprovação explícita do usuário antes de editar `app/templates/index.html`, `app/static/css/style.css`, `app/static/js/app.js` e `tests/test_browser.py`.**
+**Aprovado explicitamente pelo usuário antes da implementação (`AGENTS.md` §1.4). Implementado, validado (60 testes) e publicado em `origin/main`.**
 
 ## 1. Análise de Viabilidade (100% possível — ZERO API nova e ZERO tabela nova)
 
@@ -72,6 +72,6 @@ O backend atual (`44 caminhos / 46 operações` OpenAPI 3.0.3 e `25 tabelas` SQL
 ## 5. Tarefas ordenadas
 
 - [x] **T-433** — Analisar viabilidade (zero novas APIs/tabelas), especificar `CHG-66` e sincronizar os 5 documentos-base SDD.
-- [ ] **T-434** — Obter aprovação explícita do usuário para `CHG-66`.
-- [ ] **T-435** — Implementar o alternador `Mobile`/`Agência Web`, o container `#web-simulator`, o layout 2 colunas (Web + Fluxo) e o popup JSON no clique do Fluxo em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js`.
-- [ ] **T-436** — Adicionar testes E2E (`CA171-01`..`CA173-01`) em `tests/test_browser.py`, rodar `pytest -v` completo (incluindo teste de tamanho de payload Colab), registrar `validation/chg66.md`, commitar, publicar em `origin/main` e reiniciar servidor local.
+- [x] **T-434** — Obter aprovação explícita do usuário para `CHG-66`.
+- [x] **T-435** — Implementar o alternador `Mobile`/`Agência Web`, o container `#web-simulator`, o layout 2 colunas (Web + Fluxo) e o popup JSON no clique do Fluxo em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js`.
+- [x] **T-436** — Adicionar testes E2E (`CA171-01`..`CA173-01`) em `tests/test_browser.py`, rodar `pytest -v` completo (60 aprovados), registrar `validation/chg66.md`, commitar, publicar em `origin/main` e reiniciar servidor local.

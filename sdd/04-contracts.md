@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-66 — Reuso integral dos contratos existentes pelo Simulador Web (Agência) (proposta aguardando aprovação)
+## CHG-66 — Reuso integral dos contratos existentes pelo Simulador Web (Agência) (aprovado, implementado e publicado)
 
-[Escopo e critérios de aceite](changes/CHG-66-simulador-web-tecnico-bancario.md). Nenhuma rota nova criada (**44 caminhos / 46 operações** OpenAPI 3.0.3 e **25 tabelas** SQLite preservados); o Simulador Web consome os contratos existentes com `consumidor=REDE_AGENCIAS_WEB` (Painel 601) e `canal=AGENCIA` (Orquestrador 602).
+[Escopo e critérios de aceite](changes/CHG-66-simulador-web-tecnico-bancario.md) · [Validação](../validation/chg66.md). Nenhuma rota nova criada (**44 caminhos / 46 operações** OpenAPI 3.0.3 e **25 tabelas** SQLite preservados); o Simulador Web consome os contratos existentes com `consumidor=REDE_AGENCIAS_WEB` (Painel 601) e `canal=AGENCIA` (Orquestrador 602).
 
 ## CHG-65 — Preservação dos contratos no alinhamento às diretrizes do FastAPI 0.168 (aprovado, implementado e publicado)
 
