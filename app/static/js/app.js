@@ -1,6 +1,6 @@
  'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],assets=window.DEMO_ASSETS;
-const state={session:crypto.randomUUID(),viewMode:'mobile',client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null,web:{loading:false,clientId:null,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null}};
+const state={session:crypto.randomUUID(),viewMode:'mobile',client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null,web:{view:'select',loading:false,clientId:null,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null}};
 const pixCatalog=[{client:1,key:'carlos.demo@example.invalid'},{client:2,key:'mariana.demo@example.invalid'},{client:3,key:'pedro.demo@example.invalid'}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n??0);
@@ -594,19 +594,45 @@ function renderWebPortal(){
   const root=$('#web-simulator');
   if(!root)return;
   const w=state.web;
-  const clientButtons=(state.clients||[]).map(c=>{
-    const active=c.id_cliente===state.client;
-    return `<button type="button" class="web-client-btn ${active?'is-active':''}" data-web-client="${c.id_cliente}" aria-pressed="${active}"><span class="web-mini-avatar">${esc(initials(c))}</span><span>${esc(c.nome_completo)}</span></button>`;
-  }).join('');
+  const refDate=esc((state.demoDate||'2027-07-01').slice(0,10).split('-').reverse().join('/'));
+  const actionBar=w.view==='detail'
+    ? `<div class="web-client-bar"><button type="button" class="web-back-btn" data-web-back>← Trocar cliente</button><button type="button" class="web-refresh-btn" data-web-refresh>Atualizar ficha</button></div>`
+    : '';
   const headerBar=`
     <div class="web-header-bar">
       <div class="web-title-wrap">
         <h2 class="panel-heading"><svg class="ui-icon" aria-hidden="true"><use href="#icon-monitor"/></svg>atendimento web</h2>
         <span class="web-channel-pill">Técnico Bancário · Rede de Agências (GECEL)</span>
-        <span class="web-date-pill">Data ref.: ${esc((state.demoDate||'2027-07-01').slice(0,10).split('-').reverse().join('/'))}</span>
+        <span class="web-date-pill">Data ref.: ${refDate}</span>
       </div>
-      <div class="web-client-bar">${clientButtons}<button type="button" class="web-refresh-btn" data-web-refresh>Atualizar ficha</button></div>
+      ${actionBar}
     </div>`;
+  if(w.view!=='detail'){
+    const cards=(state.clients||[]).map(c=>`
+      <button type="button" class="web-select-card" data-web-client="${c.id_cliente}">
+        <div class="web-select-head">
+          <span class="web-select-avatar">${esc(initials(c))}</span>
+          <div><strong>${esc(c.nome_completo)}</strong><small>Cliente #${c.id_cliente} · ${esc(c.status_cadastro||'ATIVO')}</small></div>
+        </div>
+        <div class="web-select-meta">
+          <div>CPF (fictício): <strong>${esc(c.cpf||'—')}</strong></div>
+          <div>E-mail: ${esc(c.email||'—')}</div>
+        </div>
+        <span class="web-select-cta">Iniciar atendimento →</span>
+      </button>`).join('');
+    root.innerHTML=`
+      ${headerBar}
+      <div class="web-body">
+        <div class="web-select-wrap">
+          <div class="web-select-intro">
+            <h3>Selecione um cliente para iniciar o atendimento</h3>
+            <p>Escolha um dos clientes cadastrados abaixo para carregar a visão 360º (dados pessoais, vínculo CLT/Servidor, saldos, endividamento Res. 601, Open Finance/SCR e preferências Res. 602/603). Nenhuma consulta financeira foi disparada ainda.</p>
+          </div>
+          <div class="web-select-grid">${cards}</div>
+        </div>
+      </div>`;
+    return;
+  }
   if(w.loading||!w.person){
     root.innerHTML=`${headerBar}<div class="web-body"><div class="web-card"><p>Carregando visão 360º do cliente nas APIs do Banestes…</p></div></div>`;
     return;
@@ -741,12 +767,18 @@ function renderWebPortal(){
       </div>
     </div>`;
 }
+function showWebClientPicker(){
+  closeInspector();
+  state.web={view:'select',loading:false,clientId:null,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null};
+  renderWebPortal();
+  localFlow('Atendimento Web · Selecionar cliente');
+}
 async function openWebClient(clientId){
   const target=state.clients.find(c=>c.id_cliente===clientId)||state.clients[0];
   if(!target)return;
   state.client=target.id_cliente;
   state.person=target;
-  state.web={loading:true,clientId:target.id_cliente,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null};
+  state.web={view:'detail',loading:true,clientId:target.id_cliente,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null};
   renderWebPortal();
   state.busy=true;
   beginFlow('HTTP',{action:`Atendimento Web · ${target.nome_completo}`});
@@ -761,6 +793,7 @@ async function openWebClient(clientId){
     if(state.web.clientId!==id)return;
     state.web={
       ...state.web,
+      view:'detail',
       loading:false,
       person:pRes.ok?pRes.data:target,
       prof:profRes.ok?profRes.data:null,
@@ -774,11 +807,11 @@ async function openWebClient(clientId){
 }
 async function setViewMode(mode){
   const next=mode==='web'?'web':'mobile';
-  if(state.viewMode===next){if(next==='web')await openWebClient(state.client);return;}
+  if(state.viewMode===next){if(next==='web')showWebClientPicker();return;}
   closeInspector();
   state.viewMode=next;
   syncWebModeUI();
-  if(next==='web'){await openWebClient(state.client);}
+  if(next==='web'){showWebClientPicker();}
   else{render();localFlow('Modo Simulador Mobile');}
 }
 
@@ -1153,6 +1186,7 @@ function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text)
 document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy&&!['dismiss-offer-modal','close-offer-saved','close-accounts-modal'].includes(target.dataset.action))localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.simMode){await setViewMode(target.dataset.simMode);}
+ else if(target.hasAttribute('data-web-back')){showWebClientPicker();}
  else if(target.dataset.webClient){await openWebClient(Number(target.dataset.webClient));}
  else if(target.hasAttribute('data-web-refresh')){await openWebClient(state.client);}
  else if(target.dataset.webLoad){
@@ -1230,7 +1264,8 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      syncPhoneDate(r.data.data_referencia);
      toast(`Data simulada avançada para ${r.data.data_referencia.slice(0,10).split('-').reverse().join('/')} (+24h).`);
      if(state.viewMode==='web'){
-       await openWebClient(state.client);
+       if(state.web.view==='detail')await openWebClient(state.client);
+       else renderWebPortal();
      }else if(state.screen==='recipient'&&state.pixKey){
        const q=await api('api/v1/pix/consultas','POST',{chave_pix:state.pixKey},null,true);
        if(q.ok){state.query=q.data;render();}
@@ -1249,7 +1284,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
      state.session=uuid();cancelFlowPolling();clearSessionHistory();clearXray();clearFlow();
      $('#tool-dialog').close();
      await loadClients();
-     if(state.viewMode==='web')await openWebClient(state.client);
+     if(state.viewMode==='web')showWebClientPicker();
    }finally{state.busy=false;}
  }
  }catch(error){console.error(error);toast(error.message,true);}});
