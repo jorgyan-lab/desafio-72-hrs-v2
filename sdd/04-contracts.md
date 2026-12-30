@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-67 — Preservação dos contratos na seleção prévia de cliente do Simulador Web (proposta aguardando aprovação)
+
+[Escopo e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md). Nenhuma alteração nos contratos REST (**44 caminhos / 46 operações** OpenAPI 3.0.3) ou banco (**25 tabelas**).
+
 ## CHG-66 — Reuso integral dos contratos existentes pelo Simulador Web (Agência) (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-66-simulador-web-tecnico-bancario.md) · [Validação](../validation/chg66.md). Nenhuma rota nova criada (**44 caminhos / 46 operações** OpenAPI 3.0.3 e **25 tabelas** SQLite preservados); o Simulador Web consome os contratos existentes com `consumidor=REDE_AGENCIAS_WEB` (Painel 601) e `canal=AGENCIA` (Orquestrador 602).

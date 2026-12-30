@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-67 — Tela prévia de seleção de cliente no Simulador Web (Agência) (proposta aguardando aprovação)
+
+[Plano e BDD](changes/CHG-67-tela-selecao-cliente-agencia-web.md). Aguardando aprovação explícita antes de ajustar `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py`. Zero alterações em backend, banco (25 tabelas) ou OpenAPI (44/46).
+
 ## CHG-66 — Simulador Web (Portal do Técnico Bancário / Agência) com Fluxo e Popup JSON (aprovado, implementado e publicado)
 
 [Plano e três BDD](changes/CHG-66-simulador-web-tecnico-bancario.md) · [Validação](../validation/chg66.md). Implementado na branch `main` (100% frontend em `index.html`, `style.css` e `app.js` + E2E Chromium). Zero alterações em backend, schema SQLite (**25 tabelas**) ou OpenAPI (**44/46**). 60 testes aprovados.
