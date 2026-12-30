@@ -604,3 +604,55 @@ def test_ca164_renegociacao_button_contained_in_simulator_card(page):
         assert btn_box['y'] + btn_box['height'] <= sim_box['y'] + sim_box['height'] + 1, f'Overflow vertical em {width}x{height}'
         assert btn_box['x'] + btn_box['width'] <= sim_box['x'] + sim_box['width'] + 1, f'Overflow horizontal em {width}x{height}'
         assert page.locator('body').evaluate('(e)=>e.scrollWidth') <= width + 1
+
+
+def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
+    # CA171-01: Padrão inicial é Mobile (smartphone + Fluxo + Raio-X visíveis; Agência Web oculto)
+    expect(page.locator('.simulator')).to_be_visible()
+    expect(page.locator('.xray')).to_be_visible()
+    expect(page.locator('#flow')).to_be_visible()
+    expect(page.locator('#web-simulator')).to_be_hidden()
+
+    # Trocar para Agência Web -> esquerda Web, direita somente Fluxo em tempo real (Raio-X e Mobile ocultos)
+    page.locator('#mode-web').click()
+    expect(page.locator('#web-simulator')).to_be_visible()
+    expect(page.locator('#flow')).to_be_visible()
+    expect(page.locator('.simulator')).to_be_hidden()
+    expect(page.locator('.xray')).to_be_hidden()
+
+    # CA172-01: Visão 360º do Carlos Devedor carregada usando apenas APIs existentes
+    web = page.locator('#web-simulator')
+    expect(web).to_contain_text('Carlos Devedor')
+    expect(web).to_contain_text('Empregado CLT (Privado)')
+    expect(web).to_contain_text('Open Finance (Bacen)')
+    expect(web).to_contain_text('SCR (Banco Central)')
+    expect(web).to_contain_text('Não autorizado')
+    expect(page.locator('#flow-blocks .flow-block')).to_have_count(6)
+    assert '/capacidades/painel-dividas/1' in page.locator('#flow-blocks').inner_text()
+
+    # CA173-01: Clicar em qualquer endpoint no Fluxo no modo Web abre o popup modal com o JSON
+    page.locator('#flow-blocks .flow-block').first.click()
+    dialog = page.locator('#inspector-dialog')
+    expect(dialog).to_be_visible()
+    expect(page.locator('#inspector-content')).to_contain_text('"dados"')
+    page.locator('#close-inspector').click()
+    expect(dialog).to_be_hidden()
+
+    # Trocar para Mariana Boa Pagadora -> atualiza visão 360º (CLT Público, R$ 2.000,00)
+    web.locator('[data-web-client="2"]').click()
+    expect(web).to_contain_text('Mariana Boa Pagadora')
+    expect(web).to_contain_text('Empregado Público (CLT)')
+    expect(web).to_contain_text('2.000,00')
+
+    # Testar oferta assistida na agência (canal AGENCIA) e consulta sob demanda de cartões
+    web.locator('[data-web-load="cards"]').click()
+    expect(web).to_contain_text('Cartões de Crédito')
+    web.locator('[data-web-offer="RENEGOCIACAO_SEM_DINHEIRO_NOVO"]').click()
+    expect(web).to_contain_text('Canal AGENCIA')
+    expect(web).to_contain_text('PERMITIR')
+
+    # Voltar para Mobile restaura smartphone e Raio-X lateral
+    page.locator('#mode-mobile').click()
+    expect(page.locator('.simulator')).to_be_visible()
+    expect(page.locator('.xray')).to_be_visible()
+    expect(page.locator('#web-simulator')).to_be_hidden()
