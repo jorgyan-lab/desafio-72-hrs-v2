@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-69 — Distribuição dos 44 contratos REST em 6 FastAPIs por Squad + Gateway (aprovado, implementado e publicado na branch `feat/microsservicos-squads`)
+
+[Escopo e critérios de aceite](changes/CHG-69-simulador-completo-microsservicos-squads.md) · [Validação](../validation/chg69.md). Preservados integralmente os **44 caminhos / 46 operações** públicos OpenAPI 3.0.3 no Gateway (`:8000`), roteando cada rota por domínio via HTTP real (`httpx2`) para os Squads `:8001..:8005` com metadados `meta.squad`, `meta.porta` e `meta.banco_sqlite` e rotas internas `/internal/*` para consulta inter-squads, trace distribuído e sincronização de reset/relógio.
+
 ## CHG-68 — PoC Isolada de Microsserviços por Squad (portas `8000..8005`) (aprovado, implementado e publicado)
 
 [Escopo e critérios de aceite](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · [Validação](../validation/chg68.md). Preservados integralmente os **44 caminhos / 46 operações** OpenAPI 3.0.3 e **25 tabelas** do simulador principal (`app/`), com contratos independentes no pacote isolado `poc_microsservicos/` (portas `8001..8005` + Gateway `:8000`).

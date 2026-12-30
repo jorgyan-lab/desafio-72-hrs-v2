@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-69 — Simulador Completo Banestes sobre 6 Apps FastAPI + 5 SQLites por Squad (aprovado, implementado e publicado na branch `feat/microsservicos-squads`)
+
+[Plano e três BDD](changes/CHG-69-simulador-completo-microsservicos-squads.md) · [Validação](../validation/chg69.md). Implementado na branch `feat/microsservicos-squads`: pacote `app/microservices/` (`schemas.py`, `common.py`, `squad1.py`..`squad5.py`, `gateway.py`, `cluster.py`), badges `Squad · :porta` no Fluxo/Raio-X, modal `Opções → Cluster (6 FastAPIs)` e notebook `colab/simulador_banestes_microsservicos.ipynb`, mantendo 100% intacto o modo monolítico `app/main.py`. 66 testes aprovados.
+
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 
 [Plano e três BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · [Validação](../validation/chg68.md). Implementado na branch `main`: pacote isolado `poc_microsservicos/`, `tools/build_poc_notebook.py`, `colab/poc_microsservicos_squads.ipynb` e `tests/test_poc_microsservicos.py`. Zero impacto em `app/`, 25 tabelas ou 44/46 rotas do simulador principal. 63 testes aprovados.

@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-69 — Simulador Completo Banestes sobre 6 Apps FastAPI + 5 SQLites por Squad (aprovado, implementado e publicado na branch `feat/microsservicos-squads`)
+
+[RF-178…RF-180, RNF-77 e três cenários BDD](changes/CHG-69-simulador-completo-microsservicos-squads.md) · [Validação](../validation/chg69.md). Aprovado explicitamente na branch `feat/microsservicos-squads`: 44 rotas/46 operações distribuídas em 5 FastAPIs com 5 bancos SQLite independentes (`:8001..:8005`) + Front/Gateway (`:8000`) servindo a interface completa (`Mobile`, `Agência Web`, `Fluxo em tempo real` com selos `Squad · :porta` e `Raio-X da API`). 66 testes aprovados.
+
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 
 [RF-175…RF-177, RNF-76 e três cenários BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · [Validação](../validation/chg68.md). Aprovado explicitamente antes da implementação. Criados `poc_microsservicos/` (portas `8000..8005`, 5 SQLites separados), `colab/poc_microsservicos_squads.ipynb` e `tests/test_poc_microsservicos.py`, preservando integralmente o simulador principal. 63 testes aprovados.

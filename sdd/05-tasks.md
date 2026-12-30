@@ -1,5 +1,17 @@
 # Backlog executável e rastreabilidade
 
+## CHG-69 — Simulador Completo Banestes sobre 6 Apps FastAPI + 5 SQLites por Squad (aprovado, implementado e publicado na branch `feat/microsservicos-squads`)
+
+[Proposta e três critérios de aceite](changes/CHG-69-simulador-completo-microsservicos-squads.md) · RF-178…RF-180 e RNF-77.
+
+- [x] T-444 · Criar a branch isolada `feat/microsservicos-squads`, especificar `CHG-69` e sincronizar os 5 documentos-base SDD.
+- [x] T-445 · Obter aprovação explícita do usuário para `CHG-69`.
+- [x] T-446 · Implementar `app/microservices/` (`schemas.py`, `common.py`, `squad1.py`..`squad5.py`, `gateway.py`, `cluster.py`) com 5 bancos SQLite separados, roteamento HTTP real e trace distribuído.
+- [x] T-447 · Atualizar `app/static/js/app.js`, `app/static/css/style.css` e `app/templates/index.html` com badge `Squad · :porta` no Fluxo/Raio-X e modal `Opções → Cluster (6 FastAPIs)`.
+- [x] T-448 · Criar `tools/build_microservices_notebook.py` → `colab/simulador_banestes_microsservicos.ipynb` e `tests/test_microservices_full.py` (HTTP + E2E Chromium), rodar `pytest -v` (66 aprovados), registrar `validation/chg69.md`, auditar privacidade, commitar separadamente e publicar `feat/microsservicos-squads`.
+
+[Resultados dos 66 testes locais](../validation/chg69.md).
+
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 
 [Proposta e três critérios de aceite](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · RF-175…RF-177 e RNF-76.

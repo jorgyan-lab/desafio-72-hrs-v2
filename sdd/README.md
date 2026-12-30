@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-69 — Simulador Completo Banestes sobre 6 Apps FastAPI + 5 SQLites por Squad (aprovado, implementado e publicado na branch `feat/microsservicos-squads`)
+
+[Arquitetura, topologia dos 6 serviços, requisitos e três BDD](changes/CHG-69-simulador-completo-microsservicos-squads.md) · [Validação](../validation/chg69.md). Aprovado explicitamente antes da implementação na branch `feat/microsservicos-squads` (preservando `main` 100% intacta). Conectada a UI completa (`Mobile` + `Agência Web` + `Fluxo em tempo real` + `Raio-X da API`) a 5 microsserviços FastAPI independentes (`:8001..:8005`) com 5 bancos SQLite separados + Front/Gateway (`:8000`) com trace distribuído, selos `Squad · :porta`, modal `Opções → Cluster (6 FastAPIs)` e notebook `colab/simulador_banestes_microsservicos.ipynb`. 66 testes aprovados.
+
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad (Portas `8001..8005`) + Front (`:8000`) no Colab (aprovado, implementado e publicado)
 
 [Arquitetura, requisitos e três BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · [Validação](../validation/chg68.md). Aprovado explicitamente antes da implementação. Criado o pacote isolado `poc_microsservicos/` (5 FastAPIs com 5 bancos SQLite próprios nas portas `8001..8005` + Front/Gateway na porta `8000` exibindo saltos HTTP entre portas) e o notebook `colab/poc_microsservicos_squads.ipynb`, mantendo 100% intacto o simulador principal (`app/`). 63 testes aprovados.
