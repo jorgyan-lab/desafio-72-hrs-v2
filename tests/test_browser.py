@@ -659,12 +659,13 @@ def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
     expect(seq_http_go(page)).to_have_count(6)
     assert '/painel-dividas/1' in seq_text(page)
 
-    # CA173-01 / CA181-01: Clicar em qualquer seta no Diagrama abre o popup modal com JSON + SQL
+    # CA173-01 / CA181-01: Clicar em qualquer seta no Diagrama abre o popup modal com JSON + tabelas
     seq_http_go(page).first.click()
     dialog = page.locator('#inspector-dialog')
     expect(dialog).to_be_visible()
     expect(page.locator('#inspector-content')).to_contain_text('"dados"')
-    expect(page.locator('#inspector-content')).to_contain_text('Operações no Banco SQLite')
+    expect(page.locator('#inspector-content')).to_contain_text('Tabelas acessadas no Banco')
+    expect(page.locator('#inspector-content .sql-ops-list')).to_have_count(0)
     page.locator('#close-inspector').click()
     expect(dialog).to_be_hidden()
 
@@ -698,20 +699,28 @@ def test_ca180_ca181_diagram_tabs_roundtrip_and_sql_json_modal(page):
     expect(page.locator('#tab-seq')).to_have_attribute('aria-selected', 'true')
     expect(page.locator('#tab-map')).to_have_attribute('aria-selected', 'false')
 
-    # Entrar no app -> Sequência ao vivo desenha setas de IDA (HTTP + SQL) e VOLTA (SQL + HTTP 200)
+    # Entrar no app -> Sequência ao vivo desenha setas de IDA (HTTP + Banco) e VOLTA (Banco + HTTP 200), sem exibir queries SQL (CA182-01)
     enter(page)
     expect(page.locator('#seq-svg .seq-step[data-direction="go"][data-step-kind="req"]')).to_have_count(3)
     expect(page.locator('#seq-svg .seq-step[data-direction="go"][data-step-kind="sql-r"]')).not_to_have_count(0)
     expect(page.locator('#seq-svg .seq-step[data-direction="back"][data-step-kind="ret-ok"]')).not_to_have_count(0)
     expect(page.locator('#diagram-metrics')).to_contain_text('3 endpoints')
-    expect(page.locator('#diagram-metrics')).to_contain_text('SQL')
+    expect(page.locator('#diagram-metrics')).to_contain_text('tabelas')
+    assert 'SQL' not in page.locator('#diagram-metrics').inner_text()
+    assert 'SQL' not in page.locator('.diagram-legend').inner_text()
+    seq_visible = page.locator('#sequence-canvas').inner_text()
+    assert 'Leitura ·' in seq_visible
+    for forbidden in ('SELECT', 'INSERT', 'UPDATE', 'DELETE'):
+        assert forbidden not in seq_visible
 
-    # CA181-01: Clicar em uma seta da sequência abre modal com SQL real + Request/Response JSON
+    # CA181-01 + CA182-01: Clicar em uma seta da sequência abre modal com tabelas acessadas + Request/Response JSON, sem lista de queries SQL
     page.locator('#seq-svg .seq-step[data-step-kind="req"]').first.click()
     expect(page.locator('#inspector-dialog')).to_be_visible()
     expect(page.locator('#inspector-title')).to_contain_text('POST /api/v1/sessao/entrar')
-    expect(page.locator('#inspector-content')).to_contain_text('Operações no Banco SQLite')
+    expect(page.locator('#inspector-content')).to_contain_text('Tabelas acessadas no Banco')
     expect(page.locator('#inspector-content')).to_contain_text('contas')
+    expect(page.locator('#inspector-content .sql-ops-list')).to_have_count(0)
+    assert 'SELECT ' not in page.locator('#inspector-content').inner_text()
     expect(page.locator('#inspector-content')).to_contain_text('Request (JSON enviado)')
     expect(page.locator('#inspector-content')).to_contain_text('Response (JSON retornado)')
     page.locator('#close-inspector').click()
