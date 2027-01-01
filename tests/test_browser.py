@@ -699,18 +699,18 @@ def test_ca180_ca181_diagram_tabs_roundtrip_and_sql_json_modal(page):
     expect(page.locator('#tab-seq')).to_have_attribute('aria-selected', 'true')
     expect(page.locator('#tab-map')).to_have_attribute('aria-selected', 'false')
 
-    # Entrar no app -> Sequência ao vivo desenha setas de IDA (HTTP + Banco) e VOLTA (Banco + HTTP 200), sem exibir queries SQL (CA182-01)
+    # Entrar no app -> Sequência ao vivo exibe somente chamadas de API (ida) e retornos HTTP (volta), sem legendas (CA183-01)
+    expect(page.locator('.diagram-legend')).to_have_count(0)
     enter(page)
     expect(page.locator('#seq-svg .seq-step[data-direction="go"][data-step-kind="req"]')).to_have_count(3)
-    expect(page.locator('#seq-svg .seq-step[data-direction="go"][data-step-kind="sql-r"]')).not_to_have_count(0)
-    expect(page.locator('#seq-svg .seq-step[data-direction="back"][data-step-kind="ret-ok"]')).not_to_have_count(0)
+    expect(page.locator('#seq-svg .seq-step[data-step-kind="sql-r"]')).to_have_count(0)
+    expect(page.locator('#seq-svg .seq-step[data-step-kind="sql-w"]')).to_have_count(0)
+    expect(page.locator('#seq-svg .seq-step[data-direction="back"][data-step-kind="ret-ok"]')).to_have_count(3)
+    expect(page.locator('#seq-svg .seq-step')).to_have_count(6)
     expect(page.locator('#diagram-metrics')).to_contain_text('3 endpoints')
-    expect(page.locator('#diagram-metrics')).to_contain_text('tabelas')
     assert 'SQL' not in page.locator('#diagram-metrics').inner_text()
-    assert 'SQL' not in page.locator('.diagram-legend').inner_text()
     seq_visible = page.locator('#sequence-canvas').inner_text()
-    assert 'Leitura ·' in seq_visible
-    for forbidden in ('SELECT', 'INSERT', 'UPDATE', 'DELETE'):
+    for forbidden in ('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'Banco SQLite'):
         assert forbidden not in seq_visible
 
     # CA181-01 + CA182-01: Clicar em uma seta da sequência abre modal com tabelas acessadas + Request/Response JSON, sem lista de queries SQL
