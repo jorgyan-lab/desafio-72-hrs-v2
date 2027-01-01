@@ -342,13 +342,9 @@ function updateDiagramMetrics(events){
   const el=$('#diagram-metrics');if(!el)return;
   if(!events.length){el.textContent='Aguardando interação no simulador';return;}
   const extCount=events.filter(isExternalCall).length;
-  const tables=new Set();
-  for(const c of events){
-    for(const t of (c.tabelas_tocadas||[]))tables.add(t.tabela);
-  }
   const root=events.find(c=>!c.parent_call_id)||events[0];
   const totalMs=root?.duracao_ms!=null?`${Math.round(root.duracao_ms)} ms`:'…';
-  el.textContent=`${events.length} endpoint${events.length===1?'':'s'} · ${extCount} externa${extCount===1?'':'s'} · ${tables.size} tabela${tables.size===1?'':'s'} · ${totalMs}`;
+  el.textContent=`${events.length} endpoint${events.length===1?'':'s'} · ${extCount} externa${extCount===1?'':'s'} · ${totalMs}`;
 }
 function renderSequenceDiagram(){
   const canvas=$('#sequence-canvas');if(!canvas)return;
@@ -358,13 +354,12 @@ function renderSequenceDiagram(){
     const channelName=state.viewMode==='web'?'Agência Web':'App Banestes';
     canvas.innerHTML=`
       <div class="seq-empty">
-        <h3>Diagrama de ida e volta pronto</h3>
-        <p>Execute qualquer ação no simulador (<strong>Entrar</strong>, <strong>Pix</strong>, <strong>Painel de Dívidas</strong>, <strong>Empréstimos</strong> ou <strong>Disparar oferta</strong>) para visualizar todos os endpoints chamados até as tabelas reais do SQLite e o retorno completo.</p>
+        <h3>Diagrama de chamadas e retornos pronto</h3>
+        <p>Execute qualquer ação no simulador (<strong>Entrar</strong>, <strong>Pix</strong>, <strong>Painel de Dívidas</strong>, <strong>Empréstimos</strong> ou <strong>Disparar oferta</strong>) para visualizar todas as chamadas de API e seus retornos em tempo real.</p>
         <div class="seq-empty-lanes" aria-hidden="true">
           <div class="seq-empty-lane">${esc(channelName)}<small>Origem da ação</small></div>
           <div class="seq-empty-lane">API Interna<small>/api/v1/*</small></div>
           <div class="seq-empty-lane is-ext">APIs Externas<small>Caixa · Receita · Bacen</small></div>
-          <div class="seq-empty-lane is-db">Banco SQLite<small>25 tabelas reais</small></div>
         </div>
         <button type="button" class="seq-empty-cta" data-diagram-tab="map">Explorar Mapa Completo de Endpoints →</button>
       </div>`;
@@ -378,32 +373,12 @@ function renderSequenceDiagram(){
     const extTag=ext&&call.entidade_externa?`[${call.entidade_externa}] `:'';
     steps.push({
       direction:'go',kind:ext?'ext':'req',from:callerLane,to:destLane,
-      label:`${call.metodo} ${shortenPath(call.endpoint,ext?46:52)}`,
+      label:`${call.metodo} ${shortenPath(call.endpoint,ext?48:56)}`,
       sublabel:extTag?extTag.trim():'',
       title:`IDA · ${call.metodo} ${call.endpoint}`,
       callId:call.call_id,call
     });
     for(const child of (children.get(call.call_id)||[]))emitCall(child,destLane);
-    const touched=call.tabelas_tocadas||[];
-    if(touched.length){
-      const hasWrite=touched.some(t=>t.escritas>0);
-      const names=touched.map(t=>t.tabela);
-      const tablePreview=names.length<=3?names.join(', '):`${names.slice(0,3).join(', ')} (+${names.length-3})`;
-      steps.push({
-        direction:'go',kind:hasWrite?'sql-w':'sql-r',from:destLane,to:3,
-        label:`${hasWrite?'Gravação':'Leitura'} · ${tablePreview}`,
-        sublabel:'',
-        title:`IDA BANCO · ${hasWrite?'Gravação':'Leitura'} em ${names.join(', ')}`,
-        callId:call.call_id,call
-      });
-      steps.push({
-        direction:'back',kind:'ret-ok',from:3,to:destLane,
-        label:hasWrite?`Gravado · ${touched.length} tabela${touched.length===1?'':'s'}`:`Retorno · ${touched.length} tabela${touched.length===1?'':'s'}`,
-        sublabel:'',
-        title:`VOLTA BANCO · ${touched.length} tabela(s) retornada(s)`,
-        callId:call.call_id,call
-      });
-    }
     const isErr=call.status_http>=400;
     const statusText=call.estado==='INICIADO'?'Em andamento…':`HTTP ${call.status_http}${httpDescriptions[call.status_http]?' '+httpDescriptions[call.status_http]:''}`;
     const decision=call.response?.dados?.decisao||call.response?.erro?.codigo;
@@ -420,15 +395,14 @@ function renderSequenceDiagram(){
   for(const root of roots)emitCall(root,0);
 
   const hasExt=events.some(isExternalCall);
-  const W=1080,laneX=[118,430,740,975];
-  const topY=68,rowH=48,bottomPad=34;
+  const W=980,laneX=[130,500,850];
+  const topY=68,rowH=50,bottomPad=34;
   const totalH=topY+steps.length*rowH+bottomPad+30;
   const channelTitle=state.viewMode==='web'?'Agência Web':'App Banestes';
   const lanes=[
     {x:laneX[0],title:channelTitle,sub:'Canal do cliente',bg:'#eef4ff',stroke:'#0052e0',fg:'#0800ce',dim:false},
     {x:laneX[1],title:'API Interna',sub:'/api/v1/* · FastAPI',bg:'#eef4ff',stroke:'#0052e0',fg:'#0800ce',dim:false},
     {x:laneX[2],title:'APIs Externas',sub:'Caixa · Receita · Bacen',bg:'#f5f0ff',stroke:'#7c3aed',fg:'#5b21b6',dim:!hasExt},
-    {x:laneX[3],title:'Banco SQLite',sub:'25 tabelas reais',bg:'#eaf9f6',stroke:'#0f766e',fg:'#0f766e',dim:false},
   ];
   const colors={
     req:{stroke:'#0052e0',bg:'#e8f0ff',fg:'#082a7a',marker:'arrow-req'},

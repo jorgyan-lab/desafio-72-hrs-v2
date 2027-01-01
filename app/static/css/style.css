@@ -402,7 +402,7 @@ dialog{border:1px solid #c3d0f4;border-radius:14px;max-width:880px;width:90vw;ma
 .seq-empty{max-width:680px;margin:28px auto;text-align:center;background:#fff;border:1px dashed #b9cbf5;border-radius:14px;padding:24px 22px;box-shadow:0 4px 18px #0a1f540a}
 .seq-empty h3{margin:0 0 8px;font-size:18px;font-weight:900;color:var(--royal)}
 .seq-empty p{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:#415272}
-.seq-empty-lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.seq-empty-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
 .seq-empty-lane{padding:10px 8px;border-radius:10px;border:1px solid #d3e0fa;background:#f7faff;font-size:11.5px;font-weight:850;color:#1b3263}
 .seq-empty-lane small{display:block;font-weight:600;font-size:10px;color:#5a6e8e;margin-top:3px}
 .seq-empty-lane.is-ext{border-color:#d8c4ff;background:#faf7ff;color:#5b21b6}
