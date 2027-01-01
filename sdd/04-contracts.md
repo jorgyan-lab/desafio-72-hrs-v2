@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-71 — Preservação dos contratos na simplificação visual da Sequência ao vivo (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[Escopo e BDD](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md). Nenhuma alteração nos contratos REST (**45 caminhos / 47 operações** OpenAPI 3.0.3) nem no schema SQLite (**25 tabelas**).
+
 ## CHG-70 — Preservação dos contratos ao remover queries SQL da UI do Diagrama (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Escopo e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md) · [Validação](../validation/chg70.md). Nenhuma alteração nos contratos REST (**45 caminhos / 47 operações** OpenAPI 3.0.3) nem no schema SQLite (**25 tabelas**).

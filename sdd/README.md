@@ -1,5 +1,9 @@
 # SDD — Simulador Banestes e Raio-X da API
 
+## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[Especificação e BDD](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md). Remove `.diagram-legend` do painel do diagrama e restringe a aba **`Sequência ao vivo`** exclusivamente às chamadas HTTP (ida) e retornos HTTP (volta) em 3 raias (`Canal ⇄ API Interna ⇄ APIs Externas`), preservando a aba **`Mapa completo`** e o modal de inspeção.
+
 ## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Especificação e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md) · [Validação](../validation/chg70.md). Mantém as setas de ida e volta até as tabelas do **Banco SQLite** no diagrama e os chips de tabelas + JSON no modal, removendo a exibição de comandos/queries SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) da UI. 66 testes aprovados.

@@ -1,5 +1,13 @@
 # Backlog executável e rastreabilidade
 
+## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[Proposta e critério de aceite](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md) · RF-183 e RNF-79.
+
+- [x] T-452 · Especificar `CHG-71` (remover legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo) e sincronizar os 5 documentos-base SDD.
+- [ ] T-453 · Obter aprovação explícita do usuário para `CHG-71`.
+- [ ] T-454 · Atualizar `index.html`, `app.js`, `style.css` e `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg71.md`, commitar e reiniciar servidor local.
+
 ## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Proposta e critério de aceite](changes/CHG-70-remover-queries-sql-do-diagrama.md) · RF-182 e RNF-78.
