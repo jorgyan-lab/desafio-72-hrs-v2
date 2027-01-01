@@ -1,14 +1,16 @@
 # Backlog executável e rastreabilidade
 
-## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Proposta e quatro critérios de aceite](changes/CHG-69-diagrama-endpoints-banco.md) · RF-178…RF-181 e RNF-77.
 
 - [x] T-444 · Criar branch `feat/diagrama-endpoints-banco`, especificar `CHG-69` e sincronizar os 5 documentos-base SDD.
-- [ ] T-445 · Obter aprovação explícita do usuário para `CHG-69`.
-- [ ] T-446 · Implementar captura SQL real (`app/database.py` + `app/http.py`) e `GET /api/v1/observabilidade/topologia` (`app/topology.py` + `app/main.py`).
-- [ ] T-447 · Substituir Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** (`Sequência ao vivo` + `Mapa completo` + modal JSON/SQL) em `index.html`, `style.css` e `app.js`.
-- [ ] T-448 · Criar `tests/test_diagram_trace.py`, atualizar `tests/test_browser.py`, executar `pytest -v`, registrar `validation/chg69.md`, commitar separadamente e reiniciar servidor local.
+- [x] T-445 · Obter aprovação explícita do usuário para `CHG-69`.
+- [x] T-446 · Implementar captura SQL real (`app/database.py` + `app/http.py`) e `GET /api/v1/observabilidade/topologia` (`app/topology.py` + `app/main.py`).
+- [x] T-447 · Substituir Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** (`Sequência ao vivo` + `Mapa completo` + modal JSON/SQL) em `index.html`, `style.css` e `app.js`.
+- [x] T-448 · Criar `tests/test_diagram_trace.py`, atualizar `tests/test_browser.py`, executar `pytest -v` (66 aprovados), registrar `validation/chg69.md`, commitar separadamente e reiniciar servidor local.
+
+[Resultados dos 66 testes locais](../validation/chg69.md).
 
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 

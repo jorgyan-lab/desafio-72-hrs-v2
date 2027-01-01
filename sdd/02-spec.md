@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[RF-178…RF-181, RNF-77 e quatro cenários BDD](changes/CHG-69-diagrama-endpoints-banco.md). Instrumenta a captura real de operações SQL por chamada HTTP, expõe `GET /api/v1/observabilidade/topologia` e substitui Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** com abas **Sequência ao vivo (Ida e Volta)** e **Mapa completo (Todos os Endpoints)** + modal de inspeção JSON/SQL no clique.
+[RF-178…RF-181, RNF-77 e quatro cenários BDD](changes/CHG-69-diagrama-endpoints-banco.md) · [Validação](../validation/chg69.md). Instrumenta a captura real de operações SQL por chamada HTTP, expõe `GET /api/v1/observabilidade/topologia` e substitui Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** com abas **Sequência ao vivo (Ida e Volta)** e **Mapa completo (Todos os Endpoints)** + modal de inspeção JSON/SQL no clique. 66 testes aprovados.
 
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 

@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-69 — Topologia completa e trilha SQL por chamada no Trace (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-69 — Topologia completa e trilha SQL por chamada no Trace (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Escopo e critérios de aceite](changes/CHG-69-diagrama-endpoints-banco.md). Acrescenta 1 rota técnica de observabilidade (`GET /api/v1/observabilidade/topologia` → **45 caminhos / 47 operações** OpenAPI 3.0.3) e enriquece retrocompativelmente cada evento de `GET /api/v1/observabilidade/interacoes/{interacao_id}/chamadas` com `operacoes_banco` e `tabelas_tocadas`, preservando integralmente os contratos de negócio e as **25 tabelas** SQLite.
+[Escopo e critérios de aceite](changes/CHG-69-diagrama-endpoints-banco.md) · [Validação](../validation/chg69.md). Acrescenta 1 rota técnica de observabilidade (`GET /api/v1/observabilidade/topologia` → **45 caminhos / 47 operações** OpenAPI 3.0.3) e enriquece retrocompativelmente cada evento de `GET /api/v1/observabilidade/interacoes/{interacao_id}/chamadas` com `operacoes_banco` e `tabelas_tocadas`, preservando integralmente os contratos de negócio e as **25 tabelas** SQLite.
 
 ## CHG-68 — PoC Isolada de Microsserviços por Squad (portas `8000..8005`) (aprovado, implementado e publicado)
 

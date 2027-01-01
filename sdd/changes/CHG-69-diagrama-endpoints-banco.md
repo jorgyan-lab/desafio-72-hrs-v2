@@ -1,6 +1,6 @@
 # CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) no lugar de Fluxo e Raio-X
 
-**Status:** Aguardando aprovação explícita do usuário (`AGENTS.md` §1.4) antes da implementação de código.  
+**Status:** Aprovado explicitamente pelo usuário (`AGENTS.md` §1.4), implementado e validado (66 testes) na branch `feat/diagrama-endpoints-banco`.  
 **Branch dedicada:** `feat/diagrama-endpoints-banco` (preserva a `main` intacta com o layout original de Fluxo + Raio-X).
 
 ## 1. Objetivo e escopo
@@ -63,7 +63,7 @@ Substituir, nesta branch dedicada, os painéis **`Fluxo em tempo real`** (`aside
 ## 4. Tarefas ordenadas
 
 - [x] **T-444** — Criar branch `feat/diagrama-endpoints-banco`, especificar `CHG-69` e sincronizar os 5 documentos-base SDD (`README.md`, `02-spec.md`, `03-plan.md`, `04-contracts.md`, `05-tasks.md`).
-- [ ] **T-445** — Obter aprovação explícita do usuário para `CHG-69` antes de escrever código.
-- [ ] **T-446** — Implementar captura SQL real por chamada HTTP em `app/database.py` + `app/http.py` e o endpoint técnico `GET /api/v1/observabilidade/topologia` em `app/main.py` (com módulo `app/topology.py`).
-- [ ] **T-447** — Substituir Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** (abas `Sequência ao vivo` + `Mapa completo` com SVG ida/volta + modal de detalhe JSON/SQL) em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js` (compatível com `Mobile` e `Agência Web`).
-- [ ] **T-448** — Criar `tests/test_diagram_trace.py`, atualizar `tests/test_browser.py` para os critérios `CA178-01`..`CA181-01`, executar `pytest -v`, registrar `validation/chg69.md`, commitar separadamente (`docs(sdd):`, `feat(api):`, `feat(ui):`, `test(sdd):`) e reiniciar o servidor local na nova branch.
+- [x] **T-445** — Obter aprovação explícita do usuário para `CHG-69` antes de escrever código.
+- [x] **T-446** — Implementar captura SQL real por chamada HTTP em `app/database.py` + `app/http.py` e o endpoint técnico `GET /api/v1/observabilidade/topologia` em `app/main.py` (com módulo `app/topology.py`).
+- [x] **T-447** — Substituir Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** (abas `Sequência ao vivo` + `Mapa completo` com SVG ida/volta + modal de detalhe JSON/SQL) em `app/templates/index.html`, `app/static/css/style.css` e `app/static/js/app.js` (compatível com `Mobile` e `Agência Web`).
+- [x] **T-448** — Criar `tests/test_diagram_trace.py`, atualizar `tests/test_browser.py` para os critérios `CA178-01`..`CA181-01`, executar `pytest -v`, registrar `validation/chg69.md`, commitar separadamente (`docs(sdd):`, `feat(api):`, `feat(ui):`, `test(sdd):`) e reiniciar o servidor local na nova branch.

@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) no lugar de Fluxo e Raio-X (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) no lugar de Fluxo e Raio-X (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Especificação, requisitos e quatro BDD](changes/CHG-69-diagrama-endpoints-banco.md). Na branch dedicada `feat/diagrama-endpoints-banco` (preservando `main` intacta), substitui os painéis **Fluxo em tempo real** e **Raio-X da API** por um painel unificado de **Diagrama: Endpoints ↔ Banco** com duas abas (**Sequência ao vivo** de ida e volta até o SQLite + **Mapa completo** de todos os endpoints e 25 tabelas com destaque ao vivo) e modal rápido de inspeção JSON + SQL ao clicar.
+[Especificação, requisitos e quatro BDD](changes/CHG-69-diagrama-endpoints-banco.md) · [Validação](../validation/chg69.md). Na branch dedicada `feat/diagrama-endpoints-banco` (preservando `main` intacta), substitui os painéis **Fluxo em tempo real** e **Raio-X da API** por um painel unificado de **Diagrama: Endpoints ↔ Banco** com duas abas (**Sequência ao vivo** de ida e volta até o SQLite + **Mapa completo** de todos os endpoints e 25 tabelas com destaque ao vivo) e modal rápido de inspeção JSON + SQL ao clicar. 66 testes aprovados.
 
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad (Portas `8001..8005`) + Front (`:8000`) no Colab (aprovado, implementado e publicado)
 

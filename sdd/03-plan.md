@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Plano e quatro BDD](changes/CHG-69-diagrama-endpoints-banco.md). Na branch `feat/diagrama-endpoints-banco`: captura SQL real via `contextvars` + `sqlite3.set_trace_callback` em `app/database.py`/`app/http.py`, módulo `app/topology.py` + `GET /api/v1/observabilidade/topologia` em `app/main.py` (**45 caminhos / 47 operações**, 25 tabelas preservadas) e painel unificado HTML/SVG de diagrama com abas **Sequência ao vivo** e **Mapa completo** + modal JSON/SQL em `index.html`, `style.css` e `app.js`.
+[Plano e quatro BDD](changes/CHG-69-diagrama-endpoints-banco.md) · [Validação](../validation/chg69.md). Na branch `feat/diagrama-endpoints-banco`: captura SQL real via `contextvars` + `sqlite3.set_trace_callback` em `app/database.py`/`app/http.py`, módulo `app/topology.py` + `GET /api/v1/observabilidade/topologia` em `app/main.py` (**45 caminhos / 47 operações**, 25 tabelas preservadas) e painel unificado HTML/SVG de diagrama com abas **Sequência ao vivo** e **Mapa completo** + modal JSON/SQL em `index.html`, `style.css` e `app.js`. 66 testes aprovados.
 
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 
