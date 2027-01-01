@@ -1,5 +1,9 @@
 # Especificação funcional e critérios de aceite
 
+## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[RF-178…RF-181, RNF-77 e quatro cenários BDD](changes/CHG-69-diagrama-endpoints-banco.md). Instrumenta a captura real de operações SQL por chamada HTTP, expõe `GET /api/v1/observabilidade/topologia` e substitui Fluxo + Raio-X pelo painel **Diagrama: Endpoints ↔ Banco** com abas **Sequência ao vivo (Ida e Volta)** e **Mapa completo (Todos os Endpoints)** + modal de inspeção JSON/SQL no clique.
+
 ## CHG-68 — PoC Isolada de Microsserviços: 5 Apps FastAPI por Squad + Front no Colab (aprovado, implementado e publicado)
 
 [RF-175…RF-177, RNF-76 e três cenários BDD](changes/CHG-68-poc-microsservicos-5-squads-portas-colab.md) · [Validação](../validation/chg68.md). Aprovado explicitamente antes da implementação. Criados `poc_microsservicos/` (portas `8000..8005`, 5 SQLites separados), `colab/poc_microsservicos_squads.ipynb` e `tests/test_poc_microsservicos.py`, preservando integralmente o simulador principal. 63 testes aprovados.
