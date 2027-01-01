@@ -44,8 +44,8 @@ def test_ca90_02_settled_loan_and_statement(demo):
 
 
 def test_ca90_03_saver_has_no_loans(demo):
-    savings, = read(demo, 3, 'clientes/3/contas')
-    assert savings['tipo_conta'] == 'POUPANCA' and savings['saldo_atual'] == '50000.00'
+    checking, = read(demo, 3, 'clientes/3/contas')
+    assert checking['tipo_conta'] == 'CORRENTE' and checking['saldo_atual'] == '50000.00'
     assert read(demo, 3, 'clientes/3/emprestimos') == []
     for loan in (1, 2):
         result = demo.client.get(f'/api/v1/emprestimos/{loan}/parcelas', headers={'X-Cliente-ID': '3'})
@@ -69,8 +69,8 @@ def test_ca90_04_restart_preserves_movements_and_reset_reconciles(demo):
         with demo.database.connect() as db:
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
             assert db.execute('SELECT COUNT(*) FROM parcelas_emprestimo').fetchone()[0] == 6
-            assert db.execute('SELECT COUNT(*) FROM transacoes').fetchone()[0] == 9
-        for account, client, expected in [(1,1,1000), (2,1,500), (3,2,2000), (4,3,50000)]:
+            assert db.execute('SELECT COUNT(*) FROM transacoes').fetchone()[0] == 8
+        for account, client, expected in [(1,1,1000), (3,2,2000), (4,3,50000)]:
             total = Decimal(0)
             for row in reversed(read(demo, client, f'contas/{account}/extrato')):
                 total += Decimal(row['valor']) * (1 if row['natureza']=='CREDITO' else -1)

@@ -97,13 +97,15 @@ def test_ca83_multiple_accounts_and_local_android(page):
     page.locator('.quick-actions [data-action="accounts"]').click()
     expect(page.locator('#accounts-modal')).to_be_visible()
     assert '/clientes/1/contas' in seq_text(page)
-    page.locator('#accounts-modal [data-account="2"]').click()
+    expect(page.locator('#accounts-modal [data-account]')).to_have_count(1)
+    expect(page.locator('#accounts-modal')).to_contain_text('Conta corrente · 900001-0')
+    page.locator('#accounts-modal [data-account="1"]').click()
     expect(page.locator('#accounts-modal')).to_have_count(0)
-    expect(page.locator('.balance')).to_contain_text('500,00')
+    expect(page.locator('.balance')).to_contain_text('1.000,00')
     page.get_by_role('button',name='Home — Área de Trabalho',exact=True).click()
     assert page.locator('.desktop-apps button').count()==1
     page.get_by_role('button',name='Banestes',exact=True).click()
-    expect(page.locator('.home-top')).to_contain_text('900002-0')
+    expect(page.locator('.home-top')).to_contain_text('900001-0')
 
 def test_ca87_history_inspection_and_reset(page):
     enter(page)
@@ -725,10 +727,11 @@ def test_ca180_ca181_diagram_tabs_roundtrip_and_sql_json_modal(page):
     expect(page.locator('#inspector-content')).to_contain_text('Response (JSON retornado)')
     page.locator('#close-inspector').click()
 
-    # Alternar para Mapa completo -> exibe todos os endpoints e as 25 tabelas com destaque ao vivo + curvas SVG de ida e volta
+    # Alternar para Mapa completo -> exibe todos os endpoints e as 24 tabelas (sem tipos_contas) com destaque ao vivo + curvas SVG de ida e volta
     page.locator('#tab-map').click()
     expect(page.locator('#diagram-map-view')).to_be_visible()
-    expect(page.locator('[data-map-table]')).to_have_count(25)
+    expect(page.locator('[data-map-table]')).to_have_count(24)
+    expect(page.locator('[data-map-table="tipos_contas"]')).to_have_count(0)
     expect(page.locator('[data-map-endpoint].is-hit')).to_have_count(3)
     expect(page.locator('#map-edges-svg .map-edge-go.is-active')).not_to_have_count(0)
     expect(page.locator('#map-edges-svg .map-edge-ret')).not_to_have_count(0)

@@ -69,11 +69,28 @@ def test_ca179_01_topology_endpoint_lists_all_routes_and_25_tables(demo):
     assert r.status_code == 200
     dados = r.json()['dados']
     assert dados['versao'] == 'TOPOLOGIA_V1'
-    assert dados['totais']['tabelas_banco'] == 25
+    assert dados['totais']['tabelas_banco'] == 24
     assert dados['totais']['endpoints_internos'] >= 35
     assert dados['totais']['endpoints_externos'] == 6
     listed_tables = {t for group in dados['camadas_banco'] for t in group['tabelas']}
     assert listed_tables == ALL_TABLES
+    assert 'tipos_contas' not in listed_tables
     # Rota técnica não polui o trace de negócio
     tr = demo.client.get(f'/api/v1/observabilidade/interacoes/{interacao}/chamadas')
     assert tr.status_code == 404
+
+
+def test_ca184_01_no_tipos_contas_and_default_conta_corrente(demo):
+    with demo.database.connect() as db:
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert 'tipos_contas' not in tables and len(tables) == 24
+        cols = {r[1] for r in db.execute('PRAGMA table_info(contas)')}
+        assert 'id_tipo_conta' not in cols
+    for client_id, expected_balance in [(1, '1000.00'), (2, '2000.00'), (3, '50000.00')]:
+        items = demo.client.get(
+            f'/api/v1/clientes/{client_id}/contas',
+            headers={'X-Cliente-ID': str(client_id)},
+        ).json()['dados']['itens']
+        assert len(items) == 1
+        assert items[0]['tipo_conta'] == 'CORRENTE'
+        assert items[0]['saldo_atual'] == expected_balance

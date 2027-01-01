@@ -46,7 +46,8 @@ def test_ca82_02_incompatible_database_is_not_destroyed(tmp_path):
     assert "ROOT/'runtime'" in script and "'-wal','-shm','-journal'" in script and 'rmtree' not in script
 
 def test_ca83_01_client_without_account_and_two_accounts(demo, without_account):
-    assert len(demo.client.get('/api/v1/clientes/1/contas').json()['dados']['itens'])==2
+    contas_carlos = demo.client.get('/api/v1/clientes/1/contas').json()['dados']['itens']
+    assert len(contas_carlos)==1 and contas_carlos[0]['tipo_conta']=='CORRENTE'
     for resource in ['contas','cartoes','emprestimos']:
         r=demo.client.get(f'/api/v1/clientes/3/{resource}',headers={'X-Cliente-ID':'3'})
         assert r.status_code==200
@@ -74,7 +75,7 @@ def test_ca83_02_entry_uses_only_client_and_accounts(demo):
     assert [c['endpoint'] for c in blocked_calls]==['/api/v1/sessao/entrar','/api/v1/clientes/1']
 
 def test_ca84_01_statement_and_seed_reconcile(demo):
-    for account,client in [(1,1),(2,1),(3,2),(4,3)]:
+    for account,client in [(1,1),(3,2),(4,3)]:
         statement=demo.client.get(f'/api/v1/contas/{account}/extrato',headers={'X-Cliente-ID':str(client)}).json()['dados']
         total=sum((Decimal(t['valor'])*(1 if t['natureza']=='CREDITO' else -1) for t in statement['itens']),Decimal(0))
         assert total==Decimal(statement['saldo_atual'])
@@ -142,12 +143,10 @@ def test_ca93_pix_blocks_self_transfer_and_self_lookup(demo):
     assert r.status_code==422 and r.json()['erro']['codigo']=='MESMO_TITULAR'
     r_m=demo.client.post('/api/v1/pix/consultas',json={'chave_pix':'mariana.demo@example.invalid'},headers={'X-Cliente-ID':'2'})
     assert r_m.status_code==422 and r_m.json()['erro']['codigo']=='MESMO_TITULAR'
-    # CA93-03: transferência da mesma conta (1->1) e entre contas próprias (poupança 2->corrente 1)
-    for source_account in (1,2):
-        res=demo.client.post('/api/v1/pix/transferencias',json=transfer_body(id_conta_origem=source_account,chave_pix_destino='carlos.demo@example.invalid',id_conta_destino_confirmada=1))
-        assert res.status_code==422 and res.json()['erro']['codigo']=='MESMO_TITULAR'
+    # CA93-03: transferência da mesma conta (1->1) bloqueada com MESMO_TITULAR
+    res=demo.client.post('/api/v1/pix/transferencias',json=transfer_body(id_conta_origem=1,chave_pix_destino='carlos.demo@example.invalid',id_conta_destino_confirmada=1))
+    assert res.status_code==422 and res.json()['erro']['codigo']=='MESMO_TITULAR'
     assert demo.client.get('/api/v1/contas/1').json()['dados']['saldo_atual']=='1000.00'
-    assert demo.client.get('/api/v1/contas/2').json()['dados']['saldo_atual']=='500.00'
     # CA93-04: transferência entre titulares distintos continua permitida (Mariana -> Carlos)
     ok=demo.client.post('/api/v1/pix/transferencias',json={'id_conta_origem':3,'chave_pix_destino':'carlos.demo@example.invalid','id_conta_destino_confirmada':1,'valor':'10.00','confirmo_destinatario':True},headers={'X-Cliente-ID':'2'})
     assert ok.status_code==201 and ok.json()['dados']['saldo_origem']=='1990.00'
