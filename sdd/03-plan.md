@@ -1,5 +1,9 @@
 # Plano técnico, visual e de dados
 
+## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[Plano e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md). Ajuste 100% frontend em `app/templates/index.html`, `app/static/js/app.js` e `app/static/css/style.css`, mantendo backend, 25 tabelas e 45/47 rotas intactos.
+
 ## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Plano e quatro BDD](changes/CHG-69-diagrama-endpoints-banco.md) · [Validação](../validation/chg69.md). Na branch `feat/diagrama-endpoints-banco`: captura SQL real via `contextvars` + `sqlite3.set_trace_callback` em `app/database.py`/`app/http.py`, módulo `app/topology.py` + `GET /api/v1/observabilidade/topologia` em `app/main.py` (**45 caminhos / 47 operações**, 25 tabelas preservadas) e painel unificado HTML/SVG de diagrama com abas **Sequência ao vivo** e **Mapa completo** + modal JSON/SQL em `index.html`, `style.css` e `app.js`. 66 testes aprovados.
