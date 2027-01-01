@@ -1,5 +1,9 @@
 # Contratos REST e interoperabilidade
 
+## CHG-72 — Conta Corrente padrão nos contratos e 24 tabelas na topologia (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[Escopo e dois BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md). Preserva os **45 caminhos / 47 operações** OpenAPI 3.0.3 com `tipo_conta: "CORRENTE"` padrão nos DTOs de conta; atualiza o schema SQLite e `GET /api/v1/observabilidade/topologia` para **24 tabelas** (sem `tipos_contas`).
+
 ## CHG-71 — Preservação dos contratos na simplificação visual da Sequência ao vivo (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Escopo e BDD](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md) · [Validação](../validation/chg71.md). Nenhuma alteração nos contratos REST (**45 caminhos / 47 operações** OpenAPI 3.0.3) nem no schema SQLite (**25 tabelas**).

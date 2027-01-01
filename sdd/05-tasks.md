@@ -1,5 +1,14 @@
 # Backlog executável e rastreabilidade
 
+## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+
+[Proposta e dois critérios de aceite](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md) · RF-184, RF-185 e RNF-80.
+
+- [x] T-455 · Especificar `CHG-72` (remover `tipos_contas`, conta corrente padrão) e sincronizar os 5 documentos-base SDD.
+- [ ] T-456 · Obter aprovação explícita do usuário para `CHG-72`.
+- [ ] T-457 · Atualizar `app/schema.sql`, `app/database.py`, `app/operations.py`, `app/topology.py` e `app/static/js/app.js`.
+- [ ] T-458 · Atualizar testes, rodar `pytest -v`, registrar `validation/chg72.md`, reconstruir banco local da demo, commitar separadamente e reiniciar servidor local.
+
 ## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Proposta e critério de aceite](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md) · RF-183 e RNF-79.
