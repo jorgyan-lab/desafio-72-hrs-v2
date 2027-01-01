@@ -1,6 +1,6 @@
  'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],assets=window.DEMO_ASSETS;
-const state={session:crypto.randomUUID(),viewMode:'mobile',client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Set(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null,web:{view:'select',loading:false,clientId:null,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null}};
+const state={session:crypto.randomUUID(),viewMode:'mobile',client:1,account:null,clients:[],accounts:[],person:{id_cliente:1,nome_completo:'Carlos Devedor'},screen:'login',stack:[],lastBanestes:'login',history:[],historyKeys:new Map(),flowMode:'LOCAL',events:[],activeCorrelation:null,busy:false,hiddenBalance:false,items:[],query:null,result:null,diagram:{tab:'sequence',topology:null,domain:'TODOS',search:'',onlyActive:false,selectedEndpoint:null,selectedTable:null},web:{view:'select',loading:false,clientId:null,person:null,prof:null,accounts:[],painel:null,auths:null,prefs:null,subtab:null,cards:null,loans:null,pixCredits:null,simResult:null,offerResult:null}};
 const pixCatalog=[{client:1,key:'carlos.demo@example.invalid'},{client:2,key:'mariana.demo@example.invalid'},{client:3,key:'pedro.demo@example.invalid'}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n??0);
@@ -62,74 +62,44 @@ const callout=(text,kind='')=>`<div class="callout ${kind}">${esc(text)}</div>`;
 const httpDescriptions={200:'OK',201:'Created',403:'Forbidden',404:'Not Found',405:'Method Not Allowed',409:'Conflict',422:'Unprocessable Content',500:'Internal Server Error',503:'Service Unavailable'};
 function toast(text,phone=false){const el=$(phone?'#phone-toast':'#global-toast');el.textContent=text;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),5500);}
 function highlight(value){const raw=esc(value===undefined?'Sem conteúdo':JSON.stringify(value,null,2));return raw.replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b|\b(true|false|null)\b/g,(match,string,key,number,bool)=>string?`<span class="${key?'json-key':'json-string'}">${string}</span>${key||''}`:number?`<span class="json-number">${number}</span>`:`<span class="json-bool">${bool}</span>`);}
-// A compactação é visual: o corpo original continua disponível na inspeção.
-function renderJSONBody(selector,value){
-  const empty=value==null||(typeof value==='string'&&!value.trim())||(typeof value==='object'&&Object.keys(value).length===0);
-  const element=$(selector);element.closest('.json-card').classList.toggle('is-empty',empty);
-  element.innerHTML=highlight(value);element.scrollTop=0;element.scrollLeft=0;
-}
 let selectedHTTP=null,inspectionSnapshot=null,inspectorReturnFocus=null,documentationPromise=null,xrayRevision=0,toolGeneration=0;
 const httpStatusLabel=status=>Number.isInteger(status)&&status>=100?`${status}${httpDescriptions[status]?' '+httpDescriptions[status]:''}`:'Sem resposta HTTP';
 const httpDurationLabel=elapsed=>Number.isFinite(elapsed)&&elapsed>=0?`${Math.round(elapsed)} ms`:'—';
-function setJSONCard(kind,value,present){
-  const card=$(`#${kind}-card`),wasFocused=card.contains(document.activeElement);
-  card.hidden=!present;card.querySelector('[data-expand-json]').disabled=!present;
-  renderJSONBody(`#${kind}-json`,value);
-  queueJSONLayout();
-  if(!present&&wasFocused&&!$('dialog[open]'))$('#endpoint-path').focus();
-}
 function clearXray(){
-  const wasFocused=$('.xray').contains(document.activeElement);
   closeHistory();closeInspector();xrayRevision++;selectedHTTP=null;
-  setJSONCard('request',undefined,false);setJSONCard('response',undefined,false);
-  $('#endpoint-path').disabled=true;$('#endpoint-path').textContent='Aguardando uma ação no app';
-  $('#method').textContent='GET';$('#http-status').textContent='—';$('#http-status').classList.remove('error','success');$('#duration').textContent='— ms';
-  $('#origin').textContent='API INTERNA';$('#origin').classList.remove('external');$('#retention').textContent='Aguardando chamada';
-  $('#correlation').textContent='Integrações locais simuladas · nenhuma operação financeira real';
-  if(wasFocused&&!$('dialog[open]'))$('.tools summary').focus();
+  const corr=$('#correlation');
+  if(corr)corr.textContent='Clique em qualquer endpoint ou seta para inspecionar JSON + SQL · dados 100% fictícios';
 }
 function showHTTP(path,method,request,response,status,elapsed,presence={}){
-  // Presença capturada é diferente do valor JSON: null explícito também pode ter corpo.
   const hasRequestBody=presence.hasRequestBody??(request!==null&&request!==undefined);
   const hasResponseBody=presence.hasResponseBody??(response!==null&&response!==undefined);
-  selectedHTTP=structuredClone({path,method,request,response,status,elapsed,hasRequestBody,hasResponseBody});
-  $('#endpoint-path').disabled=false;
-  $('#method').textContent=method;$('#endpoint-path').textContent=path;$('#http-status').textContent=httpStatusLabel(status);$('#http-status').classList.toggle('error',status>=400);$('#duration').textContent=httpDurationLabel(elapsed);
-  setJSONCard('request',request,hasRequestBody);setJSONCard('response',response,hasResponseBody);
-  const external=response?.meta?.origem_api?.startsWith('EXTERNA');const extEntity=response?.meta?.entidade_externa;$('#origin').textContent=external?`API EXTERNA · ${(extEntity||response.meta.origem_api.replace('EXTERNA_','').replaceAll('_',' ')).toUpperCase()}`:'API INTERNA';$('#origin').classList.toggle('external',!!external);
-  $('#http-status').classList.toggle('success',status>=200&&status<400);
-  $('#correlation').textContent=`Correlation-ID: ${response?.meta?.correlation_id||'—'}`;
-  $('#retention').hidden=true;
+  selectedHTTP=structuredClone({
+    path,method,request,response,status,elapsed,hasRequestBody,hasResponseBody,
+    operacoes_banco:presence.operacoes_banco||[],
+    tabelas_tocadas:presence.tabelas_tocadas||[],
+    servico_origem:presence.servico_origem||null,
+    servico_destino:presence.servico_destino||null,
+  });
+  const corr=$('#correlation');
+  if(corr)corr.textContent=`Última chamada: ${method} ${path} · HTTP ${httpStatusLabel(status)} · Correlation-ID: ${response?.meta?.correlation_id||'—'} · Clique em qualquer nó/seta para ver JSON + SQL`;
 }
 function remember(item){
-  // Uma resposta antiga não repovoa o histórico da sessão criada pelo reset.
   const session=item.response?.meta?.sessao_id;if(session&&state.session&&session!==state.session)return;
-  const key=item.callId||[item.response?.meta?.correlation_id,item.path,item.method].join('|');if(state.historyKeys.has(key))return;state.historyKeys.add(key);state.history.unshift(item);state.history=state.history.slice(0,200);$('#history-count').textContent=`${state.history.length} ${state.history.length===1?'chamada':'chamadas'}`;
-}
-// Medir a altura natural permite ceder ao outro card o espaço que um JSON curto não usa.
-let jsonLayoutFrame=null;
-function queueJSONLayout(){
-  if(jsonLayoutFrame!==null)return;
-  jsonLayoutFrame=requestAnimationFrame(()=>{jsonLayoutFrame=null;layoutJSONCards();});
-}
-function layoutJSONCards(){
-  const area=$('#json-panels'),cards=$$('#json-panels>.json-card:not([hidden])');
-  if(!cards.length)return;
-  const positions=cards.map(card=>{const pre=card.querySelector('pre');return [pre.scrollTop,pre.scrollLeft];});
-  for(const card of cards){card.style.height='auto';}
-  const natural=cards.map(card=>card.getBoundingClientRect().height);
-  const gap=parseFloat(getComputedStyle(area).rowGap)||0;
-  const available=Math.max(0,area.clientHeight-gap*(cards.length-1));
-  const sizes=natural.map(height=>Math.min(height,available/cards.length));
-  let remaining=available-sizes.reduce((sum,height)=>sum+height,0);
-  for(let pass=0;pass<cards.length&&remaining>.5;pass++){
-    const growing=sizes.map((height,i)=>natural[i]-height>.5?i:-1).filter(i=>i>=0);
-    if(!growing.length)break;
-    const share=remaining/growing.length;
-    for(const i of growing){const extra=Math.min(share,natural[i]-sizes[i]);sizes[i]+=extra;remaining-=extra;}
+  const key=item.callId||[item.response?.meta?.correlation_id,item.path,item.method].join('|');
+  const existing=state.historyKeys.get(key);
+  if(existing){
+    if(item.operacoes_banco?.length)existing.operacoes_banco=item.operacoes_banco;
+    if(item.tabelas_tocadas?.length)existing.tabelas_tocadas=item.tabelas_tocadas;
+    if(item.servico_origem)existing.servico_origem=item.servico_origem;
+    if(item.servico_destino)existing.servico_destino=item.servico_destino;
+    return;
   }
-  cards.forEach((card,i)=>{card.style.height=`${sizes[i]}px`;const pre=card.querySelector('pre');[pre.scrollTop,pre.scrollLeft]=positions[i];});
+  state.historyKeys.set(key,item);
+  state.history.unshift(item);
+  if(state.history.length>200){const removed=state.history.pop();const rk=removed.callId||[removed.response?.meta?.correlation_id,removed.path,removed.method].join('|');state.historyKeys.delete(rk);}
+  $('#history-count').textContent=`${state.history.length} ${state.history.length===1?'chamada':'chamadas'}`;
 }
+function queueJSONLayout(){}
 
 function clearSessionHistory(){
   closeHistory();state.history=[];state.historyKeys.clear();$('#history-count').textContent='0 chamadas';
@@ -141,17 +111,20 @@ function openHistory(){
   if($('#history-dialog').open)return;
   for(const dialog of $$('dialog[open]'))dialog.close();
   $('.tools').removeAttribute('open');
-  // Uma resposta tardia pode atualizar o contador, mas não troca os itens exibidos.
   historySnapshot=structuredClone(state.history);
-  $('#history-context').textContent=`${historySnapshot.length} ${historySnapshot.length===1?'chamada':'chamadas'} · Lista capturada ao abrir. Reabra para ver novas chamadas.`;
+  $('#history-context').textContent=`${historySnapshot.length} ${historySnapshot.length===1?'chamada':'chamadas'} · Clique em qualquer chamada para abrir JSON + SQL.`;
   $('#history-empty').hidden=historySnapshot.length>0;
-  $('#history-list').innerHTML=historySnapshot.map((h,i)=>`<li><button data-history="${i}">${esc(h.status)} · ${esc(h.method)} ${esc(h.path)} ${h.response?.meta?.origem_api?.startsWith('EXTERNA')?'↗ EXTERNA':''}</button></li>`).join('');
+  $('#history-list').innerHTML=historySnapshot.map((h,i)=>{
+    const tbls=(h.tabelas_tocadas||[]).length;
+    return `<li><button data-history="${i}">${esc(h.status)} · ${esc(h.method)} ${esc(h.path)} ${h.response?.meta?.origem_api?.startsWith('EXTERNA')?'↗ EXTERNA ':''}${tbls?`· ${tbls} tab. SQL`:''}</button></li>`;
+  }).join('');
   $('#history-dialog').showModal();$('#close-history').focus();
 }
 function selectHistory(index){
   const item=historySnapshot[index];if(!item||!$('#history-dialog').open)return;
   closeHistory();xrayRevision++;
   showHTTP(item.path,item.method,item.request,item.response,item.status,item.elapsed,item);
+  openFlowCallPopup($('#open-history'));
 }
 
 // A visualização captura a chamada selecionada e nunca reexecuta sua operação.
@@ -174,7 +147,7 @@ function beginInspection(kind,opener){
   const dialog=$('#inspector-dialog');dialog.dataset.kind=kind;
   $('#inspector-title').textContent=kind==='documentation'?'Documentação da API':`${kind==='request'?'Request':'Response'} completo`;
   const meta=snapshot.response?.meta||{};
-  $('#inspector-context').textContent=`${snapshot.method} ${snapshot.path} · HTTP ${snapshot.status} · ${meta.origem_api||'Origem não informada'} · Correlação ${meta.correlation_id||'não informada'}`;
+  $('#inspector-context').textContent=`${snapshot.method} ${snapshot.path} · HTTP ${httpStatusLabel(snapshot.status)} · ${meta.origem_api||'Origem não informada'} · Correlação ${meta.correlation_id||'não informada'}`;
   $('#inspector-content').textContent='Carregando documentação…';
   dialog.showModal();$('#close-inspector').focus();
   return snapshot;
@@ -184,15 +157,66 @@ function openJSON(kind,opener){
   const snapshot=beginInspection(kind,opener);if(!snapshot)return;
   $('#inspector-content').innerHTML=`<pre class="inspector-json" tabindex="0">${highlight(snapshot[kind])}</pre>`;
 }
+function sqlSectionHTML(ops,tables){
+  const chips=(tables||[]).map(t=>{
+    const isWrite=t.escritas>0;
+    const parts=[];
+    if(t.leituras>0)parts.push(`${t.leituras}R`);
+    if(t.escritas>0)parts.push(`${t.escritas}W`);
+    return `<span class="sql-table-chip ${isWrite?'is-write':''}">${esc(t.tabela)} · ${esc(parts.join(' / '))}</span>`;
+  }).join('');
+  const list=(ops||[]).map(op=>`<li><span class="sql-verb ${esc(op.operacao)}">${esc(op.operacao)}</span><code class="sql-code">${esc(op.sql_resumido)}</code></li>`).join('');
+  if(!ops||!ops.length){
+    return `<section class="inspector-sql-block"><h3>Operações no Banco SQLite</h3><p class="hint" style="margin:0">Nenhuma query SQL direta executada por este endpoint (orquestração HTTP pura ou resposta em cache/memória).</p></section>`;
+  }
+  return `<section class="inspector-sql-block"><h3>Operações no Banco SQLite (${ops.length} consulta${ops.length===1?'':'s'} · ${tables.length} tabela${tables.length===1?'':'s'})</h3><div class="sql-table-chips">${chips}</div><ol class="sql-ops-list">${list}</ol></section>`;
+}
 function openFlowCallPopup(opener){
   const snapshot=beginInspection('call',opener);if(!snapshot)return;
+  const meta=snapshot.response?.meta||{};
+  const isExt=Boolean(meta.origem_api?.startsWith('EXTERNA')||snapshot.path.startsWith('/external/'));
   $('#inspector-title').textContent=`${snapshot.method} ${snapshot.path}`;
-  const blocks=[];
+  const blocks=[`
+    <div class="inspector-meta-grid">
+      <div class="inspector-meta-card"><small>Origem</small><strong>${esc(isExt?`EXTERNA · ${meta.entidade_externa||meta.origem_api}`:'API INTERNA')}</strong></div>
+      <div class="inspector-meta-card"><small>Status HTTP</small><strong>${esc(httpStatusLabel(snapshot.status))}</strong></div>
+      <div class="inspector-meta-card"><small>Duração</small><strong>${esc(httpDurationLabel(snapshot.elapsed))}</strong></div>
+      <div class="inspector-meta-card"><small>Contrato</small><strong><button type="button" class="web-back-btn" data-open-api-doc>Ver schema OpenAPI</button></strong></div>
+    </div>`,
+    sqlSectionHTML(snapshot.operacoes_banco,snapshot.tabelas_tocadas),
+  ];
   if(snapshot.hasRequestBody){
     blocks.push(`<section class="inspector-json-block"><h3>Request (JSON enviado)</h3><pre class="inspector-json" tabindex="0">${highlight(snapshot.request)}</pre></section>`);
   }
   blocks.push(`<section class="inspector-json-block"><h3>Response (JSON retornado)</h3><pre class="inspector-json" tabindex="0">${highlight(snapshot.response)}</pre></section>`);
   $('#inspector-content').innerHTML=blocks.join('');
+}
+function openTopologyEndpointModal(ep,opener){
+  closeHistory();
+  if($('#tool-dialog').open)$('#tool-dialog').close();
+  closeInspector();
+  inspectorReturnFocus=opener||document.activeElement;
+  selectedHTTP={path:ep.path,method:ep.metodo,request:null,response:null,status:null,elapsed:null,hasRequestBody:false,hasResponseBody:false,operacoes_banco:[],tabelas_tocadas:[]};
+  const dialog=$('#inspector-dialog');dialog.dataset.kind='topology';
+  $('#inspector-title').textContent=`${ep.metodo} ${ep.path}`;
+  $('#inspector-context').textContent=`${ep.entidade?`API EXTERNA · ${ep.entidade}`:`API INTERNA · ${ep.dominio||'Banestes'}`} · Mapeamento arquitetural (não executada nesta interação)`;
+  const reads=(ep.tabelas_leitura||[]).map(t=>`<span class="sql-table-chip">${esc(t)} · SELECT</span>`).join('')||'<span class="hint">Nenhuma</span>';
+  const writes=(ep.tabelas_escrita||[]).map(t=>`<span class="sql-table-chip is-write">${esc(t)} · WRITE</span>`).join('')||'<span class="hint">Nenhuma</span>';
+  const children=(ep.chama_endpoints||[]).map(c=>`<li><code class="sql-code">${esc(c)}</code></li>`).join('');
+  $('#inspector-content').innerHTML=`
+    <div class="inspector-meta-grid">
+      <div class="inspector-meta-card"><small>Função</small><strong>${esc(ep.resumo||'Endpoint do simulador')}</strong></div>
+      <div class="inspector-meta-card"><small>Canais</small><strong>${esc((ep.canais||['Via orquestração interna']).join(', '))}</strong></div>
+      <div class="inspector-meta-card"><small>Contrato</small><strong><button type="button" class="web-back-btn" data-open-api-doc>Ver schema OpenAPI</button></strong></div>
+    </div>
+    ${children?`<section class="inspector-sql-block"><h3>Subchamadas HTTP (Ida)</h3><ol class="sql-ops-list">${children}</ol></section>`:''}
+    <section class="inspector-sql-block">
+      <h3>Tabelas SQLite mapeadas</h3>
+      <p class="hint" style="margin:0 0 6px">Leitura (SELECT):</p><div class="sql-table-chips">${reads}</div>
+      <p class="hint" style="margin:8px 0 6px">Escrita (INSERT / UPDATE / DELETE):</p><div class="sql-table-chips">${writes}</div>
+    </section>
+    <p class="inspector-note">Execute o fluxo correspondente no simulador para inspecionar o JSON real de ida/volta e as queries SQL executadas ao vivo.</p>`;
+  dialog.showModal();$('#close-inspector').focus();
 }
 async function loadDocumentation(){
   if(!documentationPromise)documentationPromise=(async()=>{
@@ -254,219 +278,488 @@ async function openEndpointDocumentation(opener){
  $('#inspector-content').innerHTML=`<h3>${esc(snapshot.method)} ${esc(found.template)}</h3><p>Operação do núcleo bancário básico, com dados fictícios.</p><h3>Request</h3>${mediaHTML(found.operation.requestBody?.content,schema)}<h3>Respostas</h3>${Object.entries(found.operation.responses).map(([status,value])=>`<details><summary>HTTP ${esc(status)} · ${esc(value.description)}</summary>${mediaHTML(value.content,schema)}</details>`).join('')}`;
  }catch(error){$('#inspector-content').textContent='Contrato indisponível. Consulte OpenAPI /docs.';}
 }
-// CHG-04: logical observations and visual timing are independent of business HTTP.
-const FLOW_STEP_DELAY_MS=120;
-const flowMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let flowGeneration=0,flowContext=null,presenterRevision=0;
-const flowPresentation={items:new Map(),order:[],timer:null,lastReveal:null};
-const flowConnections={svg:null,frame:null,edges:new Map()};
-const flowResize=new ResizeObserver(()=>queueFlowConnections());
-flowResize.observe($('#flow-blocks'));
+// CHG-69: Diagrama Ponta a Ponta (Sequência ao vivo + Mapa completo) no lugar de Fluxo e Raio-X.
+let flowGeneration=0,flowContext=null;
 const flowPollTimers=new Set();
-const flowStatusLabels={PASSOU:'Concluído',ALERTA:'Alerta',BLOQUEADO:'Bloqueado',EM_ANDAMENTO:'Em andamento'};
-function cancelFlowTimer(){clearTimeout(flowPresentation.timer);flowPresentation.timer=null;}
+let mapEdgesFrame=null;
 function cancelFlowPolling(){
   for(const timer of flowPollTimers)clearInterval(timer);
   flowPollTimers.clear();
 }
+function queueFlowConnections(){queueMapEdges();}
 function clearFlow(){
-  cancelFlowTimer();cancelFlowPolling();flowGeneration++;flowContext=null;
+  cancelFlowPolling();flowGeneration++;flowContext=null;
   state.flowMode='AGUARDANDO';state.localAction='';state.activeCorrelation=null;state.events=[];state.flowResponse=null;
-  clearFlowConnections();flowPresentation.items.clear();flowPresentation.order=[];flowPresentation.lastReveal=null;
-  $('#flow-blocks').replaceChildren();
+  state.diagram.selectedEndpoint=null;state.diagram.selectedTable=null;
+  paintFlow();
 }
-// Cada nova interação invalida timers e respostas tardias da interação anterior.
 function beginFlow(mode,{action='',path='',correlation=null,response=null}={}){
-  cancelFlowTimer();cancelFlowPolling();
+  cancelFlowPolling();
   flowContext={id:++flowGeneration,interaction:uuid(),mode,action,path,correlation,session:state.session,account:state.account,traceUnavailable:false,failure:null};
   state.flowMode=mode;state.localAction=action;state.activeCorrelation=correlation;state.events=[];state.flowResponse=response;
-  clearFlowConnections();flowPresentation.items.clear();flowPresentation.order=[];flowPresentation.lastReveal=null;
-  $('#flow-blocks').replaceChildren();paintFlow();
+  paintFlow();
   return flowContext.id;
 }
 function localFlow(action){beginFlow('LOCAL',{action});}
 function flowCurrent(id,correlation){return flowContext?.id===id&&flowContext.mode==='HTTP';}
-function flowClass(status){return {PASSOU:'active',ALERTA:'alert',BLOQUEADO:'blocked',EM_ANDAMENTO:'pending'}[status]||'';}
-function flowSymbol(status){
-  const path={PASSOU:'<path d="m3 8 3 3 7-7"/>',BLOQUEADO:'<path d="m4 4 8 8m0-8-8 8"/>',ALERTA:'<path d="M8 3v6m0 3v.1"/>',EM_ANDAMENTO:'<circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 1"/>'}[status]||'';
-  return `<svg viewBox="0 0 16 16">${path}</svg>`;
+function isExternalCall(call){
+  return Boolean(call?.origem_api?.startsWith('EXTERNA')||call?.response?.meta?.origem_api?.startsWith('EXTERNA')||call?.endpoint?.startsWith('/external/'));
 }
-function flowBlock(title,description,status){return `<div class="flow-block ${flowClass(status)}" data-status="${esc(status)}"><span class="flow-dot" aria-hidden="true">${flowSymbol(status)}</span><span class="flow-external-tag" hidden></span><strong class="flow-label">${esc(title)}</strong><span class="sr-only flow-status">${esc(flowStatusLabels[status]||status)}. </span><small class="flow-description"><span class="flow-request"><b class="flow-method"></b><span class="flow-endpoint"></span></span><span class="flow-result"><span class="flow-http-status"><span class="flow-http-symbol" aria-hidden="true"></span><span class="flow-http-label"></span></span><span class="flow-duration"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg><span></span></span></span><span class="flow-decision" hidden></span></small></div>`;}
-function updateFlowElement(item){
-  const el=item.element,data=item.data;if(!el)return;
-  if(el.dataset.status!==data.status){
-    el.classList.remove('active','alert','blocked','pending');el.classList.add(flowClass(data.status));
-    el.dataset.status=data.status;el.querySelector('.flow-dot').innerHTML=flowSymbol(data.status);
+function shortenPath(path,max=44){
+  if(!path)return '';
+  const clean=String(path).replace(/^\/api\/v1/,'/v1').replace(/^\/external/,'/ext');
+  return clean.length>max?clean.slice(0,max-1)+'…':clean;
+}
+function buildCallTree(rawEvents){
+  const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+  const events=[...new Map((rawEvents||[]).filter(call=>{
+    const meta=call.response?.meta||call;
+    return call.formato==='HTTP_CALL_V1'&&(!flowContext||call.interacao_id===flowContext.interaction)&&validId(call.call_id)&&
+      (!flowContext||!meta.sessao_id||meta.sessao_id===flowContext.session);
+  }).map(call=>[call.call_id,call])).values()].sort((a,b)=>a.ordem_inicio-b.ordem_inicio);
+  const byId=new Map(events.map(c=>[c.call_id,c]));
+  const children=new Map();
+  const roots=[];
+  for(const call of events){
+    const pid=call.parent_call_id&&byId.has(call.parent_call_id)&&call.parent_call_id!==call.call_id?call.parent_call_id:null;
+    if(pid){if(!children.has(pid))children.set(pid,[]);children.get(pid).push(call);}
+    else roots.push(call);
   }
-  el.dataset.callId=data.key;el.dataset.parentCallId=data.parent||'';
-  el.style.removeProperty('margin-left');
-  el.setAttribute('role','button');el.tabIndex=0;
-  const call=data.call||{},status=call.estado==='INICIADO'?'Em andamento':httpStatusLabel(call.status_http);
-  const duration=httpDurationLabel(call.duracao_ms),denied=call.response?.motor_decisao?.resultado==='NEGADO';
-  const isExternal=Boolean(call.origem_api?.startsWith('EXTERNA')||call.response?.meta?.origem_api?.startsWith('EXTERNA')||call.endpoint?.startsWith('/external/'));
-  const extEntity=call.entidade_externa||call.response?.meta?.entidade_externa||(isExternal?'Externo':'');
-  el.classList.toggle('is-external',isExternal);
-  const extTag=el.querySelector('.flow-external-tag');
-  extTag.hidden=!isExternal;
-  extTag.textContent=isExternal?`↗ EXTERNO · ${extEntity}`:'';
-  const parent=data.linkedParent&&flowPresentation.items.get(data.linkedParent)?.data.call;
-  const relationship=parent?`Chamada por ${parent.metodo} ${parent.endpoint}`:call.servico_origem==='app'?'Chamada iniciada pelo App':'Chamador não disponível nesta captura';
-  el.setAttribute('aria-label',`Inspecionar ${data.title}${isExternal?' · Externo '+extEntity:''} · ${call.metodo||''} ${call.endpoint||''} · ${status} · ${duration}${denied?' · Decisão NEGADO':''} · ${relationship}`);
-  el.querySelector('.flow-label').textContent=data.title;
-  el.querySelector('.flow-status').textContent=(flowStatusLabels[data.status]||data.status)+'. ';
-  // Os badges mostram os mesmos campos da chamada real, sem tempos ou status ilustrativos.
-  el.querySelector('.flow-method').textContent=call.metodo||'';
-  el.querySelector('.flow-endpoint').textContent=call.endpoint||'';
-  el.querySelector('.flow-http-label').textContent=status;
-  el.querySelector('.flow-http-symbol').innerHTML=flowSymbol(data.status);
-  el.querySelector('.flow-duration span').textContent=duration;
-  el.querySelector('.flow-decision').hidden=!denied;
-  el.querySelector('.flow-decision').textContent=denied?'Decisão NEGADO':'';
+  return {events,byId,children,roots};
 }
-function revealFlowItem(item,animate){
-  const holder=document.createElement('div');holder.innerHTML=flowBlock(item.data.title,item.data.description,item.data.status);
-  item.element=holder.firstElementChild;item.element.dataset.step=item.data.key;
-  if(animate)item.element.classList.add('entering');
-  const index=flowPresentation.order.indexOf(item.data.key);
-  const next=flowPresentation.order.slice(index+1).map(key=>flowPresentation.items.get(key)?.element).find(Boolean);
-  $('#flow-blocks').insertBefore(item.element,next||null);
-  updateFlowElement(item);
-  flowResize.observe(item.element);drawFlowConnections();
-  flowPresentation.lastReveal=performance.now();
-}
-function scheduleFlow(){
-  if(!flowContext)return;
-  const pending=()=>flowPresentation.order.map(key=>flowPresentation.items.get(key)).filter(item=>item&&!item.element);
-  if(flowMotion.matches){cancelFlowTimer();pending().forEach(item=>revealFlowItem(item,false));return;}
-  if(flowPresentation.timer!==null||!pending().length)return;
-  if(flowPresentation.lastReveal===null){revealFlowItem(pending()[0],true);}
-  if(!pending().length)return;
-  const generation=flowContext.id;
-  const delay=Math.max(0,flowPresentation.lastReveal+FLOW_STEP_DELAY_MS-performance.now());
-  flowPresentation.timer=setTimeout(()=>{
-    flowPresentation.timer=null;
-    if(flowContext?.id!==generation)return;
-    const item=pending()[0];if(item)revealFlowItem(item,true);
-    scheduleFlow();
-  },delay);
-}
-function reconcileFlow(model){
-  const wanted=new Set(model.map(item=>item.key));
-  for(const [key,item] of flowPresentation.items)if(!wanted.has(key)){if(item.element)flowResize.unobserve(item.element);item.element?.remove();flowPresentation.items.delete(key);}
-  flowPresentation.order=model.map(item=>item.key);
-  for(const data of model){
-    const item=flowPresentation.items.get(data.key)||{element:null};
-    item.data=data;flowPresentation.items.set(data.key,item);
+function matchTopologyId(call,topology){
+  if(!call||!topology)return null;
+  const pathname=String(call.endpoint||'').split('?')[0];
+  const actual=pathname.split('/');
+  const pool=[...(topology.endpoints_internos||[]),...(topology.endpoints_externos||[])];
+  for(const ep of pool){
+    if(ep.metodo!==call.metodo)continue;
+    const parts=ep.path.split('/');
+    if(parts.length!==actual.length)continue;
+    if(parts.every((part,i)=>/^\{[^}]+\}$/.test(part)?actual[i].length>0:part===actual[i]))return ep.id;
   }
-  // Primeiro atualizar todos os dados; filhos também recebem a descrição do pai que chegou depois.
-  for(const item of flowPresentation.items.values())updateFlowElement(item);
-  scheduleFlow();
-  let next=null;
-  for(const key of [...flowPresentation.order].reverse()){
-    const el=flowPresentation.items.get(key)?.element;if(!el)continue;
-    if(el.nextElementSibling!==next)$('#flow-blocks').insertBefore(el,next);
-    next=el;
+  return null;
+}
+function updateDiagramMetrics(events){
+  const el=$('#diagram-metrics');if(!el)return;
+  if(!events.length){el.textContent='Aguardando interação no simulador';return;}
+  const extCount=events.filter(isExternalCall).length;
+  const tables=new Set();let totalSql=0;
+  for(const c of events){
+    for(const t of (c.tabelas_tocadas||[]))tables.add(t.tabela);
+    totalSql+=(c.operacoes_banco||[]).length;
   }
-  drawFlowConnections();
+  const root=events.find(c=>!c.parent_call_id)||events[0];
+  const totalMs=root?.duracao_ms!=null?`${Math.round(root.duracao_ms)} ms`:'…';
+  el.textContent=`${events.length} endpoint${events.length===1?'':'s'} · ${extCount} externa${extCount===1?'':'s'} · ${tables.size} tabela${tables.size===1?'':'s'} (${totalSql} SQL) · ${totalMs}`;
+}
+function renderSequenceDiagram(){
+  const canvas=$('#sequence-canvas');if(!canvas)return;
+  const {events,children,roots}=buildCallTree(state.events);
+  updateDiagramMetrics(events);
+  if(!events.length){
+    const channelName=state.viewMode==='web'?'Agência Web':'App Banestes';
+    canvas.innerHTML=`
+      <div class="seq-empty">
+        <h3>Diagrama de ida e volta pronto</h3>
+        <p>Execute qualquer ação no simulador (<strong>Entrar</strong>, <strong>Pix</strong>, <strong>Painel de Dívidas</strong>, <strong>Empréstimos</strong> ou <strong>Disparar oferta</strong>) para visualizar todos os endpoints chamados até as tabelas reais do SQLite e o retorno completo.</p>
+        <div class="seq-empty-lanes" aria-hidden="true">
+          <div class="seq-empty-lane">${esc(channelName)}<small>Origem da ação</small></div>
+          <div class="seq-empty-lane">API Interna<small>/api/v1/*</small></div>
+          <div class="seq-empty-lane is-ext">APIs Externas<small>Caixa · Receita · Bacen</small></div>
+          <div class="seq-empty-lane is-db">Banco SQLite<small>25 tabelas reais</small></div>
+        </div>
+        <button type="button" class="seq-empty-cta" data-diagram-tab="map">Explorar Mapa Completo de Endpoints →</button>
+      </div>`;
+    return;
+  }
+  const steps=[],activations=[];
+  function emitCall(call,callerLane){
+    const ext=isExternalCall(call);
+    const destLane=ext?2:1;
+    const goIdx=steps.length;
+    const extTag=ext&&call.entidade_externa?`[${call.entidade_externa}] `:'';
+    steps.push({
+      direction:'go',kind:ext?'ext':'req',from:callerLane,to:destLane,
+      label:`${call.metodo} ${shortenPath(call.endpoint,ext?46:52)}`,
+      sublabel:extTag?extTag.trim():'',
+      title:`IDA · ${call.metodo} ${call.endpoint}`,
+      callId:call.call_id,call
+    });
+    for(const child of (children.get(call.call_id)||[]))emitCall(child,destLane);
+    const sqlOps=call.operacoes_banco||[];
+    const touched=call.tabelas_tocadas||[];
+    if(touched.length){
+      const hasWrite=touched.some(t=>t.escritas>0);
+      const verbs=[...new Set(sqlOps.map(o=>o.operacao))].join('/');
+      const names=touched.map(t=>t.tabela);
+      const tablePreview=names.length<=3?names.join(', '):`${names.slice(0,3).join(', ')} (+${names.length-3})`;
+      steps.push({
+        direction:'go',kind:hasWrite?'sql-w':'sql-r',from:destLane,to:3,
+        label:`${verbs||'SQL'} · ${tablePreview}`,
+        sublabel:'',
+        title:`IDA SQL · ${sqlOps.length} query(s) em ${names.join(', ')}`,
+        callId:call.call_id,call
+      });
+      const writes=touched.reduce((s,t)=>s+t.escritas,0);
+      const reads=touched.reduce((s,t)=>s+t.leituras,0);
+      steps.push({
+        direction:'back',kind:'ret-ok',from:3,to:destLane,
+        label:writes?`COMMIT · ${writes} escrita${writes===1?'':'s'} / ${reads} leitura${reads===1?'':'s'}`:`OK · ${reads} leitura${reads===1?'':'s'} (${touched.length} tab.)`,
+        sublabel:'',
+        title:`VOLTA SQL · ${sqlOps.length} operação(ões) concluída(s)`,
+        callId:call.call_id,call
+      });
+    }
+    const isErr=call.status_http>=400;
+    const statusText=call.estado==='INICIADO'?'Em andamento…':`HTTP ${call.status_http}${httpDescriptions[call.status_http]?' '+httpDescriptions[call.status_http]:''}`;
+    const decision=call.response?.dados?.decisao||call.response?.erro?.codigo;
+    const backLabel=`${statusText} · ${httpDurationLabel(call.duracao_ms)}${decision&&isErr?' · '+decision:decision==='SUPRIMIR'||decision==='ALERTAR'?' · '+decision:''}`;
+    const backIdx=steps.length;
+    steps.push({
+      direction:'back',kind:isErr?'ret-err':'ret-ok',from:destLane,to:callerLane,
+      label:backLabel,sublabel:'',
+      title:`VOLTA · ${call.metodo} ${call.endpoint} → ${backLabel}`,
+      callId:call.call_id,call
+    });
+    activations.push({lane:destLane,start:goIdx,end:backIdx,ext,isErr});
+  }
+  for(const root of roots)emitCall(root,0);
+
+  const hasExt=events.some(isExternalCall);
+  const W=1080,laneX=[118,430,740,975];
+  const topY=68,rowH=48,bottomPad=34;
+  const totalH=topY+steps.length*rowH+bottomPad+30;
+  const channelTitle=state.viewMode==='web'?'Agência Web':'App Banestes';
+  const lanes=[
+    {x:laneX[0],title:channelTitle,sub:'Canal do cliente',bg:'#eef4ff',stroke:'#0052e0',fg:'#0800ce',dim:false},
+    {x:laneX[1],title:'API Interna',sub:'/api/v1/* · FastAPI',bg:'#eef4ff',stroke:'#0052e0',fg:'#0800ce',dim:false},
+    {x:laneX[2],title:'APIs Externas',sub:'Caixa · Receita · Bacen',bg:'#f5f0ff',stroke:'#7c3aed',fg:'#5b21b6',dim:!hasExt},
+    {x:laneX[3],title:'Banco SQLite',sub:'25 tabelas reais',bg:'#eaf9f6',stroke:'#0f766e',fg:'#0f766e',dim:false},
+  ];
+  const colors={
+    req:{stroke:'#0052e0',bg:'#e8f0ff',fg:'#082a7a',marker:'arrow-req'},
+    ext:{stroke:'#7c3aed',bg:'#f3ebff',fg:'#4c1d95',marker:'arrow-ext'},
+    'sql-r':{stroke:'#0f766e',bg:'#e6f7f5',fg:'#0b524c',marker:'arrow-sql-r'},
+    'sql-w':{stroke:'#d97706',bg:'#fff4df',fg:'#92400e',marker:'arrow-sql-w'},
+    'ret-ok':{stroke:'#059669',bg:'#e8f9ef',fg:'#065f46',marker:'arrow-ret-ok'},
+    'ret-err':{stroke:'#dc2626',bg:'#ffecea',fg:'#991b1b',marker:'arrow-ret-err'},
+  };
+  const markers=Object.entries(colors).map(([k,c])=>`<marker id="${c.marker}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="${c.stroke}"/></marker>`).join('');
+  const laneHeaders=lanes.map(l=>`
+    <g opacity="${l.dim?0.48:1}">
+      <line x1="${l.x}" y1="${topY-8}" x2="${l.x}" y2="${totalH-26}" stroke="${l.stroke}" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="5 5"/>
+      <rect x="${l.x-82}" y="10" width="164" height="46" rx="11" fill="${l.bg}" stroke="${l.stroke}" stroke-width="1.6"/>
+      <text x="${l.x}" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="${l.fg}">${esc(l.title)}</text>
+      <text x="${l.x}" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${esc(l.sub)}</text>
+      <rect x="${l.x-54}" y="${totalH-26}" width="108" height="20" rx="6" fill="${l.bg}" stroke="${l.stroke}" stroke-opacity="0.5" stroke-width="1"/>
+      <text x="${l.x}" y="${totalH-13}" text-anchor="middle" font-size="10" font-weight="800" fill="${l.fg}">${esc(l.title)}</text>
+    </g>`).join('');
+
+  const actBars=activations.map(a=>{
+    const x=laneX[a.lane]-6;
+    const y1=topY+a.start*rowH+18;
+    const y2=topY+a.end*rowH+28;
+    const fill=a.isErr?'#fecaca':a.ext?'#ddd6fe':'#bfdbfe';
+    const stroke=a.isErr?'#dc2626':a.ext?'#7c3aed':'#0052e0';
+    return `<rect x="${x}" y="${y1}" width="12" height="${Math.max(16,y2-y1)}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>`;
+  }).join('');
+
+  const stepSVG=steps.map((s,idx)=>{
+    const y=topY+idx*rowH+26;
+    const c=colors[s.kind]||colors.req;
+    const dashed=s.direction==='back'?'stroke-dasharray="6 4"':'';
+    const x1=laneX[s.from],x2=laneX[s.to];
+    const num=`#${idx+1}`;
+    if(s.from===s.to){
+      const loopX=x1+50,pillX=loopX+8;
+      const text=s.label.length>46?s.label.slice(0,45)+'…':s.label;
+      const pillW=Math.min(310,Math.max(120,text.length*6.1+34));
+      return `
+        <g class="seq-step" role="button" tabindex="0" data-call-id="${esc(s.callId)}" data-endpoint="${esc(s.call.endpoint||'')}" data-direction="${esc(s.direction)}" data-step-kind="${esc(s.kind)}" aria-label="${esc(s.title)}">
+          <title>${esc(s.title)} (clique para detalhes JSON + SQL)</title>
+          <path d="M ${x1+6} ${y-8} H ${loopX} V ${y+8} H ${x1+10}" fill="none" stroke="${c.stroke}" stroke-width="2.1" ${dashed} marker-end="url(#${c.marker})"/>
+          <rect class="seq-pill-bg" x="${pillX}" y="${y-12}" width="${pillW}" height="24" rx="7" fill="${c.bg}" stroke="${c.stroke}" stroke-width="1.1"/>
+          <text x="${pillX+8}" y="${y+3}" font-size="10.5" font-weight="800" fill="${c.fg}" font-family="Consolas,monospace">${esc(num+' '+text)}</text>
+        </g>`;
+    }
+    const goingRight=x2>x1;
+    const startX=goingRight?x1+8:x1-8;
+    const endX=goingRight?x2-10:x2+10;
+    const midX=(startX+endX)/2;
+    const span=Math.abs(endX-startX);
+    const maxChars=Math.max(26,Math.floor((span-18)/5.9));
+    const text=s.label.length>maxChars?s.label.slice(0,maxChars-1)+'…':s.label;
+    const pillW=Math.min(span-8,Math.max(115,text.length*5.9+34));
+    const pillX=midX-pillW/2;
+    return `
+      <g class="seq-step" role="button" tabindex="0" data-call-id="${esc(s.callId)}" data-endpoint="${esc(s.call.endpoint||'')}" data-direction="${esc(s.direction)}" data-step-kind="${esc(s.kind)}" aria-label="${esc(s.title)}">
+        <title>${esc(s.title)} (clique para detalhes JSON + SQL)</title>
+        <line x1="${startX}" y1="${y+5}" x2="${endX}" y2="${y+5}" stroke="${c.stroke}" stroke-width="2.2" ${dashed} marker-end="url(#${c.marker})"/>
+        <rect class="seq-pill-bg" x="${pillX}" y="${y-19}" width="${pillW}" height="21" rx="6" fill="${c.bg}" stroke="${c.stroke}" stroke-width="1.1"/>
+        <text x="${midX}" y="${y-5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c.fg}" font-family="Consolas,monospace">${esc(num+' '+text)}</text>
+      </g>`;
+  }).join('');
+
+  canvas.innerHTML=`<svg id="seq-svg" class="seq-svg" viewBox="0 0 ${W} ${totalH}" role="img" aria-label="Diagrama de sequência de ida e volta dos endpoints até o banco SQLite"><defs>${markers}</defs>${laneHeaders}${actBars}${stepSVG}</svg>`;
 }
 
-function clearFlowConnections(){
-  cancelAnimationFrame(flowConnections.frame);flowConnections.frame=null;
-  for(const item of flowPresentation.items.values())if(item.element)flowResize.unobserve(item.element);
-  flowConnections.svg?.remove();flowConnections.svg=null;flowConnections.edges.clear();
-}
-function queueFlowConnections(){
-  if(!flowContext||flowConnections.frame!==null)return;
-  const generation=flowContext.id;
-  flowConnections.frame=requestAnimationFrame(()=>{
-    flowConnections.frame=null;if(flowContext?.id===generation)drawFlowConnections();
-  });
-}
-function drawFlowConnections(){
-  const items=flowPresentation.order.map(key=>flowPresentation.items.get(key)).filter(item=>item?.element?.isConnected);
-  const visible=new Map(items.map(item=>[item.data.key,item]));
-  const edges=items.filter(item=>visible.has(item.data.linkedParent));
-  if(!edges.length){flowConnections.svg?.remove();flowConnections.svg=null;flowConnections.edges.clear();return;}
-  const root=$('#flow-blocks'),ns='http://www.w3.org/2000/svg';
-  const node=(name,attributes)=>{const el=document.createElementNS(ns,name);for(const [key,value] of Object.entries(attributes))el.setAttribute(key,value);return el;};
-  const set=(el,name,value)=>{if(el.getAttribute(name)!==String(value))el.setAttribute(name,value);};
-  if(!flowConnections.svg){
-    flowConnections.svg=node('svg',{'class':'flow-connections','aria-hidden':'true',focusable:'false'});
-    root.prepend(flowConnections.svg);
-  }
-  // Coordenadas de layout acompanham o conteúdo rolável; não dependem da posição da janela.
-  const width=root.clientWidth,height=Math.max(...items.map(item=>item.element.offsetTop+item.element.offsetHeight))+6;
-  set(flowConnections.svg,'width',width);set(flowConnections.svg,'height',height);
-  set(flowConnections.svg,'viewBox',`0 0 ${width} ${height}`);
-  const depth=Math.max(...edges.map(item=>visible.get(item.data.linkedParent).data.depth),0);
-  const wanted=new Set();
-  for(const child of edges){
-    const parent=visible.get(child.data.linkedParent),key=parent.data.key+':'+child.data.key;wanted.add(key);
-    let group=flowConnections.edges.get(key);
-    if(!group){
-      group=node('g',{'data-parent-call-id':parent.data.key,'data-child-call-id':child.data.key});
-      group.append(node('title',{}),node('path',{'class':'flow-edge'}),node('circle',{'class':'flow-edge-origin',r:'2.5'}),node('path',{'class':'flow-edge-arrow'}));
-      flowConnections.svg.append(group);flowConnections.edges.set(key,group);
+function getActiveTopologyState(){
+  const topo=state.diagram.topology;
+  const activeEndpoints=new Map();
+  const activeTables=new Map();
+  const activeEdges=new Set();
+  const {events,byId}=buildCallTree(state.events);
+  const channelId=state.viewMode==='web'?'AGENCIA_WEB':'APP_MOBILE';
+  if(!topo||!events.length)return {activeEndpoints,activeTables,activeEdges,channelId:null,hasEvents:false};
+  for(const call of events){
+    const tid=matchTopologyId(call,topo);
+    if(tid){
+      activeEndpoints.set(tid,{call,status:call.status_http,isErr:call.status_http>=400,isExternal:isExternalCall(call)});
+      if(!call.parent_call_id)activeEdges.add(`CH:${channelId}->EP:${tid}`);
+      else{
+        const parent=byId.get(call.parent_call_id);
+        const ptid=matchTopologyId(parent,topo);
+        if(ptid)activeEdges.add(`EP:${ptid}->EP:${tid}`);
+      }
+      for(const t of (call.tabelas_tocadas||[])){
+        const prev=activeTables.get(t.tabela)||{leituras:0,escritas:0};
+        prev.leituras+=t.leituras;prev.escritas+=t.escritas;
+        activeTables.set(t.tabela,prev);
+        activeEdges.add(`EP:${tid}->TB:${t.tabela}:${t.escritas>0?'W':'R'}`);
+      }
     }
-    const x=child.element.offsetLeft-2,px=parent.element.offsetLeft-2;
-    const y=child.element.offsetTop+27,py=parent.element.offsetTop+27;
-    // Trilhos de ancestrais ficam mais externos: um ramo passa ao lado dos irmãos, não por seus marcadores.
-    const rail=5+(x-13)*(parent.data.depth/(depth+1));
-    const title=`${parent.data.call.metodo} ${parent.data.call.endpoint} → ${child.data.call.metodo} ${child.data.call.endpoint}`;
-    if(group.children[0].textContent!==title)group.children[0].textContent=title;
-    set(group.children[1],'d',`M ${px} ${py} H ${rail} V ${y} H ${x-4}`);
-    set(group.children[2],'cx',px);set(group.children[2],'cy',py);
-    set(group.children[3],'d',`M ${x-6} ${y-3.5} L ${x} ${y} L ${x-6} ${y+3.5} Z`);
   }
-  for(const [key,group] of flowConnections.edges)if(!wanted.has(key)){group.remove();flowConnections.edges.delete(key);}
+  return {activeEndpoints,activeTables,activeEdges,channelId,hasEvents:true};
 }
-const serviceLabels={app:'App',entrada:'Entrada',clientes:'Clientes',contas:'Contas',pix:'Pix',cartoes:'Cartões',emprestimos:'Empréstimos',painel_dividas:'Painel de Dívidas',suitability:'Suitability',ofertas:'Orquestrador de Ofertas',notificacoes:'Notificações',preferencias:'Preferências de Ofertas',autorizacoes:'Autorizações',demo:'Demo',externa_caixa:'Caixa · FGTS',externa_receita:'Receita Federal · IRPF',externa_open_finance:'Open Finance · Bacen',externa_scr:'SCR · Bacen',externa_spi:'SPI · Bacen'};
-function flowCallTitle(call){const dest=serviceLabels[call.servico_destino]||call.servico_destino;return call.servico_origem==='app'?dest:`${serviceLabels[call.servico_origem]||call.servico_origem} → ${dest}`;}
-function projectHTTPFlow(){
-  const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
-  const events=[...new Map(state.events.filter(call=>{
-    const meta=call.response?.meta||call;
-    return call.formato==='HTTP_CALL_V1'&&call.interacao_id===flowContext.interaction&&validId(call.call_id)&&
-      (!meta.sessao_id||meta.sessao_id===flowContext.session)&&(!meta.conta_id||meta.conta_id===flowContext.account);
-  }).map(call=>[call.call_id,call])).values()].sort((a,b)=>a.ordem_inicio-b.ordem_inicio);
-  const byId=new Map(events.map(call=>[call.call_id,call])),parents=new Map(),ordered=[];
-  for(const call of events){
-    const parent=byId.get(call.parent_call_id);
-    if(parent&&parent!==call&&call.servico_origem!=='app'&&parent.servico_destino===call.servico_origem)parents.set(call.call_id,parent.call_id);
+
+function computeSelectionHighlight(topo){
+  const selEp=state.diagram.selectedEndpoint,selTb=state.diagram.selectedTable;
+  if(!topo||(!selEp&&!selTb))return null;
+  const eps=new Set(),tables=new Set(),channels=new Set(),edges=new Set();
+  const all=[...(topo.endpoints_internos||[]),...(topo.endpoints_externos||[])];
+  const byId=new Map(all.map(e=>[e.id,e]));
+  if(selEp&&byId.has(selEp)){
+    const visit=(id,seen=new Set())=>{
+      if(seen.has(id))return;seen.add(id);eps.add(id);
+      const ep=byId.get(id);if(!ep)return;
+      for(const ch of (ep.canais||[])){channels.add(ch);edges.add(`CH:${ch}->EP:${id}`);}
+      for(const child of (ep.chama_endpoints||[])){edges.add(`EP:${id}->EP:${child}`);visit(child,seen);}
+      for(const t of (ep.tabelas_leitura||[])){tables.add(t);edges.add(`EP:${id}->TB:${t}:R`);}
+      for(const t of (ep.tabelas_escrita||[])){tables.add(t);edges.add(`EP:${id}->TB:${t}:W`);}
+    };
+    visit(selEp);
+    for(const ep of all){
+      if((ep.chama_endpoints||[]).includes(selEp)){
+        eps.add(ep.id);edges.add(`EP:${ep.id}->EP:${selEp}`);
+        for(const ch of (ep.canais||[])){channels.add(ch);edges.add(`CH:${ch}->EP:${ep.id}`);}
+      }
+    }
+  }else if(selTb){
+    tables.add(selTb);
+    for(const ep of all){
+      const r=(ep.tabelas_leitura||[]).includes(selTb);
+      const w=(ep.tabelas_escrita||[]).includes(selTb);
+      if(r||w){
+        eps.add(ep.id);
+        edges.add(`EP:${ep.id}->TB:${selTb}:${w?'W':'R'}`);
+        for(const ch of (ep.canais||[])){channels.add(ch);edges.add(`CH:${ch}->EP:${ep.id}`);}
+        for(const parent of all){
+          if((parent.chama_endpoints||[]).includes(ep.id)){
+            eps.add(parent.id);edges.add(`EP:${parent.id}->EP:${ep.id}`);
+            for(const ch of (parent.canais||[])){channels.add(ch);edges.add(`CH:${ch}->EP:${parent.id}`);}
+          }
+        }
+      }
+    }
   }
-  // Um trace parcial ou malformado nunca deve causar recursão infinita nem inventar uma raiz chamadora.
-  const checked=new Map();
-  for(const call of events){
-    const path=[],seen=new Set();let id=call.call_id;
-    while(parents.has(id)&&!checked.has(id)&&!seen.has(id)){seen.add(id);path.push(id);id=parents.get(id);}
-    const valid=!seen.has(id)&&checked.get(id)!==false;
-    for(const key of path)checked.set(key,valid);
-  }
-  for(const [key,valid] of checked)if(!valid)parents.delete(key);
-  const children=new Map();for(const call of events){const parent=parents.get(call.call_id)||null;if(!children.has(parent))children.set(parent,[]);children.get(parent).push(call);}
-  const stack=(children.get(null)||[]).map(call=>({call,depth:0})).reverse();
-  while(stack.length){
-    const {call,depth}=stack.pop();
-    const status=call.estado==='INICIADO'?'EM_ANDAMENTO':call.status_http>=400||call.erro_transporte?'BLOQUEADO':'PASSOU';
-    const transport=call.status_http===null?(call.erro_transporte?'Sem resposta HTTP · '+call.erro_transporte:'Em andamento'):'HTTP '+call.status_http+' · '+call.duracao_ms+' ms';
-    const decision=call.response?.motor_decisao?.resultado==='NEGADO'?' · Decisão NEGADO':'';
-    ordered.push({key:call.call_id,parent:call.parent_call_id,linkedParent:parents.get(call.call_id)||null,depth,status,
-      title:flowCallTitle(call),
-      description:`${call.metodo} ${call.endpoint} · ${transport}${decision}`,call});
-    for(const child of [...(children.get(call.call_id)||[])].reverse())stack.push({call:child,depth:depth+1});
-  }
-  return ordered;
+  return {eps,tables,channels,edges};
 }
-function paintLocalFlow(){
-  reconcileFlow([]);
+
+function renderTopologyMap(){
+  const topo=state.diagram.topology;
+  const stage=$('#map-stage');if(!stage)return;
+  if(!topo){
+    $('#map-col-internal').innerHTML='<p class="hint">Carregando topologia de endpoints e tabelas…</p>';
+    return;
+  }
+  const domains=['TODOS',...new Set((topo.endpoints_internos||[]).map(e=>e.dominio))];
+  $('#map-domains').innerHTML=domains.map(d=>`<button type="button" class="map-domain-chip ${state.diagram.domain===d?'is-active':''}" data-map-domain="${esc(d)}">${esc(d==='TODOS'?'Todos ('+topo.totais.endpoints_internos+')':d)}</button>`).join('');
+  const live=getActiveTopologyState();
+  const sel=computeSelectionHighlight(topo);
+  const onlyActive=state.diagram.onlyActive&&live.hasEvents;
+  $('#map-only-active').setAttribute('aria-pressed',String(onlyActive));
+  $('#map-clear-selection').hidden=!(state.diagram.selectedEndpoint||state.diagram.selectedTable);
+
+  const query=(state.diagram.search||'').trim().toLowerCase();
+  const matchesQuery=text=>!query||String(text).toLowerCase().includes(query);
+
+  const hasHighlight=Boolean(sel||live.hasEvents);
+  stage.classList.toggle('has-highlight',hasHighlight);
+  const isEpHit=id=>sel?sel.eps.has(id):live.activeEndpoints.has(id);
+  const isTbHit=tb=>sel?sel.tables.has(tb):live.activeTables.has(tb);
+  const isChHit=ch=>sel?sel.channels.has(ch):live.channelId===ch;
+
+  $('#map-col-channels').innerHTML=`<div class="map-col-title">1. Canais</div>`+(topo.canais||[]).map(c=>`
+    <div class="map-node is-channel ${isChHit(c.id)?'is-hit':''}" data-map-channel="${esc(c.id)}">
+      <strong>${esc(c.nome)}</strong>
+      <small>${esc(c.descricao)}</small>
+    </div>`).join('');
+
+  const filteredInternal=(topo.endpoints_internos||[]).filter(ep=>{
+    if(state.diagram.domain!=='TODOS'&&ep.dominio!==state.diagram.domain)return false;
+    if(onlyActive&&!live.activeEndpoints.has(ep.id))return false;
+    if(query&&!(matchesQuery(ep.id)||matchesQuery(ep.resumo)||ep.tabelas_leitura.some(matchesQuery)||ep.tabelas_escrita.some(matchesQuery)))return false;
+    return true;
+  });
+  const groupedInt=new Map();
+  for(const ep of filteredInternal){if(!groupedInt.has(ep.dominio))groupedInt.set(ep.dominio,[]);groupedInt.get(ep.dominio).push(ep);}
+  $('#map-col-internal').innerHTML=`<div class="map-col-title">2. API Interna (${filteredInternal.length}/${topo.totais.endpoints_internos})</div>`+[...groupedInt.entries()].map(([dom,list])=>`
+    <div class="map-group">
+      <div class="map-group-title">${esc(dom)}</div>
+      ${list.map(ep=>{
+        const hitInfo=live.activeEndpoints.get(ep.id);
+        const badge=hitInfo?`<span class="map-badge ${hitInfo.isErr?'err':'ok'}">${esc(hitInfo.status)}</span>`:'';
+        return `<button type="button" class="map-node ${isEpHit(ep.id)?'is-hit':''} ${state.diagram.selectedEndpoint===ep.id?'is-selected':''}" data-map-endpoint="${esc(ep.id)}" title="${esc(ep.resumo)}"><span class="map-method ${esc(ep.metodo)}">${esc(ep.metodo)}</span><span class="map-path">${esc(ep.path.replace(/^\/api\/v1/,''))}</span>${badge}</button>`;
+      }).join('')}
+    </div>`).join('')||'<p class="hint">Nenhum endpoint corresponde ao filtro.</p>';
+
+  const filteredExt=(topo.endpoints_externos||[]).filter(ep=>{
+    if(onlyActive&&!live.activeEndpoints.has(ep.id))return false;
+    if(query&&!(matchesQuery(ep.id)||matchesQuery(ep.entidade)||ep.tabelas_leitura.some(matchesQuery)))return false;
+    return true;
+  });
+  $('#map-col-external').innerHTML=`<div class="map-col-title">3. APIs Externas (${filteredExt.length}/${topo.totais.endpoints_externos})</div><div class="map-group">`+(filteredExt.map(ep=>{
+    const hitInfo=live.activeEndpoints.get(ep.id);
+    const badge=hitInfo?`<span class="map-badge ${hitInfo.isErr?'err':'ok'}">${esc(hitInfo.status)}</span>`:'';
+    return `<button type="button" class="map-node is-external ${isEpHit(ep.id)?'is-hit':''} ${state.diagram.selectedEndpoint===ep.id?'is-selected':''}" data-map-endpoint="${esc(ep.id)}" title="${esc(ep.entidade+' — '+ep.resumo)}"><span class="map-method ${esc(ep.metodo)}">${esc(ep.metodo)}</span><span class="map-path">${esc(ep.entidade)}<br><small style="font-weight:500;color:#5b21b6">${esc(ep.path.replace(/^\/external/,''))}</small></span>${badge}</button>`;
+  }).join('')||'<p class="hint">Sem externas neste filtro.</p>')+'</div>';
+
+  $('#map-col-db').innerHTML=`<div class="map-col-title">4. Banco SQLite (${topo.totais.tabelas_banco} tabelas)</div>`+(topo.camadas_banco||[]).map(g=>{
+    const tables=g.tabelas.filter(t=>{
+      if(onlyActive&&!live.activeTables.has(t))return false;
+      if(query&&!matchesQuery(t)&&!filteredInternal.some(ep=>ep.tabelas_leitura.includes(t)||ep.tabelas_escrita.includes(t))&&!filteredExt.some(ep=>ep.tabelas_leitura.includes(t)||ep.tabelas_escrita.includes(t)))return false;
+      return true;
+    });
+    if(!tables.length)return '';
+    return `<div class="map-group"><div class="map-group-title" style="color:${esc(g.cor)}">${esc(g.nome)}</div>${tables.map(t=>{
+      const th=live.activeTables.get(t);
+      const writeHit=Boolean(th&&th.escritas>0);
+      const badges=[];
+      if(th?.leituras)badges.push(`<span class="map-badge read">${th.leituras}R</span>`);
+      if(th?.escritas)badges.push(`<span class="map-badge write">${th.escritas}W</span>`);
+      return `<button type="button" class="map-node is-table ${isTbHit(t)?'is-hit':''} ${writeHit?'is-write-hit':''} ${state.diagram.selectedTable===t?'is-selected':''}" data-map-table="${esc(t)}"><span>${esc(t)}</span><span>${badges.join(' ')}</span></button>`;
+    }).join('')}</div>`;
+  }).join('');
+
+  queueMapEdges();
 }
+
+function queueMapEdges(){
+  if(state.diagram.tab!=='map')return;
+  if(mapEdgesFrame!==null)cancelAnimationFrame(mapEdgesFrame);
+  mapEdgesFrame=requestAnimationFrame(()=>{mapEdgesFrame=null;drawMapEdges();});
+}
+
+function drawMapEdges(){
+  const svg=$('#map-edges-svg'),stage=$('#map-stage'),topo=state.diagram.topology;
+  if(!svg||!stage||!topo||state.diagram.tab!=='map')return;
+  const rect=stage.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  svg.setAttribute('viewBox',`0 0 ${stage.scrollWidth} ${stage.scrollHeight}`);
+  svg.setAttribute('width',stage.scrollWidth);
+  svg.setAttribute('height',stage.scrollHeight);
+
+  const pos=(el)=>{
+    const r=el.getBoundingClientRect();
+    return {
+      left:r.left-rect.left+stage.scrollLeft,
+      right:r.right-rect.left+stage.scrollLeft,
+      cy:(r.top+r.bottom)/2-rect.top+stage.scrollTop,
+    };
+  };
+  const chEls=new Map([...stage.querySelectorAll('[data-map-channel]')].map(el=>[el.dataset.mapChannel,pos(el)]));
+  const epEls=new Map([...stage.querySelectorAll('[data-map-endpoint]')].map(el=>[el.dataset.mapEndpoint,pos(el)]));
+  const tbEls=new Map([...stage.querySelectorAll('[data-map-table]')].map(el=>[el.dataset.mapTable,pos(el)]));
+
+  const live=getActiveTopologyState();
+  const sel=computeSelectionHighlight(topo);
+  const activeSet=sel?sel.edges:live.activeEdges;
+  const paths=[];
+  const curve=(x1,y1,x2,y2,dy=0)=>{
+    const dx=Math.max(26,Math.abs(x2-x1)*0.45);
+    return `M ${x1} ${y1+dy} C ${x1+dx} ${y1+dy}, ${x2-dx} ${y2+dy}, ${x2} ${y2+dy}`;
+  };
+  const addEdge=(x1,y1,x2,y2,cls,active,isErr=false)=>{
+    if(!active&&activeSet.size>0)return;
+    paths.push(`<path class="map-edge-go ${cls} ${active?'is-active':''}" d="${curve(x1,y1,x2,y2,active?-2:0)}"/>`);
+    if(active){
+      paths.push(`<path class="map-edge-ret ${isErr?'is-err':''}" d="${curve(x2,y2,x1,y1,3)}"/>`);
+    }
+  };
+  const all=[...(topo.endpoints_internos||[]),...(topo.endpoints_externos||[])];
+  for(const ep of all){
+    const epPos=epEls.get(ep.id);if(!epPos)continue;
+    const hitInfo=live.activeEndpoints.get(ep.id);
+    const isErr=Boolean(hitInfo?.isErr);
+    for(const ch of (ep.canais||[])){
+      const chPos=chEls.get(ch);if(!chPos)continue;
+      const active=activeSet.has(`CH:${ch}->EP:${ep.id}`);
+      addEdge(chPos.right,chPos.cy,epPos.left,epPos.cy,'',active,isErr);
+    }
+    for(const child of (ep.chama_endpoints||[])){
+      const cPos=epEls.get(child);if(!cPos)continue;
+      const active=activeSet.has(`EP:${ep.id}->EP:${child}`);
+      const isExt=child.includes('/external/');
+      if(isExt)addEdge(epPos.right,epPos.cy,cPos.left,cPos.cy,'is-ext',active,isErr);
+      else if(active){
+        const midX=epPos.left-14;
+        paths.push(`<path class="map-edge-go is-active" d="M ${epPos.left} ${epPos.cy-2} C ${midX} ${epPos.cy-2}, ${midX} ${cPos.cy-2}, ${cPos.left} ${cPos.cy-2}"/>`);
+      }
+    }
+    const tables=new Map();
+    for(const t of (ep.tabelas_leitura||[]))tables.set(t,'R');
+    for(const t of (ep.tabelas_escrita||[]))tables.set(t,'W');
+    if(hitInfo){
+      for(const t of (hitInfo.call.tabelas_tocadas||[]))tables.set(t.tabela,t.escritas>0?'W':'R');
+    }
+    for(const [tb,mode] of tables){
+      const tbPos=tbEls.get(tb);if(!tbPos)continue;
+      const active=activeSet.has(`EP:${ep.id}->TB:${tb}:W`)||activeSet.has(`EP:${ep.id}->TB:${tb}:R`);
+      const isW=activeSet.has(`EP:${ep.id}->TB:${tb}:W`)||mode==='W';
+      addEdge(epPos.right,epPos.cy,tbPos.left,tbPos.cy,isW?'is-sql-w':'is-sql-r',active,isErr);
+    }
+  }
+  svg.innerHTML=paths.join('');
+}
+
+function setDiagramTab(tab){
+  state.diagram.tab=tab==='map'?'map':'sequence';
+  const isMap=state.diagram.tab==='map';
+  $('#tab-seq').classList.toggle('is-active',!isMap);
+  $('#tab-seq').setAttribute('aria-selected',String(!isMap));
+  $('#tab-map').classList.toggle('is-active',isMap);
+  $('#tab-map').setAttribute('aria-selected',String(isMap));
+  $('#diagram-seq-view').hidden=isMap;
+  $('#diagram-map-view').hidden=!isMap;
+  if(isMap){renderTopologyMap();}
+  else{renderSequenceDiagram();}
+}
+
+async function loadTopology(){
+  const r=await api('api/v1/observabilidade/topologia','GET',null,null,true);
+  if(r?.ok&&r.data){
+    state.diagram.topology=r.data;
+    if(state.diagram.tab==='map')renderTopologyMap();
+  }
+}
+
 function paintFlow(response=null){
-  if(!flowContext){if(state.flowMode==='LOCAL')localFlow('Abertura do app');return;}
-  if(state.flowMode==='LOCAL'){paintLocalFlow();return;}
+  if(!flowContext){if(state.flowMode==='LOCAL')localFlow('Abertura do app');}
   if(response)state.flowResponse=response;
-  reconcileFlow(projectHTTPFlow());
+  renderSequenceDiagram();
+  if(state.diagram.tab==='map')renderTopologyMap();
 }
-flowMotion.addEventListener('change',()=>{if(flowContext)paintFlow();});
 async function readEvents(correlation,generation=flowContext?.id){
   if(!state.session||!flowCurrent(generation,correlation))return;
   const context=flowContext;
@@ -475,28 +768,36 @@ async function readEvents(correlation,generation=flowContext?.id){
     if(!response.ok)throw new Error('Trace indisponível');
     const body=await response.json();if(!Array.isArray(body.dados?.itens))throw new Error('Trace inválido');
     if(!flowCurrent(generation,correlation))return;
-    // Uma resposta de polling atrasada não regride uma chamada já concluída para pendente.
     const merged=new Map(state.events.map(call=>[call.call_id,call]));
     for(const call of body.dados.itens){const prior=merged.get(call.call_id);if(prior&&prior.estado!=='INICIADO'&&call.estado==='INICIADO')continue;merged.set(call.call_id,call);}
     state.events=[...merged.values()].sort((a,b)=>a.ordem_inicio-b.ordem_inicio);context.traceUnavailable=false;
-    for(const call of state.events)if(call.response!==null&&call.response!==undefined)remember({callId:call.call_id,path:call.endpoint,method:call.metodo,request:call.request,response:call.response,status:call.status_http,elapsed:call.duracao_ms,...traceBodyPresence(call)});
+    for(const call of state.events)if(call.response!==null&&call.response!==undefined)remember({callId:call.call_id,path:call.endpoint,method:call.metodo,request:call.request,response:call.response,status:call.status_http,elapsed:call.duracao_ms,operacoes_banco:call.operacoes_banco||[],tabelas_tocadas:call.tabelas_tocadas||[],servico_origem:call.servico_origem,servico_destino:call.servico_destino,...traceBodyPresence(call)});
     paintFlow();
   }catch(error){if(flowCurrent(generation,correlation)){context.traceUnavailable=true;paintFlow();}console.debug('Trace indisponível',error);}
 }
 function traceBodyPresence(call){
-  // Nos contratos vigentes, GET/HEAD não enviam corpo. O trace pode conter {} normalizado pelo executor.
   return {hasRequestBody:!['GET','HEAD'].includes(call.metodo)&&call.request!==null&&call.request!==undefined,
     hasResponseBody:call.response!==null&&call.response!==undefined};
 }
-function inspectFlowCall(target){
-  const call=state.events.find(item=>item.call_id===target.dataset.callId);
+function inspectCallById(callId,opener){
+  const call=state.events.find(item=>item.call_id===callId);
   if(!call||call.response===null||call.response===undefined)return;
   const captured=state.history.find(item=>item.callId===call.call_id)||traceBodyPresence(call);
-  xrayRevision++;showHTTP(call.endpoint,call.metodo,call.request,call.response,call.status_http,call.duracao_ms,captured);
-  if(state.viewMode==='web')openFlowCallPopup(target);
+  xrayRevision++;
+  showHTTP(call.endpoint,call.metodo,call.request,call.response,call.status_http,call.duracao_ms,{...captured,operacoes_banco:call.operacoes_banco||[],tabelas_tocadas:call.tabelas_tocadas||[]});
+  openFlowCallPopup(opener);
 }
-$('#flow-blocks').addEventListener('click',event=>{const target=event.target.closest('[data-call-id]');if(target)inspectFlowCall(target);});
-$('#flow-blocks').addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&event.target.dataset.callId){event.preventDefault();inspectFlowCall(event.target);}});
+$('#sequence-canvas').addEventListener('click',event=>{
+  const step=event.target.closest('[data-call-id]');
+  if(step)inspectCallById(step.dataset.callId,step);
+});
+$('#sequence-canvas').addEventListener('keydown',event=>{
+  if(['Enter',' '].includes(event.key)&&event.target.dataset.callId){
+    event.preventDefault();inspectCallById(event.target.dataset.callId,event.target);
+  }
+});
+const mapResize=new ResizeObserver(()=>queueMapEdges());
+mapResize.observe($('#map-stage'));
 
 async function api(path,method='GET',body=null,key=null,technical=false){
  const session=state.session,correlation=uuid(),headers={'X-Correlation-ID':correlation,'X-Cliente-ID':String(state.client)};
@@ -580,15 +881,12 @@ function syncWebModeUI(){
   const isWeb=state.viewMode==='web';
   $('#workspace').classList.toggle('is-web-mode',isWeb);
   $('.simulator').hidden=isWeb;
-  $('.xray').hidden=isWeb;
   $('#web-simulator').hidden=!isWeb;
   $('#mode-mobile').classList.toggle('is-active',!isWeb);
   $('#mode-mobile').setAttribute('aria-pressed',String(!isWeb));
   $('#mode-web').classList.toggle('is-active',isWeb);
   $('#mode-web').setAttribute('aria-pressed',String(isWeb));
-  const flowHint=$('#flow>p');
-  if(flowHint)flowHint.textContent=isWeb?'Clique em qualquer endpoint abaixo para abrir o JSON em popup.':'As APIs da sua interação, chamada a chamada.';
-  queueFlowConnections();
+  paintFlow();
 }
 function renderWebPortal(){
   const root=$('#web-simulator');
@@ -1183,9 +1481,37 @@ async function openModality(codigo){
 }
 function renderBusy(value){$$('#screen button[type=submit],#screen [data-action=transfer]').forEach(b=>b.disabled=value);}
 function amount(input){const text=input.value;if(!/^\d+(\.\d{1,2})?$/.test(text))throw new Error('Informe até duas casas decimais.');const [a,b='']=text.split('.');return a+'.'+b.padEnd(2,'0');}
-document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy&&!['dismiss-offer-modal','close-offer-saved','close-accounts-modal'].includes(target.dataset.action))localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
+document.addEventListener('click',event=>{const target=event.target.closest('#phone button');if(target&&!state.busy&&!['eye','dismiss-offer-modal','close-offer-saved','close-accounts-modal'].includes(target.dataset.action))localFlow(target.getAttribute('aria-label')||target.textContent.trim());},{capture:true});
 document.addEventListener('click',async event=>{const target=event.target.closest('button');if(!target||state.busy)return;try{
  if(target.dataset.simMode){await setViewMode(target.dataset.simMode);}
+ else if(target.dataset.diagramTab){setDiagramTab(target.dataset.diagramTab);}
+ else if(target.dataset.mapDomain){state.diagram.domain=target.dataset.mapDomain;renderTopologyMap();}
+ else if(target.id==='map-only-active'){state.diagram.onlyActive=!state.diagram.onlyActive;renderTopologyMap();}
+ else if(target.id==='map-clear-selection'){state.diagram.selectedEndpoint=null;state.diagram.selectedTable=null;renderTopologyMap();}
+ else if(target.dataset.mapEndpoint){
+   const epId=target.dataset.mapEndpoint;
+   state.diagram.selectedEndpoint=epId;state.diagram.selectedTable=null;renderTopologyMap();
+   const topo=state.diagram.topology;
+   const live=getActiveTopologyState();
+   const liveHit=live.activeEndpoints.get(epId);
+   if(liveHit){inspectCallById(liveHit.call.call_id,target);}
+   else{
+     const histHit=state.history.find(h=>matchTopologyId({metodo:h.method,endpoint:h.path},topo)===epId);
+     if(histHit){showHTTP(histHit.path,histHit.method,histHit.request,histHit.response,histHit.status,histHit.elapsed,histHit);openFlowCallPopup(target);}
+     else{
+       const all=[...(topo?.endpoints_internos||[]),...(topo?.endpoints_externos||[])];
+       const ep=all.find(e=>e.id===epId);
+       if(ep)openTopologyEndpointModal(ep,target);
+     }
+   }
+ }
+ else if(target.dataset.mapTable){
+   const tb=target.dataset.mapTable;
+   state.diagram.selectedTable=state.diagram.selectedTable===tb?null:tb;
+   state.diagram.selectedEndpoint=null;
+   renderTopologyMap();
+ }
+ else if(target.hasAttribute('data-open-api-doc')){await openEndpointDocumentation(target);}
  else if(target.hasAttribute('data-web-back')){showWebClientPicker();}
  else if(target.dataset.webClient){await openWebClient(Number(target.dataset.webClient));}
  else if(target.hasAttribute('data-web-refresh')){await openWebClient(state.client);}
@@ -1345,13 +1671,12 @@ $('#android-home').onclick=()=>{if(!state.busy){state.stack=[];go('desktop',fals
 $('#android-multi').onclick=()=>{if(!state.busy)go(state.screen==='desktop'?state.lastBanestes:'desktop',false);};
 $('#open-history').onclick=openHistory;$('#close-history').onclick=closeHistory;
 $('#close-dialog').onclick=()=>$('#tool-dialog').close();$('#close-inspector').onclick=closeInspector;
-$('#endpoint-path').onclick=()=>openEndpointDocumentation($('#endpoint-path'));
-$('#flow-blocks').addEventListener('scroll',queueFlowConnections);
-window.addEventListener('resize',()=>{queueFlowConnections();queueJSONLayout();});
-const jsonResize=new ResizeObserver(queueJSONLayout);jsonResize.observe($('#json-panels'));document.fonts.ready.then(queueJSONLayout);
+$('#map-search').addEventListener('input',event=>{state.diagram.search=event.target.value;renderTopologyMap();});
+$('#map-stage-wrap').addEventListener('scroll',queueMapEdges);
+window.addEventListener('resize',queueMapEdges);
 setInterval(()=>{$('#phone-time').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});},1000);
 async function loadClients(){
- const [r,clk]=await Promise.all([api('api/v1/clientes','GET',null,null,true),api('api/v1/demo/relogio','GET',null,null,true)]);
+ const [r,clk]=await Promise.all([api('api/v1/clientes','GET',null,null,true),api('api/v1/demo/relogio','GET',null,null,true),loadTopology()]);
  if(clk?.ok&&clk.data?.data_referencia)syncPhoneDate(clk.data.data_referencia);
  if(!r.ok||!r.data.itens.length)throw new Error('Reabra a página para carregar os perfis.');
  state.clients=r.data.itens;
