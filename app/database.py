@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-TABLES = {'enderecos','agencias','clientes','tipos_contas','contas','chaves_pix',
+TABLES = {'enderecos','agencias','clientes','contas','chaves_pix',
           'transacoes','cartoes_credito','emprestimos','parcelas_emprestimo'}
 ALL_TABLES = TABLES | {
     'dados_profissionais','saldos_fgts','modalidades_emprestimo','restituicoes_ir',
@@ -203,7 +203,6 @@ class Database:
 
         opened = days_ago(150)
         db.execute("INSERT INTO enderecos VALUES(1,'Rua da Demonstração','0',NULL,'Bairro Fictício','Cidade Demo','ES','00000000',?)",(opened,))
-        db.executemany('INSERT INTO tipos_contas VALUES(?,?,?,?,?)',[(1,'CORRENTE','Conta corrente',0,0),(2,'POUPANCA','Poupança',0,1)])
         db.execute("INSERT INTO agencias VALUES(1,1,'900','Agência demonstrativa','ATIVA',?)",(opened,))
         for i, name in [(1, 'Carlos Devedor'), (2, 'Mariana Boa Pagadora'), (3, 'Pedro Poupador')]:
             db.execute("INSERT INTO clientes VALUES(?,1,?,?,?,NULL,?,'ATIVO',?)",
@@ -234,13 +233,13 @@ class Database:
         )
         self.seed_external_debts(db)
 
-        # O saldo parte do depósito e evolui pelos mesmos lançamentos do extrato.
-        for account, client, kind, opening in [
-            (1, 1, 1, 70_000), (2, 1, 2, 50_000),
-            (3, 2, 1, 200_000), (4, 3, 2, 5_000_000),
+        # O saldo parte do depósito e evolui pelos mesmos lançamentos do extrato (conta corrente padrão).
+        for account, client, opening in [
+            (1, 1, 70_000),
+            (3, 2, 200_000), (4, 3, 5_000_000),
         ]:
-            db.execute("INSERT INTO contas VALUES(?,?,1,?,?,?,0,'ATIVA',?)",
-                       (account, client, kind, f'90000{account}-0', opening, opened))
+            db.execute("INSERT INTO contas VALUES(?,?,1,?,?,0,'ATIVA',?)",
+                       (account, client, f'90000{account}-0', opening, opened))
             self.ledger(db, account, 'DEPOSITO', 'CREDITO', opening, opening, occurred=opened)
 
         for i,account,email in [(1,1,'carlos.demo@example.invalid'),(2,3,'mariana.demo@example.invalid'),(3,4,'pedro.demo@example.invalid')]:
@@ -286,8 +285,16 @@ class Database:
             db.execute('DROP TRIGGER IF EXISTS trg_consentimentos_ofertas_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_evidencias_painel_no_delete')
             db.execute('DROP TRIGGER IF EXISTS trg_evidencias_ofertas_no_delete')
-            for table in ['operacoes_pix_credito','notificacoes_ofertas','evidencias_ofertas_disparadas','evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','tipos_contas','enderecos','modalidades_emprestimo']:
+            for table in ['operacoes_pix_credito','notificacoes_ofertas','evidencias_ofertas_disparadas','evidencias_painel_dividas','semantic_painel_dividas','datalake_silver_dividas','datalake_bronze_raw','carteira_scr','obrigacoes_open_finance','parcelas_emprestimo','emprestimos','cartoes_credito','transacoes','chaves_pix','contas','consentimentos_ofertas','autorizacoes_servicos_externos','restituicoes_ir','saldos_fgts','dados_profissionais','clientes','agencias','enderecos','modalidades_emprestimo']:
                 db.execute(f'DELETE FROM {table}')
+            cols = {r[1] for r in db.execute('PRAGMA table_info(contas)')}
+            if 'id_tipo_conta' in cols:
+                db.execute('PRAGMA foreign_keys=OFF')
+                db.execute('DROP TABLE IF EXISTS contas')
+                db.execute('DROP TABLE IF EXISTS tipos_contas')
+                db.execute('PRAGMA foreign_keys=ON')
+            else:
+                db.execute('DROP TABLE IF EXISTS tipos_contas')
             db.executescript(schema)
             self.seed(db)
 

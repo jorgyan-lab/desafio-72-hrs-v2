@@ -15,13 +15,6 @@ CREATE TABLE IF NOT EXISTS enderecos (
   cep TEXT NOT NULL CHECK (length(cep) = 8),
   criado_em TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
-CREATE TABLE IF NOT EXISTS tipos_contas (
-  id_tipo_conta INTEGER PRIMARY KEY CHECK (id_tipo_conta > 0),
-  codigo TEXT NOT NULL UNIQUE,
-  descricao TEXT NOT NULL,
-  permite_cheque_especial INTEGER NOT NULL DEFAULT 0 CHECK (permite_cheque_especial IN (0,1)),
-  permite_rendimento INTEGER NOT NULL DEFAULT 0 CHECK (permite_rendimento IN (0,1))
-);
 CREATE TABLE IF NOT EXISTS agencias (
   id_agencia INTEGER PRIMARY KEY CHECK (id_agencia > 0),
   id_endereco INTEGER NOT NULL REFERENCES enderecos(id_endereco),
@@ -45,7 +38,6 @@ CREATE TABLE IF NOT EXISTS contas (
   id_conta INTEGER PRIMARY KEY CHECK (id_conta > 0),
   id_cliente INTEGER NOT NULL REFERENCES clientes(id_cliente),
   id_agencia INTEGER NOT NULL REFERENCES agencias(id_agencia),
-  id_tipo_conta INTEGER NOT NULL REFERENCES tipos_contas(id_tipo_conta),
   numero_conta TEXT NOT NULL UNIQUE,
   saldo_atual INTEGER NOT NULL DEFAULT 0 CHECK (typeof(saldo_atual)='integer' AND saldo_atual BETWEEN 0 AND 999999999999999),
   limite_cheque_especial INTEGER NOT NULL DEFAULT 0 CHECK (typeof(limite_cheque_especial)='integer' AND limite_cheque_especial BETWEEN 0 AND 999999999999999),

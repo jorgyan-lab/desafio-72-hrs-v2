@@ -12,7 +12,7 @@ DB_GROUPS = [
         'nome': 'Core Bancário',
         'cor': '#0052e0',
         'tabelas': [
-            'clientes', 'enderecos', 'agencias', 'tipos_contas', 'contas',
+            'clientes', 'enderecos', 'agencias', 'contas',
             'chaves_pix', 'transacoes', 'cartoes_credito', 'emprestimos',
             'parcelas_emprestimo', 'modalidades_emprestimo', 'operacoes_pix_credito',
         ],
@@ -58,7 +58,7 @@ INTERNAL_ENDPOINTS = [
         'dominio': 'Entrada & Clientes', 'servico': 'entrada', 'resumo': 'Abre sessão do cliente no app',
         'canais': ['APP_MOBILE'],
         'chama_endpoints': ['GET /api/v1/clientes/{id_cliente}', 'GET /api/v1/clientes/{id_cliente}/preferencias-ofertas'],
-        'tabelas_leitura': ['contas', 'agencias', 'tipos_contas'], 'tabelas_escrita': [],
+        'tabelas_leitura': ['contas', 'agencias'], 'tabelas_escrita': [],
     },
     {
         'id': 'GET /api/v1/clientes', 'metodo': 'GET', 'path': '/api/v1/clientes',
@@ -81,15 +81,15 @@ INTERNAL_ENDPOINTS = [
     # Contas
     {
         'id': 'GET /api/v1/clientes/{id_cliente}/contas', 'metodo': 'GET', 'path': '/api/v1/clientes/{id_cliente}/contas',
-        'dominio': 'Contas & Extrato', 'servico': 'contas', 'resumo': 'Lista contas correntes e poupança',
+        'dominio': 'Contas & Extrato', 'servico': 'contas', 'resumo': 'Lista conta corrente do cliente',
         'canais': ['APP_MOBILE', 'AGENCIA_WEB'], 'chama_endpoints': [],
-        'tabelas_leitura': ['contas', 'agencias', 'tipos_contas'], 'tabelas_escrita': [],
+        'tabelas_leitura': ['contas', 'agencias'], 'tabelas_escrita': [],
     },
     {
         'id': 'GET /api/v1/contas/{id_conta}', 'metodo': 'GET', 'path': '/api/v1/contas/{id_conta}',
         'dominio': 'Contas & Extrato', 'servico': 'contas', 'resumo': 'Detalhes e saldo da conta selecionada',
         'canais': ['APP_MOBILE'], 'chama_endpoints': [],
-        'tabelas_leitura': ['contas', 'agencias', 'tipos_contas'], 'tabelas_escrita': [],
+        'tabelas_leitura': ['contas', 'agencias'], 'tabelas_escrita': [],
     },
     {
         'id': 'GET /api/v1/contas/{id_conta}/extrato', 'metodo': 'GET', 'path': '/api/v1/contas/{id_conta}/extrato',

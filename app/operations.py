@@ -122,7 +122,7 @@ class Operations:
         return value
 
     def account(self, db, account, client, active=False):
-        value = one(db,'SELECT c.*,a.numero_agencia,t.codigo AS tipo_conta FROM contas c JOIN agencias a USING(id_agencia) JOIN tipos_contas t USING(id_tipo_conta) WHERE id_conta=?',(account,))
+        value = one(db,"SELECT c.*,a.numero_agencia,'CORRENTE' AS tipo_conta FROM contas c JOIN agencias a USING(id_agencia) WHERE id_conta=?",(account,))
         require(value,404,'CONTA_AUSENTE','Conta fictícia não encontrada.')
         require(value['id_cliente']==client,403,'TITULAR_DIVERGENTE','A conta não pertence ao cliente selecionado.')
         if active:
@@ -594,7 +594,7 @@ class Operations:
             latest=one(db,'SELECT * FROM semantic_painel_dividas WHERE id_cliente=? ORDER BY id_semantic DESC LIMIT 1',(client,))
             prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
             mod=one(db,'SELECT * FROM modalidades_emprestimo WHERE codigo=? AND ativa=1',(body.codigo_modalidade,))
-            savings_row=one(db,"SELECT COALESCE(SUM(c.saldo_atual),0) AS total FROM contas c JOIN tipos_contas t USING(id_tipo_conta) WHERE c.id_cliente=? AND c.status_conta='ATIVA' AND t.codigo='POUPANCA'",(client,))
+            savings_row=one(db,"SELECT COALESCE(SUM(saldo_atual),0) AS total FROM contas WHERE id_cliente=? AND status_conta='ATIVA'",(client,))
         if latest is None:
             self.build_painel_dividas(client,correlation_id,body.consumidor,open_finance_payload,scr_payload)
             with self.db.connect() as db:
@@ -635,7 +635,7 @@ class Operations:
         elif body.codigo_modalidade=='CONSIGNADO' and vinculo not in ('CLT_PUBLICO','SERVIDOR_ESTATUTARIO','APOSENTADO_INSS'):
             alertas.append({'codigo':'SUITABILITY','artigo':'Res. BCB 601, Art. 7º, I','severidade':'MODERADA','mensagem':'Modalidade Consignado inadequada ao seu vínculo profissional atual.'})
         elif body.codigo_modalidade=='CREDITO_PESSOAL' and poupanca_total>=1_000_000:
-            alertas.append({'codigo':'SUITABILITY','artigo':'Res. BCB 601, Art. 7º, I','severidade':'MODERADA','mensagem':'Você possui reserva em poupança relevante; o Crédito Pessoal tem juros mais altos que alternativas com garantia ou uso parcial da reserva.'})
+            alertas.append({'codigo':'SUITABILITY','artigo':'Res. BCB 601, Art. 7º, I','severidade':'MODERADA','mensagem':'Você possui reserva financeira relevante em conta; o Crédito Pessoal tem juros mais altos que alternativas com garantia ou uso parcial da reserva.'})
         if salario>0 and capacidade_residual<60_000:
             alertas.append({'codigo':'AFFORDABILITY','artigo':'Res. BCB 601, Art. 7º, II','severidade':'ALTA','mensagem':f'A renda mensal livre após parcelas (R$ {reais(capacidade_residual)}) fica abaixo do mínimo existencial de R$ 600,00.'})
         if latest['possui_atraso'] or latest['flag_vulnerabilidade']=='ALTA':
@@ -903,7 +903,7 @@ class Operations:
             self.client(db,client)
             prof=one(db,'SELECT * FROM dados_profissionais WHERE id_cliente=?',(client,))
             fgts_row=one(db,'SELECT * FROM saldos_fgts WHERE id_cliente=?',(client,))
-            savings_row=one(db,"SELECT COALESCE(SUM(c.saldo_atual),0) AS total FROM contas c JOIN tipos_contas t USING(id_tipo_conta) WHERE c.id_cliente=? AND c.status_conta='ATIVA' AND t.codigo='POUPANCA'",(client,))
+            savings_row=one(db,"SELECT COALESCE(SUM(saldo_atual),0) AS total FROM contas WHERE id_cliente=? AND status_conta='ATIVA'",(client,))
         vinculo=prof['tipo_vinculo'] if prof else None
         poupanca_total=savings_row['total'] if savings_row else 0
         dinheiro_novo_cents=cents(body.valor_dinheiro_novo)
@@ -941,7 +941,7 @@ class Operations:
         elif code=='SAQUE_FGTS' and not (fgts_row and fgts_row['saque_aniversario_ativo'] and fgts_row['saldo_disponivel']>0):
             fit='SEM_FIT';codigo_motivo='SEM_FIT_PRODUTO';motivo='Cliente sem conta FGTS elegível ao Saque-Aniversário.'
         elif code=='CREDITO_PESSOAL' and poupanca_total>=1_000_000:
-            fit='MEDIO_FIT';codigo_motivo='OFERTA_PERMITIDA_COM_ALERTA';motivo='Cliente possui reserva em poupança relevante; exibir alerta educativo sobre juros do Crédito Pessoal (Res. 601/602).'
+            fit='MEDIO_FIT';codigo_motivo='OFERTA_PERMITIDA_COM_ALERTA';motivo='Cliente possui reserva financeira relevante em conta; exibir alerta educativo sobre juros do Crédito Pessoal (Res. 601/602).'
         elif body.flag_vulnerabilidade=='MODERADA' and code=='CREDITO_PESSOAL':
             fit='MEDIO_FIT';codigo_motivo='OFERTA_PERMITIDA_COM_ALERTA';motivo='Comprometimento moderado: recomendar linhas com garantia ou menor custo antes de Crédito Pessoal.'
         return {
