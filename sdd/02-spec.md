@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[RF-182, RNF-78 e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md). Remove a exibição de comandos/queries SQL e verbos SQL da legenda, métricas, setas da sequência e modal de inspeção, preservando o percurso completo de ida e volta até as tabelas do banco e o JSON no modal.
+[RF-182, RNF-78 e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md) · [Validação](../validation/chg70.md). Remove a exibição de comandos/queries SQL e verbos SQL da legenda, métricas, setas da sequência e modal de inspeção, preservando o percurso completo de ida e volta até as tabelas do banco e o JSON no modal. 66 testes aprovados.
 
 ## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

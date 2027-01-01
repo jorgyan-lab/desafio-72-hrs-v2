@@ -1,6 +1,6 @@
 # CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco"
 
-**Status:** Aguardando aprovação explícita do usuário (`AGENTS.md` §1.4) antes da edição de código.  
+**Status:** Aprovado explicitamente pelo usuário (`AGENTS.md` §1.4), implementado e validado (66 testes) na branch `feat/diagrama-endpoints-banco`.  
 **Branch:** `feat/diagrama-endpoints-banco`.
 
 ## 1. Objetivo e escopo
@@ -38,5 +38,5 @@ Limpar a visualização do painel **`Diagrama: Endpoints ↔ Banco`** e do seu m
 ## 4. Tarefas ordenadas
 
 - [x] **T-449** — Especificar `CHG-70` (remover exibição de queries SQL do diagrama e do modal) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-450** — Obter aprovação explícita do usuário para `CHG-70`.
-- [ ] **T-451** — Atualizar `app/templates/index.html`, `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA182-01`), rodar `pytest -v` (66 aprovados), registrar `validation/chg70.md`, commitar e reiniciar o servidor local.
+- [x] **T-450** — Obter aprovação explícita do usuário para `CHG-70`.
+- [x] **T-451** — Atualizar `app/templates/index.html`, `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA182-01`), rodar `pytest -v` (66 aprovados), registrar `validation/chg70.md`, commitar e reiniciar o servidor local.

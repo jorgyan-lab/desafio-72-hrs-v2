@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Especificação e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md). Mantém as setas de ida e volta até as tabelas do **Banco SQLite** no diagrama e os chips de tabelas + JSON no modal, removendo a exibição de comandos/queries SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) da UI.
+[Especificação e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md) · [Validação](../validation/chg70.md). Mantém as setas de ida e volta até as tabelas do **Banco SQLite** no diagrama e os chips de tabelas + JSON no modal, removendo a exibição de comandos/queries SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) da UI. 66 testes aprovados.
 
 ## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) no lugar de Fluxo e Raio-X (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

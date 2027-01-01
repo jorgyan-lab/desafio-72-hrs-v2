@@ -1,12 +1,14 @@
 # Backlog executável e rastreabilidade
 
-## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
 [Proposta e critério de aceite](changes/CHG-70-remover-queries-sql-do-diagrama.md) · RF-182 e RNF-78.
 
 - [x] T-449 · Especificar `CHG-70` (remover exibição de queries SQL do diagrama e do modal) e sincronizar os 5 documentos-base SDD.
-- [ ] T-450 · Obter aprovação explícita do usuário para `CHG-70`.
-- [ ] T-451 · Atualizar `index.html`, `app.js`, `style.css` e `tests/test_browser.py`, rodar `pytest -v`, registrar `validation/chg70.md`, commitar e reiniciar servidor local.
+- [x] T-450 · Obter aprovação explícita do usuário para `CHG-70`.
+- [x] T-451 · Atualizar `index.html`, `app.js` e `tests/test_browser.py`, rodar `pytest -v` (66 aprovados), registrar `validation/chg70.md`, commitar e reiniciar servidor local.
+
+[Resultados dos 66 testes locais](../validation/chg70.md).
 
 ## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

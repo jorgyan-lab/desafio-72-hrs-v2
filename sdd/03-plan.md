@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Plano e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md). Ajuste 100% frontend em `app/templates/index.html`, `app/static/js/app.js` e `app/static/css/style.css`, mantendo backend, 25 tabelas e 45/47 rotas intactos.
+[Plano e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md) · [Validação](../validation/chg70.md). Ajuste 100% frontend em `app/templates/index.html` e `app/static/js/app.js`, mantendo backend, 25 tabelas e 45/47 rotas intactos. 66 testes aprovados.
 
 ## CHG-69 — Diagrama Ponta a Ponta (Endpoints ↔ Banco SQLite e Volta) (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

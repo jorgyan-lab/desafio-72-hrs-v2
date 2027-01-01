@@ -1,8 +1,8 @@
 # Contratos REST e interoperabilidade
 
-## CHG-70 — Preservação dos contratos ao remover queries SQL da UI do Diagrama (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-70 — Preservação dos contratos ao remover queries SQL da UI do Diagrama (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Escopo e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md). Nenhuma alteração nos contratos REST (**45 caminhos / 47 operações** OpenAPI 3.0.3) nem no schema SQLite (**25 tabelas**).
+[Escopo e BDD](changes/CHG-70-remover-queries-sql-do-diagrama.md) · [Validação](../validation/chg70.md). Nenhuma alteração nos contratos REST (**45 caminhos / 47 operações** OpenAPI 3.0.3) nem no schema SQLite (**25 tabelas**).
 
 ## CHG-69 — Topologia completa e trilha SQL por chamada no Trace (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
