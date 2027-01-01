@@ -72,8 +72,8 @@
         <div class="diagram-legend" aria-label="Legenda das setas">
           <span class="leg-item leg-req">→ Ida HTTP</span>
           <span class="leg-item leg-ext">→ API Externa</span>
-          <span class="leg-item leg-sql-r">→ SQL Leitura</span>
-          <span class="leg-item leg-sql-w">→ SQL Escrita</span>
+          <span class="leg-item leg-sql-r">→ Leitura Banco</span>
+          <span class="leg-item leg-sql-w">→ Gravação Banco</span>
           <span class="leg-item leg-ret-ok">⇠ Volta OK</span>
           <span class="leg-item leg-ret-err">⇠ Volta Erro</span>
         </div>
@@ -102,7 +102,7 @@
         </div>
       </div>
     </div>
-    <p class="correlation diagram-footer" id="correlation">Clique em qualquer endpoint ou seta para inspecionar JSON + SQL · dados 100% fictícios</p>
+    <p class="correlation diagram-footer" id="correlation">Clique em qualquer endpoint ou seta para inspecionar os detalhes · dados 100% fictícios</p>
   </section>
 </div></main>
 <dialog id="history-dialog" class="history-dialog" aria-labelledby="history-title" aria-describedby="history-context"><header class="inspector-heading"><div><h2 id="history-title">Histórico da sessão</h2><p id="history-context"></p></div><button id="close-history" aria-label="Fechar histórico" autofocus>×</button></header><p id="history-empty">Nenhuma chamada nesta sessão.</p><ol id="history-list" aria-label="Chamadas capturadas"></ol></dialog>

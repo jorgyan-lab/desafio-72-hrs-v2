@@ -68,7 +68,7 @@ const httpDurationLabel=elapsed=>Number.isFinite(elapsed)&&elapsed>=0?`${Math.ro
 function clearXray(){
   closeHistory();closeInspector();xrayRevision++;selectedHTTP=null;
   const corr=$('#correlation');
-  if(corr)corr.textContent='Clique em qualquer endpoint ou seta para inspecionar JSON + SQL · dados 100% fictícios';
+  if(corr)corr.textContent='Clique em qualquer endpoint ou seta para inspecionar os detalhes · dados 100% fictícios';
 }
 function showHTTP(path,method,request,response,status,elapsed,presence={}){
   const hasRequestBody=presence.hasRequestBody??(request!==null&&request!==undefined);
@@ -81,7 +81,7 @@ function showHTTP(path,method,request,response,status,elapsed,presence={}){
     servico_destino:presence.servico_destino||null,
   });
   const corr=$('#correlation');
-  if(corr)corr.textContent=`Última chamada: ${method} ${path} · HTTP ${httpStatusLabel(status)} · Correlation-ID: ${response?.meta?.correlation_id||'—'} · Clique em qualquer nó/seta para ver JSON + SQL`;
+  if(corr)corr.textContent=`Última chamada: ${method} ${path} · HTTP ${httpStatusLabel(status)} · Correlation-ID: ${response?.meta?.correlation_id||'—'} · Clique em qualquer nó/seta para ver os detalhes`;
 }
 function remember(item){
   const session=item.response?.meta?.sessao_id;if(session&&state.session&&session!==state.session)return;
@@ -112,11 +112,11 @@ function openHistory(){
   for(const dialog of $$('dialog[open]'))dialog.close();
   $('.tools').removeAttribute('open');
   historySnapshot=structuredClone(state.history);
-  $('#history-context').textContent=`${historySnapshot.length} ${historySnapshot.length===1?'chamada':'chamadas'} · Clique em qualquer chamada para abrir JSON + SQL.`;
+  $('#history-context').textContent=`${historySnapshot.length} ${historySnapshot.length===1?'chamada':'chamadas'} · Clique em qualquer chamada para abrir os detalhes.`;
   $('#history-empty').hidden=historySnapshot.length>0;
   $('#history-list').innerHTML=historySnapshot.map((h,i)=>{
     const tbls=(h.tabelas_tocadas||[]).length;
-    return `<li><button data-history="${i}">${esc(h.status)} · ${esc(h.method)} ${esc(h.path)} ${h.response?.meta?.origem_api?.startsWith('EXTERNA')?'↗ EXTERNA ':''}${tbls?`· ${tbls} tab. SQL`:''}</button></li>`;
+    return `<li><button data-history="${i}">${esc(h.status)} · ${esc(h.method)} ${esc(h.path)} ${h.response?.meta?.origem_api?.startsWith('EXTERNA')?'↗ EXTERNA ':''}${tbls?`· ${tbls} tab.`:''}</button></li>`;
   }).join('');
   $('#history-dialog').showModal();$('#close-history').focus();
 }
@@ -158,18 +158,16 @@ function openJSON(kind,opener){
   $('#inspector-content').innerHTML=`<pre class="inspector-json" tabindex="0">${highlight(snapshot[kind])}</pre>`;
 }
 function sqlSectionHTML(ops,tables){
-  const chips=(tables||[]).map(t=>{
-    const isWrite=t.escritas>0;
-    const parts=[];
-    if(t.leituras>0)parts.push(`${t.leituras}R`);
-    if(t.escritas>0)parts.push(`${t.escritas}W`);
-    return `<span class="sql-table-chip ${isWrite?'is-write':''}">${esc(t.tabela)} · ${esc(parts.join(' / '))}</span>`;
-  }).join('');
-  const list=(ops||[]).map(op=>`<li><span class="sql-verb ${esc(op.operacao)}">${esc(op.operacao)}</span><code class="sql-code">${esc(op.sql_resumido)}</code></li>`).join('');
-  if(!ops||!ops.length){
-    return `<section class="inspector-sql-block"><h3>Operações no Banco SQLite</h3><p class="hint" style="margin:0">Nenhuma query SQL direta executada por este endpoint (orquestração HTTP pura ou resposta em cache/memória).</p></section>`;
+  const list=tables||[];
+  if(!list.length){
+    return `<section class="inspector-sql-block"><h3>Tabelas acessadas no Banco</h3><p class="hint" style="margin:0">Nenhum acesso direto ao banco nesta camada (orquestração HTTP ou resposta em memória).</p></section>`;
   }
-  return `<section class="inspector-sql-block"><h3>Operações no Banco SQLite (${ops.length} consulta${ops.length===1?'':'s'} · ${tables.length} tabela${tables.length===1?'':'s'})</h3><div class="sql-table-chips">${chips}</div><ol class="sql-ops-list">${list}</ol></section>`;
+  const chips=list.map(t=>{
+    const isWrite=t.escritas>0;
+    const mode=t.leituras>0&&t.escritas>0?'Leitura e gravação':isWrite?'Gravação':'Leitura';
+    return `<span class="sql-table-chip ${isWrite?'is-write':''}">${esc(t.tabela)} · ${esc(mode)}</span>`;
+  }).join('');
+  return `<section class="inspector-sql-block"><h3>Tabelas acessadas no Banco (${list.length} tabela${list.length===1?'':'s'})</h3><div class="sql-table-chips">${chips}</div></section>`;
 }
 function openFlowCallPopup(opener){
   const snapshot=beginInspection('call',opener);if(!snapshot)return;
@@ -200,8 +198,8 @@ function openTopologyEndpointModal(ep,opener){
   const dialog=$('#inspector-dialog');dialog.dataset.kind='topology';
   $('#inspector-title').textContent=`${ep.metodo} ${ep.path}`;
   $('#inspector-context').textContent=`${ep.entidade?`API EXTERNA · ${ep.entidade}`:`API INTERNA · ${ep.dominio||'Banestes'}`} · Mapeamento arquitetural (não executada nesta interação)`;
-  const reads=(ep.tabelas_leitura||[]).map(t=>`<span class="sql-table-chip">${esc(t)} · SELECT</span>`).join('')||'<span class="hint">Nenhuma</span>';
-  const writes=(ep.tabelas_escrita||[]).map(t=>`<span class="sql-table-chip is-write">${esc(t)} · WRITE</span>`).join('')||'<span class="hint">Nenhuma</span>';
+  const reads=(ep.tabelas_leitura||[]).map(t=>`<span class="sql-table-chip">${esc(t)} · Leitura</span>`).join('')||'<span class="hint">Nenhuma</span>';
+  const writes=(ep.tabelas_escrita||[]).map(t=>`<span class="sql-table-chip is-write">${esc(t)} · Gravação</span>`).join('')||'<span class="hint">Nenhuma</span>';
   const children=(ep.chama_endpoints||[]).map(c=>`<li><code class="sql-code">${esc(c)}</code></li>`).join('');
   $('#inspector-content').innerHTML=`
     <div class="inspector-meta-grid">
@@ -212,10 +210,10 @@ function openTopologyEndpointModal(ep,opener){
     ${children?`<section class="inspector-sql-block"><h3>Subchamadas HTTP (Ida)</h3><ol class="sql-ops-list">${children}</ol></section>`:''}
     <section class="inspector-sql-block">
       <h3>Tabelas SQLite mapeadas</h3>
-      <p class="hint" style="margin:0 0 6px">Leitura (SELECT):</p><div class="sql-table-chips">${reads}</div>
-      <p class="hint" style="margin:8px 0 6px">Escrita (INSERT / UPDATE / DELETE):</p><div class="sql-table-chips">${writes}</div>
+      <p class="hint" style="margin:0 0 6px">Leitura:</p><div class="sql-table-chips">${reads}</div>
+      <p class="hint" style="margin:8px 0 6px">Gravação:</p><div class="sql-table-chips">${writes}</div>
     </section>
-    <p class="inspector-note">Execute o fluxo correspondente no simulador para inspecionar o JSON real de ida/volta e as queries SQL executadas ao vivo.</p>`;
+    <p class="inspector-note">Execute o fluxo correspondente no simulador para inspecionar o JSON real de ida e volta.</p>`;
   dialog.showModal();$('#close-inspector').focus();
 }
 async function loadDocumentation(){
@@ -344,14 +342,13 @@ function updateDiagramMetrics(events){
   const el=$('#diagram-metrics');if(!el)return;
   if(!events.length){el.textContent='Aguardando interação no simulador';return;}
   const extCount=events.filter(isExternalCall).length;
-  const tables=new Set();let totalSql=0;
+  const tables=new Set();
   for(const c of events){
     for(const t of (c.tabelas_tocadas||[]))tables.add(t.tabela);
-    totalSql+=(c.operacoes_banco||[]).length;
   }
   const root=events.find(c=>!c.parent_call_id)||events[0];
   const totalMs=root?.duracao_ms!=null?`${Math.round(root.duracao_ms)} ms`:'…';
-  el.textContent=`${events.length} endpoint${events.length===1?'':'s'} · ${extCount} externa${extCount===1?'':'s'} · ${tables.size} tabela${tables.size===1?'':'s'} (${totalSql} SQL) · ${totalMs}`;
+  el.textContent=`${events.length} endpoint${events.length===1?'':'s'} · ${extCount} externa${extCount===1?'':'s'} · ${tables.size} tabela${tables.size===1?'':'s'} · ${totalMs}`;
 }
 function renderSequenceDiagram(){
   const canvas=$('#sequence-canvas');if(!canvas)return;
@@ -387,27 +384,23 @@ function renderSequenceDiagram(){
       callId:call.call_id,call
     });
     for(const child of (children.get(call.call_id)||[]))emitCall(child,destLane);
-    const sqlOps=call.operacoes_banco||[];
     const touched=call.tabelas_tocadas||[];
     if(touched.length){
       const hasWrite=touched.some(t=>t.escritas>0);
-      const verbs=[...new Set(sqlOps.map(o=>o.operacao))].join('/');
       const names=touched.map(t=>t.tabela);
       const tablePreview=names.length<=3?names.join(', '):`${names.slice(0,3).join(', ')} (+${names.length-3})`;
       steps.push({
         direction:'go',kind:hasWrite?'sql-w':'sql-r',from:destLane,to:3,
-        label:`${verbs||'SQL'} · ${tablePreview}`,
+        label:`${hasWrite?'Gravação':'Leitura'} · ${tablePreview}`,
         sublabel:'',
-        title:`IDA SQL · ${sqlOps.length} query(s) em ${names.join(', ')}`,
+        title:`IDA BANCO · ${hasWrite?'Gravação':'Leitura'} em ${names.join(', ')}`,
         callId:call.call_id,call
       });
-      const writes=touched.reduce((s,t)=>s+t.escritas,0);
-      const reads=touched.reduce((s,t)=>s+t.leituras,0);
       steps.push({
         direction:'back',kind:'ret-ok',from:3,to:destLane,
-        label:writes?`COMMIT · ${writes} escrita${writes===1?'':'s'} / ${reads} leitura${reads===1?'':'s'}`:`OK · ${reads} leitura${reads===1?'':'s'} (${touched.length} tab.)`,
+        label:hasWrite?`Gravado · ${touched.length} tabela${touched.length===1?'':'s'}`:`Retorno · ${touched.length} tabela${touched.length===1?'':'s'}`,
         sublabel:'',
-        title:`VOLTA SQL · ${sqlOps.length} operação(ões) concluída(s)`,
+        title:`VOLTA BANCO · ${touched.length} tabela(s) retornada(s)`,
         callId:call.call_id,call
       });
     }
@@ -477,7 +470,7 @@ function renderSequenceDiagram(){
       const pillW=Math.min(310,Math.max(120,text.length*6.1+34));
       return `
         <g class="seq-step" role="button" tabindex="0" data-call-id="${esc(s.callId)}" data-endpoint="${esc(s.call.endpoint||'')}" data-direction="${esc(s.direction)}" data-step-kind="${esc(s.kind)}" aria-label="${esc(s.title)}">
-          <title>${esc(s.title)} (clique para detalhes JSON + SQL)</title>
+          <title>${esc(s.title)} (clique para detalhes)</title>
           <path d="M ${x1+6} ${y-8} H ${loopX} V ${y+8} H ${x1+10}" fill="none" stroke="${c.stroke}" stroke-width="2.1" ${dashed} marker-end="url(#${c.marker})"/>
           <rect class="seq-pill-bg" x="${pillX}" y="${y-12}" width="${pillW}" height="24" rx="7" fill="${c.bg}" stroke="${c.stroke}" stroke-width="1.1"/>
           <text x="${pillX+8}" y="${y+3}" font-size="10.5" font-weight="800" fill="${c.fg}" font-family="Consolas,monospace">${esc(num+' '+text)}</text>
@@ -494,7 +487,7 @@ function renderSequenceDiagram(){
     const pillX=midX-pillW/2;
     return `
       <g class="seq-step" role="button" tabindex="0" data-call-id="${esc(s.callId)}" data-endpoint="${esc(s.call.endpoint||'')}" data-direction="${esc(s.direction)}" data-step-kind="${esc(s.kind)}" aria-label="${esc(s.title)}">
-        <title>${esc(s.title)} (clique para detalhes JSON + SQL)</title>
+        <title>${esc(s.title)} (clique para detalhes)</title>
         <line x1="${startX}" y1="${y+5}" x2="${endX}" y2="${y+5}" stroke="${c.stroke}" stroke-width="2.2" ${dashed} marker-end="url(#${c.marker})"/>
         <rect class="seq-pill-bg" x="${pillX}" y="${y-19}" width="${pillW}" height="21" rx="6" fill="${c.bg}" stroke="${c.stroke}" stroke-width="1.1"/>
         <text x="${midX}" y="${y-5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c.fg}" font-family="Consolas,monospace">${esc(num+' '+text)}</text>
