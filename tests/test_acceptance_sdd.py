@@ -14,8 +14,8 @@ def test_ca82_01_ten_tables_and_closed_routes(demo):
         assert {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") }==ALL_TABLES
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
     schema=demo.client.get('/openapi.json').json()
-    assert len(schema['paths'])==44
-    assert sum(len(methods) for methods in schema['paths'].values())==46
+    assert len(schema['paths'])==45
+    assert sum(len(methods) for methods in schema['paths'].values())==47
     assert schema['openapi']=='3.0.3';validate(schema)
     assert schema['paths']['/api/v1/pix/transferencias']['post']['responses']['422']['content']['application/json']['schema']['$ref'].endswith('/Envelope')
     assert '/api/v1/contas/{id_conta}/depositos' not in schema['paths']

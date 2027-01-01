@@ -28,15 +28,26 @@ def enter(page, dismiss_offers=True):
         page.locator('#offer-consent-modal [data-action="dismiss-offer-modal"]').click()
         page.locator('#offer-consent-modal').wait_for(state='detached')
 
+def seq_http_go(page):
+    return page.locator('#seq-svg .seq-step[data-step-kind="req"], #seq-svg .seq-step[data-step-kind="ext"]')
+
+def seq_ext_go(page):
+    return page.locator('#seq-svg .seq-step[data-step-kind="ext"]')
+
+def seq_text(page):
+    endpoints = page.locator('#seq-svg .seq-step').evaluate_all('(els)=>els.map(e=>e.dataset.endpoint||"").join("\\n")')
+    return page.locator('#sequence-canvas').inner_text() + '\n' + endpoints
+
 def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
     assert page.get_by_text('Olá, Carlos Devedor',exact=True).is_visible()
     assert page.locator('#phone-date').inner_text()=='01/07/2027'
-    assert page.locator('#flow-blocks .flow-block').count()==0
+    assert seq_http_go(page).count()==0
     enter(page, dismiss_offers=False)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
-    assert '/api/v1/sessao/entrar' in page.locator('#flow-blocks').inner_text()
-    assert '/api/v1/clientes/1/contas' not in page.locator('#flow-blocks').inner_text()
-    assert '/api/v1/clientes/1/preferencias-ofertas' in page.locator('#flow-blocks').inner_text()
+    expect(seq_http_go(page)).to_have_count(3)
+    assert '/sessao/entrar' in seq_text(page)
+    assert '/clientes/1/contas' not in seq_text(page)
+    assert '/clientes/1/preferencias-ofertas' in seq_text(page)
+    expect(page.locator('#seq-svg .seq-step[data-direction="back"]')).not_to_have_count(0)
     expect(page.locator('#offer-consent-modal')).to_be_visible()
     expect(page.locator('#offer-consent-title')).to_have_text('Preferência de Ofertas')
     page.locator('#offer-consent-modal [data-action="dismiss-offer-modal"]').click()
@@ -51,7 +62,10 @@ def test_ca83_ca87_login_has_real_http_children_and_no_offer_notice(page):
     expect(page.locator('.balance strong')).to_have_text('R$ •••••')
     expect(page.locator('.balance button use')).to_have_attribute('href','#icon-eye-off')
     page.locator('.balance button').click()
-    assert '1000.00' in page.locator('#response-json').inner_text()
+    seq_http_go(page).first.click()
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    assert '1000.00' in page.locator('#inspector-content').inner_text()
+    page.locator('#close-inspector').click()
 
 def test_ca91_menu_without_deposit_withdraw_and_pix_flow(page):
     enter(page)
@@ -82,7 +96,7 @@ def test_ca83_multiple_accounts_and_local_android(page):
     enter(page)
     page.locator('.quick-actions [data-action="accounts"]').click()
     expect(page.locator('#accounts-modal')).to_be_visible()
-    assert '/api/v1/clientes/1/contas' in page.locator('#flow-blocks').inner_text()
+    assert '/clientes/1/contas' in seq_text(page)
     page.locator('#accounts-modal [data-account="2"]').click()
     expect(page.locator('#accounts-modal')).to_have_count(0)
     expect(page.locator('.balance')).to_contain_text('500,00')
@@ -93,26 +107,28 @@ def test_ca83_multiple_accounts_and_local_android(page):
 
 def test_ca87_history_inspection_and_reset(page):
     enter(page)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
+    expect(seq_http_go(page)).to_have_count(3)
     page.locator('.tools summary').click();page.locator('#open-history').click()
-    before=page.locator('#flow-blocks').inner_text()
+    before=seq_text(page)
     page.locator('[data-history]').last.click()
-    assert page.locator('#flow-blocks').inner_text()==before
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    page.locator('#close-inspector').click()
+    assert seq_text(page)==before
     page.locator('.tools summary').click();page.get_by_role('button',name='Resetar Demo',exact=True).click()
     page.get_by_role('button',name='Confirmar reinício',exact=True).click()
     page.get_by_role('button',name='Entrar',exact=True).wait_for()
-    assert page.locator('#flow-blocks .flow-block').count()==0
-    assert page.locator('#response-card').is_hidden()
+    assert seq_http_go(page).count()==0
     assert page.locator('#history-count').text_content()=='0 chamadas'
 
 def test_ca88_responsive_fonts_and_inert_json(page):
     for width,height in [(1920,1080),(1440,900),(1280,720),(390,844)]:
         page.set_viewport_size({'width':width,'height':height})
         assert page.locator('.phone').is_visible()
+        assert page.locator('#diagram-panel').is_visible()
         assert page.locator('body').evaluate('(e)=>e.scrollWidth')<=width+1
     assert 'Nunito' in page.locator('body').evaluate('(e)=>getComputedStyle(e).fontFamily')
-    page.evaluate("document.querySelector('#response-json').innerHTML=highlight({texto:'<img src=x onerror=alert(1)>'})")
-    assert page.locator('#response-json img').count()==0
+    rendered = page.evaluate("highlight({texto:'<img src=x onerror=alert(1)>'})")
+    assert '<img' not in rendered and '&lt;img' in rendered
 
 
 def test_ca89_01_switch_profiles_and_inspect_loans(page):
@@ -130,8 +146,9 @@ def test_ca89_01_switch_profiles_and_inspect_loans(page):
         enter(page)
         expect(phone.locator('.identity')).to_contain_text(name)
         expect(phone.locator('.balance strong')).to_contain_text(balance)
-        expect(page.locator('#flow-blocks .flow-block strong')).to_have_text(
-            ['Entrada', 'Entrada → Clientes', 'Entrada → Preferências de Ofertas'])
+        expect(seq_http_go(page)).to_have_count(3)
+        assert '/sessao/entrar' in seq_text(page)
+        assert '/preferencias-ofertas' in seq_text(page)
         phone.get_by_role('button', name='Empréstimos', exact=True).click()
         phone.locator('[data-action="contracts"]').click()
         if status:
@@ -197,7 +214,7 @@ def test_ca98_01_profile_shows_only_employment_data(page):
         expect(phone.locator('.phone-body')).to_contain_text(sal_bank)
         assert 'Saldo disponível:' not in phone.locator('.phone-body').inner_text()
         assert 'Exercício 2026' not in phone.locator('.phone-body').inner_text()
-        expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+        expect(seq_http_go(page)).to_have_count(1)
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Voltar', exact=True).click()
         phone.get_by_role('button', name='Sair', exact=True).click()
@@ -218,28 +235,30 @@ def test_ca109_ca110_consent_revocation_and_on_demand_modalities(page):
     expect(phone.locator('[data-open-modality="CREDITO_PESSOAL"]')).to_have_count(0)
     expect(phone.locator('[data-open-modality="ANTECIPACAO_CREDITO"]')).to_have_count(0)
     expect(phone.locator('[data-open-modality="CREDITO_IMOBILIARIO"]')).to_have_count(0)
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
-    assert '/emprestimos' not in page.locator('#flow-blocks').inner_text()
+    expect(seq_http_go(page)).to_have_count(1)
+    assert '/emprestimos' not in seq_text(page)
 
     # 2. Clicar em Saque FGTS sem autorização abre modal sem chamar Caixa
     phone.locator('[data-open-modality="SAQUE_FGTS"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
     expect(phone.locator('#consent-title')).to_contain_text('Caixa')
-    assert '/external/caixa' not in page.locator('#flow-blocks').inner_text()
+    assert '/caixa/' not in seq_text(page)
 
-    # 3. Autorizar consulta -> exibe saldo FGTS e card externo ↗ EXTERNO · Caixa no Fluxo
+    # 3. Autorizar consulta -> exibe saldo FGTS e seta externa Caixa no Diagrama
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
     expect(phone.locator('#consent-modal')).to_have_count(0)
     expect(phone.locator('.phone-body')).to_contain_text('4.500,00')
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
-    page.locator('#flow-blocks .flow-block.is-external').click()
-    expect(page.locator('#origin')).to_have_text('API EXTERNA · CAIXA')
+    expect(seq_ext_go(page)).to_have_count(1)
+    seq_ext_go(page).first.click()
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    expect(page.locator('#inspector-content')).to_contain_text('saldos_fgts')
+    page.locator('#close-inspector').click()
 
     # 4. Voltar para Empréstimos -> Meus contratos sob demanda -> voltar para Home
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.locator('[data-action="contracts"]').click()
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
-    assert '/emprestimos' in page.locator('#flow-blocks').inner_text()
+    expect(seq_http_go(page)).to_have_count(1)
+    assert '/emprestimos' in seq_text(page)
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Voltar', exact=True).click()
 
@@ -268,13 +287,13 @@ def test_ca109_ca110_consent_revocation_and_on_demand_modalities(page):
     expect(phone.locator('.modality-row')).to_have_count(2)
     phone.locator('[data-open-modality="FINANCIAMENTO_VEICULOS_BENS"]').click()
     expect(phone.locator('.phone-body')).to_contain_text('Simular financiamento')
-    expect(page.locator('#flow-blocks .flow-block.is-external')).to_have_count(0)
+    expect(seq_ext_go(page)).to_have_count(0)
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.locator('[data-open-modality="SAQUE_FGTS"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('Sem conta FGTS vinculada')
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
+    expect(seq_ext_go(page)).to_have_count(1)
 
 
 def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
@@ -286,10 +305,12 @@ def test_ca112_ca113_ca114_offer_consent_popup_preferences_and_pix_credit(page):
     modal = phone.locator('#offer-consent-modal')
     expect(modal).to_be_visible()
     expect(modal.locator('#offer-consent-title')).to_have_text('Preferência de Ofertas')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(3)
-    page.locator('#flow-blocks .flow-block').nth(2).click()
-    expect(page.locator('#response-json')).to_contain_text('2027-07-01')
-    expect(page.locator('#response-json')).to_contain_text('"pendente_configuracao_inicial": true')
+    expect(seq_http_go(page)).to_have_count(3)
+    seq_http_go(page).nth(2).click()
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    expect(page.locator('#inspector-content')).to_contain_text('2027-07-01')
+    expect(page.locator('#inspector-content')).to_contain_text('"pendente_configuracao_inicial": true')
+    page.locator('#close-inspector').click()
     boxes = modal.locator('input[name="offer"]')
     expect(boxes).to_have_count(8)
     for i in range(8):
@@ -367,17 +388,17 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     # CA168-01: Home limpa sem o aviso de ambiente demonstrativo
     assert 'Ambiente demonstrativo' not in phone.inner_text()
 
-    # 1. Abrir Painel de Dívidas sem consentimentos externos -> apenas 1 bloco (CORE_BANESTES) e sem jargão técnico na tela do cliente
+    # 1. Abrir Painel de Dívidas sem consentimentos externos -> apenas 1 endpoint (CORE_BANESTES) e sem jargão técnico na tela do cliente
     phone.locator('.debt-banner').click()
     expect(phone.locator('.phone-heading h2')).to_have_text('Painel de Dívidas')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
+    expect(seq_http_go(page)).to_have_count(1)
     panel_text = phone.inner_text()
     for jargon in ('Pipeline Medallion', 'Bronze', 'Silver', 'Gold', 'Retenção 5 anos', '(Core)'):
         assert jargon not in panel_text
     expect(phone.locator('[data-connect-source="OPEN_FINANCE"]')).to_be_visible()
     expect(phone.locator('[data-connect-source="SCR"]')).to_be_visible()
 
-    # 2. Conectar Open Finance sob demanda -> modal amigável sem jargão técnico + card externo Open Finance · Bacen
+    # 2. Conectar Open Finance sob demanda -> modal amigável + seta externa Open Finance no Diagrama
     phone.locator('[data-connect-source="OPEN_FINANCE"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
     modal_of_text = phone.locator('#consent-modal').inner_text()
@@ -385,22 +406,23 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     assert 'Menu → Autorizações externas' in modal_of_text
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
     expect(phone.locator('#consent-modal')).to_have_count(0)
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Open Finance · Bacen')
+    expect(seq_ext_go(page)).to_have_count(1)
+    assert 'open-finance' in seq_text(page)
 
-    # 3. Conectar SCR sob demanda -> modal amigável + 2 cards externos + 50,00% + alerta 40% + Medallion preservado no Raio-X
+    # 3. Conectar SCR sob demanda -> 2 setas externas + 50,00% + alerta 40% + Medallion preservado no modal
     phone.locator('[data-connect-source="SCR"]').click()
     expect(phone.locator('#consent-modal')).to_be_visible()
     modal_scr_text = phone.locator('#consent-modal').inner_text()
     assert 'TERMO_SCR_BACEN_V1' not in modal_scr_text and 'data/hora UTC' not in modal_scr_text and 'retenção de 5 anos' not in modal_scr_text
     phone.get_by_role('button', name='Autorizar consulta', exact=True).click()
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text([
-        '↗ EXTERNO · Open Finance · Bacen',
-        '↗ EXTERNO · SCR · Bacen',
-    ])
+    expect(seq_ext_go(page)).to_have_count(2)
     expect(phone.locator('.phone-body')).to_contain_text('50,00%')
     expect(phone.locator('.phone-body')).to_contain_text('Res. BCB 601, Art. 7º, IV')
-    expect(page.locator('#response-json')).to_contain_text('"duplicatas_removidas": 1')
-    expect(page.locator('#response-json')).to_contain_text('BCB_5_ANOS_IMUTAVEL')
+    page.locator('#seq-svg .seq-step[data-step-kind="req"][data-endpoint*="painel-dividas"]').first.click()
+    expect(page.locator('#inspector-content')).to_contain_text('"duplicatas_removidas": 1')
+    expect(page.locator('#inspector-content')).to_contain_text('BCB_5_ANOS_IMUTAVEL')
+    expect(page.locator('#inspector-content')).to_contain_text('semantic_painel_dividas')
+    page.locator('#close-inspector').click()
 
     # 4. Detalhamento e filtros por Instituição e Modalidade
     phone.locator('[data-action="debt-details"]').click()
@@ -422,10 +444,10 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     expect(phone.locator('.contract-item')).to_have_count(1)
     phone.get_by_role('button', name='Voltar', exact=True).click()
 
-    # 5. Gráficos de evolução sob demanda (1 bloco + 2 canvas Chart.js ativos)
+    # 5. Gráficos de evolução sob demanda (1 endpoint + 2 canvas Chart.js ativos)
     phone.locator('[data-action="debt-charts"]').click()
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
-    assert '/evolucao' in page.locator('#flow-blocks').inner_text()
+    expect(seq_http_go(page)).to_have_count(1)
+    assert '/evolucao' in seq_text(page)
     expect(phone.locator('#debt-total-chart')).to_be_visible()
     expect(phone.locator('#debt-pct-chart')).to_be_visible()
     assert page.evaluate('debtChartsInstances.length') == 2
@@ -438,8 +460,8 @@ def test_ca126_ca129_self_service_painel_dividas_connect_filters_and_charts(page
     phone.locator('input[name="amount"]').fill('5000.00')
     phone.locator('input[name="installments"]').fill('12')
     phone.get_by_role('button', name='Simular custos e impacto', exact=True).click()
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(1)
-    assert '/simular' in page.locator('#flow-blocks').inner_text()
+    expect(seq_http_go(page)).to_have_count(1)
+    assert '/simular' in seq_text(page)
     expect(phone.locator('.phone-body')).to_contain_text('Resultado da simulação')
     expect(phone.locator('.phone-body')).to_contain_text('40%')
     expect(phone.locator('#sim-future-chart')).to_be_visible()
@@ -467,19 +489,18 @@ def test_ca138_saque_fgts_end_to_end_browser(page):
     phone.get_by_role('button', name='Simular Saque FGTS', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('Simulação Saque FGTS')
     expect(phone.locator('[data-action="contract-fgts"]')).to_be_disabled()
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
-    expect(page.locator('#flow-blocks')).to_contain_text('/capacidades/painel-dividas/1/simular')
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · Caixa')
+    expect(seq_http_go(page)).to_have_count(4)
+    expect(seq_ext_go(page)).to_have_count(1)
 
-    # 2. Marcar ciência formal e contratar -> exibe bloqueio Caixa, novo saldo 2.000,00 e card externo /bloquear
+    # 2. Marcar ciência formal e contratar -> exibe bloqueio Caixa, novo saldo 2.000,00 e 2 setas externas Caixa
     phone.locator('input[name="fgts_ack"]').check()
     expect(phone.locator('[data-action="contract-fgts"]')).to_be_enabled()
     phone.locator('[data-action="contract-fgts"]').click()
     expect(phone.locator('.phone-heading h2')).to_have_text('Saque FGTS contratado')
     expect(phone.locator('.phone-body')).to_contain_text('2.000,00')
     expect(phone.locator('.phone-body')).to_contain_text('Bloqueio confirmado na Caixa')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(5)
-    expect(page.locator('#flow-blocks')).to_contain_text('/external/caixa/v1/fgts/1/bloquear')
+    expect(seq_http_go(page)).to_have_count(5)
+    assert '/caixa/v1/fgts/1/bloquear' in seq_text(page)
 
     # 3. Visualizar parcelas (2 parcelas anuais) -> voltar ao início -> Meus contratos exibe "Saque FGTS"
     phone.get_by_role('button', name='Visualizar parcelas', exact=True).click()
@@ -496,15 +517,15 @@ def test_ca153_offer_dispatch_orchestrator_bell_and_audit_log(page):
     phone = page.locator('#screen')
     enter(page)
 
-    # 1. Disparar Crédito Pessoal para Carlos (vulnerável) -> 4 blocos dos Squads no Fluxo, oferta SUPRIMIDA e sino sem badge
+    # 1. Disparar Crédito Pessoal para Carlos (vulnerável) -> 4 endpoints no Diagrama, oferta SUPRIMIDA e sino sem badge
     page.locator('[data-dispatch-offer="CREDITO_PESSOAL"]').click()
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
-    expect(page.locator('#flow-blocks')).to_contain_text('Suitability')
+    expect(seq_http_go(page)).to_have_count(4)
+    assert 'suitability' in seq_text(page)
     expect(phone.locator('[data-bell-badge]')).to_have_count(0)
 
     # 2. Disparar Renegociação (sem dinheiro novo) para Carlos -> PERMITIR, sino acende com badge 1 e abre tela Notificações amigável
     page.locator('[data-dispatch-offer="RENEGOCIACAO_SEM_DINHEIRO_NOVO"]').click()
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(4)
+    expect(seq_http_go(page)).to_have_count(4)
     expect(phone.locator('[data-bell-badge]')).to_have_text('1')
     phone.locator('[data-action="notifications"]').click()
     expect(phone.locator('.phone-heading h2')).to_have_text('Notificações')
@@ -554,7 +575,8 @@ def test_ca156_pix_credit_refund_browser_and_spi_external_card(page):
     expect(phone.locator('.phone-heading h2')).to_have_text('Meus Pix no cartão')
     phone.locator('[data-refund-pix]').click()
     expect(phone.locator('.phone-body')).to_contain_text('Estornado (total)')
-    expect(page.locator('#flow-blocks .flow-block.is-external .flow-external-tag')).to_have_text('↗ EXTERNO · SPI · Bacen')
+    expect(seq_ext_go(page)).to_have_count(1)
+    assert 'spi/v1/pix/devolucoes' in seq_text(page)
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Voltar', exact=True).click()
     phone.get_by_role('button', name='Cartões', exact=True).click()
@@ -576,8 +598,8 @@ def test_ca160_financiamento_veiculos_end_to_end_browser(page):
     phone.locator('form[data-form="veic-sim"] input[name="installments"]').fill('48')
     phone.get_by_role('button', name='Simular financiamento', exact=True).click()
     expect(phone.locator('.phone-body')).to_contain_text('24.000,00')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(2)
-    expect(page.locator('#flow-blocks')).to_contain_text('/capacidades/painel-dividas/2/simular')
+    expect(seq_http_go(page)).to_have_count(2)
+    assert '/painel-dividas/2/simular' in seq_text(page)
     expect(phone.locator('[data-action="contract-veic"]')).to_be_disabled()
 
     # Marcar ciência formal e contratar -> 48 parcelas e contrato listado em Meus contratos
@@ -607,25 +629,25 @@ def test_ca164_renegociacao_button_contained_in_simulator_card(page):
 
 
 def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
-    # CA171-01: Padrão inicial é Mobile (smartphone + Fluxo + Raio-X visíveis; Agência Web oculto)
+    # CA171-01 + CHG-69: Padrão inicial é Mobile (smartphone + Diagrama visíveis; Agência Web oculto; sem Fluxo/Raio-X antigos)
     expect(page.locator('.simulator')).to_be_visible()
-    expect(page.locator('.xray')).to_be_visible()
-    expect(page.locator('#flow')).to_be_visible()
+    expect(page.locator('#diagram-panel')).to_be_visible()
+    expect(page.locator('#flow')).to_have_count(0)
+    expect(page.locator('.xray')).to_have_count(0)
     expect(page.locator('#web-simulator')).to_be_hidden()
 
-    # Trocar para Agência Web -> esquerda exibe tela de seleção de cliente (sem disparar APIs financeiras ainda); direita somente Fluxo
+    # Trocar para Agência Web -> esquerda exibe tela de seleção de cliente; direita mantém Diagrama
     page.locator('#mode-web').click()
     web = page.locator('#web-simulator')
     expect(web).to_be_visible()
-    expect(page.locator('#flow')).to_be_visible()
+    expect(page.locator('#diagram-panel')).to_be_visible()
     expect(page.locator('.simulator')).to_be_hidden()
-    expect(page.locator('.xray')).to_be_hidden()
 
     # CA174-01: Tela de seleção prévia exibe os 3 clientes e não exibe cards 360º nem chamadas de painel ainda
     expect(web).to_contain_text('Selecione um cliente para iniciar o atendimento')
     expect(web.locator('.web-select-card')).to_have_count(3)
     expect(web.locator('.web-kpi-strip')).to_have_count(0)
-    assert '/capacidades/painel-dividas/' not in page.locator('#flow-blocks').inner_text()
+    assert '/painel-dividas/' not in seq_text(page)
 
     # Selecionar Carlos Devedor -> dispara as 6 APIs reais e abre a visão 360º
     web.locator('[data-web-client="1"]').click()
@@ -634,14 +656,15 @@ def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
     expect(web).to_contain_text('Open Finance (Bacen)')
     expect(web).to_contain_text('SCR (Banco Central)')
     expect(web).to_contain_text('Não autorizado')
-    expect(page.locator('#flow-blocks .flow-block')).to_have_count(6)
-    assert '/capacidades/painel-dividas/1' in page.locator('#flow-blocks').inner_text()
+    expect(seq_http_go(page)).to_have_count(6)
+    assert '/painel-dividas/1' in seq_text(page)
 
-    # CA173-01: Clicar em qualquer endpoint no Fluxo no modo Web abre o popup modal com o JSON
-    page.locator('#flow-blocks .flow-block').first.click()
+    # CA173-01 / CA181-01: Clicar em qualquer seta no Diagrama abre o popup modal com JSON + SQL
+    seq_http_go(page).first.click()
     dialog = page.locator('#inspector-dialog')
     expect(dialog).to_be_visible()
     expect(page.locator('#inspector-content')).to_contain_text('"dados"')
+    expect(page.locator('#inspector-content')).to_contain_text('Operações no Banco SQLite')
     page.locator('#close-inspector').click()
     expect(dialog).to_be_hidden()
 
@@ -660,8 +683,55 @@ def test_ca171_ca173_web_simulator_360_view_and_flow_json_popup(page):
     expect(web).to_contain_text('Canal AGENCIA')
     expect(web).to_contain_text('PERMITIR')
 
-    # Voltar para Mobile restaura smartphone e Raio-X lateral
+    # Voltar para Mobile restaura smartphone ao lado do Diagrama
     page.locator('#mode-mobile').click()
     expect(page.locator('.simulator')).to_be_visible()
-    expect(page.locator('.xray')).to_be_visible()
+    expect(page.locator('#diagram-panel')).to_be_visible()
     expect(page.locator('#web-simulator')).to_be_hidden()
+
+
+def test_ca180_ca181_diagram_tabs_roundtrip_and_sql_json_modal(page):
+    # CA180-01: Sem Fluxo/Raio-X antigos; Diagrama com abas Sequência ao vivo + Mapa completo
+    expect(page.locator('#flow')).to_have_count(0)
+    expect(page.locator('.xray')).to_have_count(0)
+    expect(page.locator('#diagram-panel')).to_be_visible()
+    expect(page.locator('#tab-seq')).to_have_attribute('aria-selected', 'true')
+    expect(page.locator('#tab-map')).to_have_attribute('aria-selected', 'false')
+
+    # Entrar no app -> Sequência ao vivo desenha setas de IDA (HTTP + SQL) e VOLTA (SQL + HTTP 200)
+    enter(page)
+    expect(page.locator('#seq-svg .seq-step[data-direction="go"][data-step-kind="req"]')).to_have_count(3)
+    expect(page.locator('#seq-svg .seq-step[data-direction="go"][data-step-kind="sql-r"]')).not_to_have_count(0)
+    expect(page.locator('#seq-svg .seq-step[data-direction="back"][data-step-kind="ret-ok"]')).not_to_have_count(0)
+    expect(page.locator('#diagram-metrics')).to_contain_text('3 endpoints')
+    expect(page.locator('#diagram-metrics')).to_contain_text('SQL')
+
+    # CA181-01: Clicar em uma seta da sequência abre modal com SQL real + Request/Response JSON
+    page.locator('#seq-svg .seq-step[data-step-kind="req"]').first.click()
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    expect(page.locator('#inspector-title')).to_contain_text('POST /api/v1/sessao/entrar')
+    expect(page.locator('#inspector-content')).to_contain_text('Operações no Banco SQLite')
+    expect(page.locator('#inspector-content')).to_contain_text('contas')
+    expect(page.locator('#inspector-content')).to_contain_text('Request (JSON enviado)')
+    expect(page.locator('#inspector-content')).to_contain_text('Response (JSON retornado)')
+    page.locator('#close-inspector').click()
+
+    # Alternar para Mapa completo -> exibe todos os endpoints e as 25 tabelas com destaque ao vivo + curvas SVG de ida e volta
+    page.locator('#tab-map').click()
+    expect(page.locator('#diagram-map-view')).to_be_visible()
+    expect(page.locator('[data-map-table]')).to_have_count(25)
+    expect(page.locator('[data-map-endpoint].is-hit')).to_have_count(3)
+    expect(page.locator('#map-edges-svg .map-edge-go.is-active')).not_to_have_count(0)
+    expect(page.locator('#map-edges-svg .map-edge-ret')).not_to_have_count(0)
+
+    # Clicar em endpoint já executado no Mapa abre modal com JSON + SQL
+    page.locator('[data-map-endpoint="POST /api/v1/sessao/entrar"]').click()
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    expect(page.locator('#inspector-content')).to_contain_text('Response (JSON retornado)')
+    page.locator('#close-inspector').click()
+
+    # Clicar em endpoint não executado no Mapa abre modal arquitetural com tabelas mapeadas
+    page.locator('[data-map-endpoint="POST /api/v1/pix/devolucoes"]').click()
+    expect(page.locator('#inspector-dialog')).to_be_visible()
+    expect(page.locator('#inspector-content')).to_contain_text('operacoes_pix_credito')
+    page.locator('#close-inspector').click()
