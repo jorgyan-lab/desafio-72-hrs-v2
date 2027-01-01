@@ -1,6 +1,6 @@
 # CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão
 
-**Status:** Aguardando aprovação explícita do usuário (`AGENTS.md` §1.4) antes da implementação de código.  
+**Status:** Aprovado explicitamente pelo usuário (`AGENTS.md` §1.4), implementado e validado (67 testes) na branch `feat/diagrama-endpoints-banco`.  
 **Branch:** `feat/diagrama-endpoints-banco`.
 
 ## 1. Objetivo e escopo
@@ -49,6 +49,6 @@ Simplificar o modelo de contas do simulador para que **não exista mais tabela n
 ## 4. Tarefas ordenadas
 
 - [x] **T-455** — Especificar `CHG-72` (remover `tipos_contas`, conta corrente padrão) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-456** — Obter aprovação explícita do usuário para `CHG-72`.
-- [ ] **T-457** — Atualizar `app/schema.sql`, `app/database.py`, `app/operations.py`, `app/topology.py` e `app/static/js/app.js`.
-- [ ] **T-458** — Atualizar os testes (`tests/test_acceptance_sdd.py`, `tests/test_chg31.py`, `tests/test_diagram_trace.py`, `tests/test_browser.py`), rodar `pytest -v` (66 aprovados), registrar `validation/chg72.md`, reconstruir `runtime/simulador.db` com servidor parado, commitar separadamente e reiniciar servidor local.
+- [x] **T-456** — Obter aprovação explícita do usuário para `CHG-72`.
+- [x] **T-457** — Atualizar `app/schema.sql`, `app/database.py`, `app/operations.py`, `app/topology.py` e `app/static/js/app.js`.
+- [x] **T-458** — Atualizar os testes (`tests/test_acceptance_sdd.py`, `tests/test_chg31.py`, `tests/test_diagram_trace.py`, `tests/test_browser.py`), rodar `pytest -v` (67 aprovados), registrar `validation/chg72.md`, reconstruir `runtime/simulador.db` com servidor parado, commitar separadamente e reiniciar servidor local.

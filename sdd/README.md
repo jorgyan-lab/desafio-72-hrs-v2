@@ -1,8 +1,8 @@
 # SDD — Simulador Banestes e Raio-X da API
 
-## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Especificação e dois BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md). Remove a tabela `tipos_contas` e a coluna `contas.id_tipo_conta` (**24 tabelas** SQLite), padronizando 1 Conta Corrente por cliente (`CORRENTE`), preservando Suitability por saldo em conta e atualizando a topologia (**24 tabelas**).
+[Especificação e dois BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md) · [Validação](../validation/chg72.md). Remove a tabela `tipos_contas` e a coluna `contas.id_tipo_conta` (**24 tabelas** SQLite), padronizando 1 Conta Corrente por cliente (`CORRENTE`), preservando Suitability por saldo em conta e atualizando a topologia (**24 tabelas**). 67 testes aprovados.
 
 ## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

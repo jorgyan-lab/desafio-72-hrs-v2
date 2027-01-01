@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Plano e dois BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md). Remove `tipos_contas` e `contas.id_tipo_conta` em `app/schema.sql`, `app/database.py`, `app/operations.py` e `app/topology.py` (**24 tabelas** SQLite; **45 caminhos / 47 operações** OpenAPI preservados) e ajusta rótulos em `app/static/js/app.js`.
+[Plano e dois BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md) · [Validação](../validation/chg72.md). Remove `tipos_contas` e `contas.id_tipo_conta` em `app/schema.sql`, `app/database.py`, `app/operations.py` e `app/topology.py` (**24 tabelas** SQLite; **45 caminhos / 47 operações** OpenAPI preservados) e ajusta rótulos em `app/static/js/app.js`. 67 testes aprovados.
 
 ## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

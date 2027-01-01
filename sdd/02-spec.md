@@ -1,8 +1,8 @@
 # Especificação funcional e critérios de aceite
 
-## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-72 — Remover `tipos_contas` e adotar apenas Conta Corrente por padrão (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[RF-184, RF-185, RNF-80 e dois cenários BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md). Elimina a tabela `tipos_contas` e a distinção poupança/corrente (**24 tabelas** SQLite, 1 Conta Corrente por cliente), mantendo o alerta de Suitability por reserva em conta e a topologia sincronizada.
+[RF-184, RF-185, RNF-80 e dois cenários BDD](changes/CHG-72-remover-tipos-contas-conta-corrente-padrao.md) · [Validação](../validation/chg72.md). Elimina a tabela `tipos_contas` e a distinção poupança/corrente (**24 tabelas** SQLite, 1 Conta Corrente por cliente), mantendo o alerta de Suitability por reserva em conta e a topologia sincronizada. 67 testes aprovados.
 
 ## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
