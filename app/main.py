@@ -14,6 +14,7 @@ from app.database import Database
 from app.operations import Operations, BusinessError, require
 from app.http import LocalHTTP, Trace, install_capture, response
 from app.modalidades import register_modalidades
+from app.topology import build_topology
 from app.web.rendering import render_page
 
 def create_app(db_path=None,backup_path=None,internal_base_url=None):
@@ -288,6 +289,8 @@ def create_app(db_path=None,backup_path=None,internal_base_url=None):
         return response(request,{'reiniciado':True,'relogio':operations.demo_clock()})
     @app.get('/api/v1/observabilidade/interacoes/{interacao_id}/chamadas',response_model=m.Envelope,tags=['Observabilidade'])
     def trace(request:Request,interacao_id:str,apos_cursor:Annotated[int,Query(ge=0)]=0):return response(request,app.state.trace.read(interacao_id,apos_cursor))
+    @app.get('/api/v1/observabilidade/topologia',response_model=m.Envelope,tags=['Observabilidade'])
+    def topology(request:Request):return response(request,build_topology())
 
     def openapi():
         if app.openapi_schema:return app.openapi_schema

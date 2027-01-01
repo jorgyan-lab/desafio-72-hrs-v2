@@ -1,7 +1,9 @@
 """Dez tabelas, conexão fechada por operação e transações financeiras curtas."""
+import re
 import sqlite3
 import threading
 from contextlib import contextmanager, closing
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -37,6 +39,63 @@ MODALITIES = [
     (6, 'FINANCIAMENTO_VEICULOS_BENS', 'Financiamento de Veículos/Bens', 'Aquisição de veículos ou bens duráveis', 6, 1),
     (7, 'SAQUE_FGTS', 'Saque FGTS', 'Antecipação do Saque-Aniversário FGTS', 7, 1),
 ]
+
+
+_SQL_TRACE_BUCKET: ContextVar[list | None] = ContextVar('sql_trace_bucket', default=None)
+_SQL_VERB_RE = re.compile(r'^\s*(SELECT|INSERT|UPDATE|DELETE)\b', re.IGNORECASE)
+_SQL_WORD_RE = re.compile(r'\b([a-z_][a-z0-9_]*)\b', re.IGNORECASE)
+_SQL_LITERAL_RE = re.compile(r"'(?:''|[^'])*'")
+
+
+def begin_sql_capture():
+    bucket = []
+    return bucket, _SQL_TRACE_BUCKET.set(bucket)
+
+
+def end_sql_capture(token):
+    _SQL_TRACE_BUCKET.reset(token)
+
+
+def _record_sql(bucket, raw_sql):
+    if bucket is None or len(bucket) >= 60 or not raw_sql:
+        return
+    match = _SQL_VERB_RE.match(raw_sql)
+    if not match:
+        return
+    op = match.group(1).upper()
+    sanitized = _SQL_LITERAL_RE.sub("'?'", raw_sql)
+    tables = []
+    for word in _SQL_WORD_RE.findall(sanitized.lower()):
+        if word in ALL_TABLES and word not in tables:
+            tables.append(word)
+    if not tables:
+        return
+    compact = ' '.join(sanitized.split())
+    if len(compact) > 200:
+        compact = compact[:197] + '...'
+    bucket.append({
+        'ordem': len(bucket) + 1,
+        'operacao': op,
+        'tabelas': tables,
+        'sql_resumido': compact,
+    })
+
+
+def summarize_sql_tables(sql_ops):
+    summary = {}
+    for item in sql_ops or []:
+        op = item.get('operacao', 'SELECT')
+        tables = item.get('tabelas') or []
+        for idx, table in enumerate(tables):
+            entry = summary.setdefault(table, {'tabela': table, 'leituras': 0, 'escritas': 0, 'operacoes': []})
+            is_write = op in ('INSERT', 'UPDATE', 'DELETE') and idx == 0
+            if is_write:
+                entry['escritas'] += 1
+            else:
+                entry['leituras'] += 1
+            if op not in entry['operacoes']:
+                entry['operacoes'].append(op)
+    return list(summary.values())
 
 
 def stamp():
@@ -86,6 +145,9 @@ class Database:
         db = sqlite3.connect(self.path,timeout=5)
         db.row_factory = sqlite3.Row
         db.execute('PRAGMA foreign_keys=ON')
+        bucket = _SQL_TRACE_BUCKET.get()
+        if bucket is not None:
+            db.set_trace_callback(lambda sql, _b=bucket: _record_sql(_b, sql))
         try:
             yield db
             db.commit()
@@ -93,6 +155,8 @@ class Database:
             db.rollback()
             raise
         finally:
+            if bucket is not None:
+                db.set_trace_callback(None)
             db.close()
 
     @contextmanager

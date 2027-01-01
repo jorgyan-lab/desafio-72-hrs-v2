@@ -8,6 +8,7 @@ import httpx2 as httpx
 from fastapi.routing import iter_route_contexts
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse, Response
+from app.database import begin_sql_capture, end_sql_capture, summarize_sql_tables
 from app.operations import BusinessError
 
 def identifier(value=None):
@@ -91,12 +92,22 @@ class Trace:
                'servico_destino':service(path),'origem_api':origem,'entidade_externa':entidade,
                'ordem_inicio':self.sequence,'cursor':self.sequence,
                'metodo':request.method,'endpoint':path,'estado':'INICIADO','status_http':None,
-               'duracao_ms':None,'request':body,'response':None}
+               'duracao_ms':None,'request':body,'response':None,
+               'operacoes_banco':[],'tabelas_tocadas':[]}
         self.interactions[interaction].append(event)
         return event
-    def finish(self,event,status,payload,duration):
+    def finish(self,event,status,payload,duration,sql_ops=None):
         self.sequence+=1
-        event.update(estado='CONCLUIDO' if status<400 else 'FALHOU',status_http=status,response=payload,duracao_ms=round(duration),cursor=self.sequence)
+        ops=list(sql_ops or [])
+        event.update(
+            estado='CONCLUIDO' if status<400 else 'FALHOU',
+            status_http=status,
+            response=payload,
+            duracao_ms=round(duration),
+            cursor=self.sequence,
+            operacoes_banco=ops,
+            tabelas_tocadas=summarize_sql_tables(ops),
+        )
     def read(self,interaction,cursor):
         if interaction not in self.interactions:raise BusinessError(404,'TRACE_AUSENTE','Histórico temporário inexistente ou expirado.')
         events=self.interactions[interaction]
@@ -119,20 +130,25 @@ def install_capture(app):
         path=request.url.path.removeprefix(request.scope.get('root_path',''))
         technical=path in ('/api/v1/saude','/api/v1/demo/reset','/api/v1/demo/relogio','/api/v1/demo/relogio/avancar') or path.startswith('/api/v1/observabilidade/') or request.headers.get('X-Demo-Technical')=='true'
         event=None
+        sql_bucket=None
+        sql_token=None
         if (path.startswith('/api/v1/') or path.startswith('/external/')) and not technical:
             known=any(re.fullmatch(re.sub(r'\{[^}]+\}',r'[A-Za-z0-9_-]{1,40}',ctx.path),path) for ctx in iter_route_contexts(app.routes))
             raw=await request.body()
             try:body=safe_body(json.loads(raw)) if raw else None
             except (ValueError,UnicodeDecodeError):body={'conteudo_omitido':True}
             event=app.state.trace.begin(request,body,path if known else '[ROTA_NAO_CADASTRADA]')
+            sql_bucket,sql_token=begin_sql_capture()
         try:result=await call_next(request)
         except HTTPException:raise
         except Exception:result=response(request,status=500,error={'codigo':'ERRO_INTERNO','mensagem':'Falha inesperada na demonstração.'})
+        finally:
+            if sql_token is not None:end_sql_capture(sql_token)
         if event:
             raw=b''.join([chunk async for chunk in result.body_iterator]) if hasattr(result,'body_iterator') else result.body
             try:payload=json.loads(raw)
             except (ValueError,UnicodeDecodeError):payload=None
-            app.state.trace.finish(event,result.status_code,payload,(perf_counter()-request.state.started)*1000)
+            app.state.trace.finish(event,result.status_code,payload,(perf_counter()-request.state.started)*1000,sql_bucket)
             result=Response(raw,status_code=result.status_code,headers=dict(result.headers),media_type=result.media_type)
         return result
 
