@@ -1,8 +1,8 @@
 # Plano técnico, visual e de dados
 
-## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (proposto na branch `feat/diagrama-endpoints-banco`, aguardando aprovação)
+## CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 
-[Plano e BDD](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md). Ajuste 100% frontend em `app/templates/index.html`, `app/static/js/app.js` e `app/static/css/style.css`, preservando backend, 25 tabelas e 45/47 rotas.
+[Plano e BDD](changes/CHG-71-simplificar-diagrama-apenas-apis-sem-legendas.md) · [Validação](../validation/chg71.md). Ajuste 100% frontend em `app/templates/index.html`, `app/static/js/app.js` e `app/static/css/style.css`, preservando backend, 25 tabelas e 45/47 rotas. 66 testes aprovados.
 
 ## CHG-70 — Remover exibição de queries SQL do painel "Diagrama: Endpoints ↔ Banco" (aprovado e implementado na branch `feat/diagrama-endpoints-banco`)
 

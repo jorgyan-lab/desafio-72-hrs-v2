@@ -1,6 +1,6 @@
 # CHG-71 — Remover barra de legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo
 
-**Status:** Aguardando aprovação explícita do usuário (`AGENTS.md` §1.4) antes da edição de código.  
+**Status:** Aprovado explicitamente pelo usuário (`AGENTS.md` §1.4), implementado e validado (66 testes) na branch `feat/diagrama-endpoints-banco`.  
 **Branch:** `feat/diagrama-endpoints-banco`.
 
 ## 1. Objetivo e escopo
@@ -39,5 +39,5 @@ Deixar o painel **`Diagrama: Endpoints ↔ Banco`** ainda mais limpo e direto ao
 ## 4. Tarefas ordenadas
 
 - [x] **T-452** — Especificar `CHG-71` (remover legendas e exibir apenas chamadas de API e retornos na Sequência ao vivo) e sincronizar os 5 documentos-base SDD.
-- [ ] **T-453** — Obter aprovação explícita do usuário para `CHG-71`.
-- [ ] **T-454** — Atualizar `app/templates/index.html`, `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA183-01`), rodar `pytest -v` (66 aprovados), registrar `validation/chg71.md`, commitar e reiniciar servidor local.
+- [x] **T-453** — Obter aprovação explícita do usuário para `CHG-71`.
+- [x] **T-454** — Atualizar `app/templates/index.html`, `app/static/js/app.js`, `app/static/css/style.css` e `tests/test_browser.py` (`CA183-01`), rodar `pytest -v` (66 aprovados), registrar `validation/chg71.md`, commitar e reiniciar servidor local.
